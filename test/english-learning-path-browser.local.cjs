@@ -33,9 +33,10 @@ const assert = require('node:assert/strict');
       localStorage.setItem('english-phrase-practice:v1:' + owner + ':recognize', '{"daily-1":{"attempts":7,"correct":6,"streak":2,"last":100}}');
       window.__voiceCalls = [];
       window.__noVoice = false;
+      window.__failVoice = false;
       Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
         getVoices: () => window.__noVoice ? [] : [{ lang: 'en-US', default: true, localService: true, name: 'Fixture voice' }],
-        speak: utterance => { window.__voiceCalls.push(utterance.text); setTimeout(() => utterance.onend?.(), 25); },
+        speak: utterance => { window.__voiceCalls.push(utterance.text); setTimeout(() => window.__failVoice ? utterance.onerror?.({error:'voice-unavailable'}) : utterance.onend?.(), 25); },
         cancel: () => {},
       } });
       Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: class { constructor(text) { this.text = text; } } });
@@ -76,16 +77,18 @@ const assert = require('node:assert/strict');
       assert(await option.isDisabled(), 'meaning option must wait for sound or text');
       assert(!await page.getByRole('heading', { name: english[i], exact: true }).isVisible(), 'audio-only question leaked source');
       if (i === 1) {
-        await page.evaluate(() => { window.__noVoice = true; });
+        await page.evaluate(() => { window.__noVoice = true; window.__failVoice = true; });
         await page.getByRole('button', { name: '音声を聞く' }).click();
-        await page.getByText('この言語の端末音声がありません。文を声に出して練習しましょう。').waitFor();
+        await page.getByText('端末で音声を再生できませんでした。声に出して読む練習はできます。').waitFor();
         await page.getByRole('button', { name: '文字で確認する' }).click();
         await page.getByText('文字を表示したため、聞き取りではなく読解として記録します。').waitFor();
-        await page.evaluate(() => { window.__noVoice = false; });
+        await page.evaluate(() => { window.__noVoice = false; window.__failVoice = false; });
       } else {
+        if (i === 2) await page.evaluate(() => { window.__noVoice = true; });
         const before = await page.evaluate(() => window.__voiceCalls.length);
         await page.getByRole('button', { name: '音声を聞く' }).click();
         await page.waitForFunction(count => window.__voiceCalls.length === count + 1, before);
+        if (i === 2) await page.evaluate(() => { window.__noVoice = false; });
       }
       await option.click();
       await page.getByText('正解！', { exact: true }).waitFor();
@@ -93,7 +96,7 @@ const assert = require('node:assert/strict');
       await fit('choice feedback ' + i, next);
       await next.click();
     }
-    assert.equal(await page.evaluate(() => window.__voiceCalls.length), 4, 'only explicit audio clicks');
+    assert.equal(await page.evaluate(() => window.__voiceCalls.length), 5, 'only explicit audio clicks, including one failed device attempt');
     await page.getByRole('heading', { name: '思い出して入力' }).waitFor();
     for (let i = 0; i < english.length; i++) {
       await page.getByRole('heading', { name: japanese[i], exact: true }).waitFor();

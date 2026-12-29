@@ -1,13 +1,13 @@
 import { useInterfaceLanguage } from '../services/interfaceLanguage';
 import React, { useEffect, useRef, useState } from 'react';
-import { Volume2, Mic, MicOff, Loader2 } from 'lucide-react';
+import { Volume2, Mic, MicOff, Loader2, Square } from 'lucide-react';
 import { getAuthHeaders, getStoredUser } from '../services/auth';
 import { getLearningSettings } from '../services/settings';
 import { speechMatch } from '../services/speechMatch';
 
 interface AudioControlsProps {
   text:string; lang?:string; onPracticeComplete?:(score:number,transcript:string)=>void; onPlaybackComplete?:()=>void;
-  showPractice?:boolean;allowCloud?:boolean;jaContent?:string;enContent?:string;esContent?:string;
+  showPractice?:boolean;allowCloud?:boolean;publicText?:boolean;jaContent?:string;enContent?:string;esContent?:string;
 }
 const LANG_MAP:Record<string,string>={en:'en-US',ja:'ja-JP',es:'es-ES'};
 const API_BASE=import.meta.env.VITE_API_BASE||'https://kotolift.onrender.com';
@@ -20,6 +20,10 @@ type SpeechRecognitionInstance={
 };
 type MicPhase='idle'|'starting'|'listening'|'finishing';
 const START_TIMEOUT=12000;
+const AUDIO_START_TIMEOUT=8000;
+const audioEndTimeout=(text:string)=>Math.min(180000,Math.max(15000,text.length*180+8000));
+// SpeechSynthesis has one queue per window, not per card.
+let cancelActiveAudio:(()=>void)|null=null;
 const LISTEN_TIMEOUT=20000;
 const FINISH_TIMEOUT=5000;
 function recognitionError(error:string):string {
@@ -38,18 +42,21 @@ function recognitionConstructor(){
   const w=window as unknown as {SpeechRecognition?:new()=>SpeechRecognitionInstance;webkitSpeechRecognition?:new()=>SpeechRecognitionInstance};
   return w.SpeechRecognition||w.webkitSpeechRecognition;
 }
-function localVoice(lang:string):SpeechSynthesisVoice|undefined {
-  const voices=window.speechSynthesis?.getVoices()||[];
+function matchingVoice(lang:string,localOnly:boolean):SpeechSynthesisVoice|undefined {
   const locale=LANG_MAP[lang]||'en-US';
-  const matching=voices.filter(v=>v.lang.toLowerCase().split('-')[0]===locale.toLowerCase().split('-')[0]&&v.localService);
-  return matching.find(v=>v.lang===locale&&v.default)||matching.find(v=>v.lang===locale)||matching[0];
+  let voices:SpeechSynthesisVoice[]=[];
+  try{voices=window.speechSynthesis?.getVoices()||[];}catch{/* Some mobile browsers cannot enumerate voices. */}
+  const matching=voices.filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===locale.toLowerCase().split('-')[0]&&(!localOnly||v.localService));
+  return matching.find(v=>v.lang.toLowerCase()===locale.toLowerCase()&&v.default)||matching.find(v=>v.lang.toLowerCase()===locale.toLowerCase())||matching[0];
 }
 
-export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,jaContent,enContent,esContent,onPracticeComplete,onPlaybackComplete}:AudioControlsProps){
+export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,publicText=false,jaContent,enContent,esContent,onPracticeComplete,onPlaybackComplete}:AudioControlsProps){
   const { t } = useInterfaceLanguage();
   const [speaking,setSpeaking]=useState(false),[loading,setLoading]=useState(false),[micPhase,setMicPhase]=useState<MicPhase>('idle');
   const [match,setMatch]=useState<number|null>(null),[transcript,setTranscript]=useState(''),[message,setMessage]=useState('');
-  const [cloudAvailable,setCloudAvailable]=useState(false);
+  const [cloudAvailable,setCloudAvailable]=useState(false),[browserAvailable,setBrowserAvailable]=useState(false);
+  const playback=useRef<(()=>void)|null>(null);
+  const audioTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const audio=useRef<HTMLAudioElement|null>(null),objectUrl=useRef<string|null>(null),utterance=useRef<SpeechSynthesisUtterance|null>(null),recognition=useRef<SpeechRecognitionInstance|null>(null),controller=useRef<AbortController|null>(null),activeGeneration=useRef(0);
   const micTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const micPhaseRef=useRef<MicPhase>('idle');
@@ -63,9 +70,10 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
   const practiceText=contents[practiceLang]||text;
   const ownerId=getStoredUser()?.id;
   useEffect(()=>{
-    setSpeaking(false);setLoading(false);micPhaseRef.current='idle';setMicPhase('idle');setMatch(null);setTranscript('');setMessage('');setCloudAvailable(false);
+    setSpeaking(false);setLoading(false);micPhaseRef.current='idle';setMicPhase('idle');setMatch(null);setTranscript('');setMessage('');setCloudAvailable(false);setBrowserAvailable(false);
     return ()=>{
       activeGeneration.current++;controller.current?.abort();controller.current=null;
+      playback.current?.();
       if(utterance.current){utterance.current.onend=null;utterance.current.onerror=null;window.speechSynthesis?.cancel();utterance.current=null;}
       if(audio.current){audio.current.pause();audio.current.onended=null;audio.current.onerror=null;audio.current.src='';audio.current=null;}
       if(objectUrl.current){URL.revokeObjectURL(objectUrl.current);objectUrl.current=null;}
@@ -73,38 +81,115 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
       const session=recognition.current;recognition.current=null;micPhaseRef.current='idle';
       if(session){session.onstart=null;session.onresult=null;session.onend=null;session.onerror=null;try{session.abort();}catch{/* Already ended. */}}
     };
-  },[effectiveText,effectiveLang,practiceText,practiceLang,ownerId,showPractice]);
+  },[effectiveText,effectiveLang,practiceText,practiceLang,ownerId,showPractice,allowCloud,publicText]);
   function prevent(e:React.MouseEvent){e.preventDefault();e.stopPropagation();}
-  const speak=(e:React.MouseEvent)=>{
-    prevent(e);if(speaking||loading||recognition.current||!effectiveText.trim())return;
-    setMessage('');setCloudAvailable(false);
-    const voice=localVoice(effectiveLang);
-    if(!voice||typeof SpeechSynthesisUtterance==='undefined'){
-      setMessage(allowCloud?'No matching offline device voice is available. You can try cloud audio instead.':'No matching device voice is available. You can still read and practise aloud.');setCloudAvailable(allowCloud);return;
+  function claimPlayback(cancel:()=>void){
+    cancelActiveAudio?.();
+    cancelActiveAudio=cancel;playback.current=cancel;
+  }
+  function releasePlayback(cancel:()=>void){
+    if(playback.current!==cancel)return false;
+    playback.current=null;
+    if(cancelActiveAudio===cancel)cancelActiveAudio=null;
+    if(audioTimer.current!==null){clearTimeout(audioTimer.current);audioTimer.current=null;}
+    setSpeaking(false);setLoading(false);
+    return true;
+  }
+  function deviceSpeak(browserFallback=false){
+    if(playback.current||recognition.current||!effectiveText.trim())return;
+    setMessage('');setCloudAvailable(false);setBrowserAvailable(false);
+    const synth=window.speechSynthesis;
+    const available=!!synth&&typeof SpeechSynthesisUtterance!=='undefined';
+    const voice=matchingVoice(effectiveLang,true);
+    // Browser-provided voices can be network-backed. For a private flashcard
+    // require a separate, explicit tap; public lesson text can use them directly.
+    if(!available||(!voice&&!browserFallback&&!publicText)){
+      setMessage(allowCloud?'No matching offline device voice is available. Try your browser voice or install an offline voice.':'No matching device voice is available. You can still read and practise aloud.');
+      setBrowserAvailable(available);setCloudAvailable(allowCloud);return;
     }
     const generation=activeGeneration.current;
-    const next=new SpeechSynthesisUtterance(effectiveText);next.voice=voice;next.lang=voice.lang;next.rate=0.9;
-    utterance.current=next;setSpeaking(true);
-    next.onend=()=>{if(generation===activeGeneration.current){utterance.current=null;setSpeaking(false);onPlaybackComplete?.();}};
-    next.onerror=()=>{if(generation===activeGeneration.current){utterance.current=null;setSpeaking(false);setMessage(allowCloud?'Device audio was unavailable. Try cloud audio if you want.':'Device audio was unavailable. You can still read aloud.');setCloudAvailable(allowCloud);}};
-    try{window.speechSynthesis.speak(next);}catch{next.onerror?.({} as SpeechSynthesisErrorEvent);}
+    let next:SpeechSynthesisUtterance;
+    try{next=new SpeechSynthesisUtterance(effectiveText);}catch{
+      setMessage('Device audio was unavailable. You can still read aloud.');setBrowserAvailable(available);setCloudAvailable(allowCloud);return;
+    }
+    const chosen=browserFallback?(voice?undefined:matchingVoice(effectiveLang,false)):voice||(publicText?matchingVoice(effectiveLang,false):undefined);
+    if(chosen)next.voice=chosen;
+    next.lang=chosen?.lang||LANG_MAP[effectiveLang]||'en-US';next.rate=0.9;next.volume=1;
+    const cancel=()=>{
+      if(!releasePlayback(cancel))return;
+      next.onstart=null;next.onend=null;next.onerror=null;
+      utterance.current=null;
+      try{synth.cancel();}catch{/* Already ended. */}
+    };
+    const fail=()=>{
+      if(playback.current!==cancel||generation!==activeGeneration.current)return;
+      cancel();setMessage('Device audio was unavailable. You can still read aloud.');setBrowserAvailable(!browserFallback&&available);setCloudAvailable(allowCloud);
+    };
+    claimPlayback(cancel);utterance.current=next;setSpeaking(true);
+    audioTimer.current=setTimeout(fail,AUDIO_START_TIMEOUT);
+    next.onstart=()=>{
+      if(playback.current!==cancel)return;
+      if(audioTimer.current!==null)clearTimeout(audioTimer.current);
+      audioTimer.current=setTimeout(fail,audioEndTimeout(effectiveText));
+    };
+    next.onend=()=>{
+      if(generation!==activeGeneration.current||!releasePlayback(cancel))return;
+      utterance.current=null;onPlaybackComplete?.();
+    };
+    next.onerror=fail;
+    // Keep this synchronous within the user's tap (required by iOS).
+    try{if(synth.paused)synth.resume();synth.speak(next);}catch{fail();}
+  }
+  const speak=(e:React.MouseEvent)=>{
+    prevent(e);
+    if(playback.current){playback.current();return;}
+    deviceSpeak();
   };
   const cloudSpeak=async(e:React.MouseEvent)=>{
-    prevent(e);if(speaking||loading||recognition.current||!effectiveText.trim())return;
+    prevent(e);
+    if(playback.current||recognition.current||!effectiveText.trim())return;
     if(!ownerId){setMessage('Sign in before using cloud audio.');return;}
-    if(objectUrl.current&&audio.current){setSpeaking(true);audio.current.currentTime=0;try{await audio.current.play();}catch{setSpeaking(false);setMessage('Audio could not play. Tap again to retry.');}return;}
-    setLoading(true);setMessage('');const generation=activeGeneration.current;const request=new AbortController();controller.current=request;
-    const timer=setTimeout(()=>request.abort(),25000);
+    const generation=activeGeneration.current;
+    const request=new AbortController();controller.current=request;
+    const cancel=()=>{
+      if(!releasePlayback(cancel))return;
+      request.abort();controller.current=null;
+      if(audio.current){audio.current.onended=null;audio.current.onerror=null;audio.current.onplaying=null;audio.current.pause();}
+    };
+    const fail=(message:string)=>{
+      if(playback.current!==cancel||generation!==activeGeneration.current)return;
+      cancel();setMessage(message);
+    };
+    claimPlayback(cancel);setMessage('');
+    const play=async(player:HTMLAudioElement)=>{
+      player.onended=()=>{
+        if(generation!==activeGeneration.current||!releasePlayback(cancel))return;
+        controller.current=null;onPlaybackComplete?.();
+      };
+      player.onerror=()=>fail('Audio could not play. Tap again to retry.');
+      player.onplaying=()=>{
+        if(playback.current!==cancel)return;
+        if(audioTimer.current!==null)clearTimeout(audioTimer.current);
+        audioTimer.current=setTimeout(()=>fail('Audio could not play. Tap again to retry.'),audioEndTimeout(effectiveText));
+      };
+      if(audioTimer.current!==null)clearTimeout(audioTimer.current);
+      audioTimer.current=setTimeout(()=>fail('Audio could not play. Tap again to retry.'),AUDIO_START_TIMEOUT);
+      setLoading(false);setSpeaking(true);player.currentTime=0;
+      // If iOS blocks playback after a network request, retain the prepared
+      // blob and offer another tap, rather than request or bill for it twice.
+      try{await player.play();}catch{fail('Audio could not play. Tap again to retry.');}
+    };
+    if(objectUrl.current&&audio.current){await play(audio.current);return;}
+    setLoading(true);audioTimer.current=setTimeout(()=>fail('Cloud audio is unavailable. Try again when connected.'),25000);
     try{
       const response=await fetch(`${API_BASE}/api/tts`,{method:'POST',headers:{...getAuthHeaders(),'Content-Type':'application/json'},body:JSON.stringify({text:effectiveText,lang:effectiveLang,rate:0.9}),signal:request.signal});
-      if(!response.ok)throw new Error('Audio unavailable');const blob=await response.blob();
-      if(generation!==activeGeneration.current||ownerId!==getStoredUser()?.id)return;
+      if(!response.ok)throw new Error('Audio unavailable');
+      const blob=await response.blob();
+      if(playback.current!==cancel||generation!==activeGeneration.current||ownerId!==getStoredUser()?.id)return;
+      if(!blob.size||!blob.type.startsWith('audio/'))throw new Error('Invalid audio');
       const url=URL.createObjectURL(blob);objectUrl.current=url;const player=new Audio(url);audio.current=player;
-      player.onended=()=>{if(generation===activeGeneration.current)setSpeaking(false);};
-      player.onerror=()=>{if(generation===activeGeneration.current){setSpeaking(false);setMessage('Audio could not play. Try device audio or retry.');}};
-      setSpeaking(true);await player.play();
-    }catch{if(generation===activeGeneration.current){setSpeaking(false);setMessage('Cloud audio is unavailable. Try again when connected.');}}
-    finally{clearTimeout(timer);if(generation===activeGeneration.current){setLoading(false);controller.current=null;}}
+      await play(player);
+    }catch{fail('Cloud audio is unavailable. Try again when connected.');}
   };
   const setMic=(phase:MicPhase)=>{
     micPhaseRef.current=phase;
@@ -143,7 +228,8 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
       else if(releaseMic(existing,undefined,true))setMessage('');
       return;
     }
-    if(speaking||loading||!practiceText.trim())return;
+    if(playback.current||!practiceText.trim())return;
+    cancelActiveAudio?.();
     setMessage('');setMatch(null);setTranscript('');
     const SR=recognitionConstructor();
     if(!SR){setMessage('Speech recognition is not available on this device. You can still listen and repeat aloud.');return;}
@@ -181,13 +267,16 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
     };
     try{session.start();}catch{releaseMic(session,'Speech recognition could not start.',true);}
   };
+  const audioLabel=speaking||loading?'Stop audio':'Listen';
   const micLabel=micPhase==='listening'?'Stop speaking practice':micBusy?'Cancel speaking practice':'Practise speaking';
   return <div style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:'var(--space-xs)',maxWidth:'100%'}}>
     <div style={{display:'flex',gap:'var(--space-xs)',alignItems:'center',flexWrap:'wrap'}}>
-      <button type="button" title={t('Listen')} aria-label={t('Listen')} onClick={speak} disabled={speaking||loading||micBusy} className="btn btn-subtle" style={{padding:8,minWidth:44,minHeight:44,borderRadius:'50%'}}>{loading?<Loader2 size={16} className="animate-spin"/>:<Volume2 size={16}/>}</button>
+      <button type="button" title={t(audioLabel)} aria-label={t(audioLabel)} onClick={speak} disabled={micBusy} className="btn btn-subtle" style={{padding:8,minWidth:44,minHeight:44,borderRadius:'50%'}}>{loading?<Loader2 size={16} className="animate-spin"/>:speaking?<Square size={16}/>:<Volume2 size={16}/>}</button>
       {showPractice&&<button type="button" title={t(micLabel)} aria-label={t(micLabel)} aria-pressed={micBusy} onClick={record} disabled={speaking||loading||!practiceText.trim()} className={`btn ${micBusy?'btn-danger':'btn-secondary'}`} style={{padding:8,minWidth:44,minHeight:44,borderRadius:'50%'}}>{micPhase==='starting'||micPhase==='finishing'?<Loader2 size={16} className="animate-spin"/>:micBusy?<MicOff size={16}/>:<Mic size={16}/>}</button>}
+      {browserAvailable&&<button type="button" className="btn btn-subtle" onClick={e=>{prevent(e);deviceSpeak(true);}} disabled={speaking||loading||micBusy} aria-label={t('Try browser voice')}>{t('Try browser voice')}</button>}
       {cloudAvailable&&<button type="button" className="btn btn-subtle" onClick={cloudSpeak} disabled={speaking||loading||micBusy} aria-label={t('Try cloud audio')}>{t(loading?'Loading…':'Cloud audio')}</button>}
     </div>
+    {!speaking&&!loading&&browserAvailable&&<p className="text-secondary text-xs">{t('Your browser may process this text online; no Sumitomo AI audio request is made.')}</p>}
     {micBusy&&<p className="text-sm" style={{textAlign:'left',overflowWrap:'anywhere'}}>{t('Say: {text}',{text:practiceText})}</p>}
     {message&&<p role="status" className="text-secondary text-sm" style={{textAlign:'left'}}>{t(message)}</p>}
     {match!==null&&<div role="status" className="text-sm" style={{textAlign:'left',overflowWrap:'anywhere'}}><strong>{t('{score}% text match',{score:match})}</strong><p className="text-secondary">{t('Expected: {text}',{text:practiceText})}</p><p className="text-secondary">{t('Heard: {transcript}.',{transcript:transcript||t('(nothing)')})}</p><p className="text-secondary">{t('This is speech recognition, not an accent grade.')}</p></div>}
