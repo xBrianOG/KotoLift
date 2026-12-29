@@ -24,7 +24,19 @@ async function request(path:string,owner:string,options:RequestInit={}){
     return await result.json();
   }finally{window.clearTimeout(timeout);}
 }
-export async function previewChatgptConnection(requestId:string,owner:string){const d=await request('/preview',owner,{method:'POST',body:JSON.stringify({request:requestId,user_id:owner})});const scopes=Array.isArray(d.scopes)?d.scopes:[d.scope];return d.valid===true&&scopes.includes('flashcards:write')&&scopes.every((s:unknown)=>['flashcards:write','study:read','offline_access'].includes(String(s)))?{studyRead:scopes.includes('study:read')}:null;}
-export async function confirmChatgptConnection(requestId:string,owner:string,approved:boolean){const d=await request('/authorize',owner,{method:'POST',body:JSON.stringify({request:requestId,approved,user_id:owner})});if(!validChatgptCallback(d.redirect))throw new Error('Invalid callback');return d.redirect;}
+export type ConnectionLanguage='en'|'ja'|'es';
+export type ConnectionProfile={native_language:ConnectionLanguage;learning_language:ConnectionLanguage};
+const language=(v:unknown):ConnectionLanguage|null=>v==='en'||v==='ja'||v==='es'?v:null;
+export async function previewChatgptConnection(requestId:string,owner:string){
+  const d=await request('/preview',owner,{method:'POST',body:JSON.stringify({request:requestId,user_id:owner})});
+  const scopes=Array.isArray(d.scopes)?d.scopes:[d.scope];
+  if(d.valid!==true||!scopes.includes('flashcards:write')||scopes.some((s:unknown)=>!['flashcards:write','study:read','offline_access'].includes(String(s))))return null;
+  return {studyRead:scopes.includes('study:read'),nativeLanguage:language(d.profile?.native_language),learningLanguage:language(d.profile?.learning_language)};
+}
+export async function confirmChatgptConnection(requestId:string,owner:string,approved:boolean,profile?:ConnectionProfile){
+  const d=await request('/authorize',owner,{method:'POST',body:JSON.stringify({request:requestId,approved,user_id:owner,...(approved&&profile?{profile}:{})})});
+  if(!validChatgptCallback(d.redirect))throw new Error('Invalid callback');
+  return d.redirect;
+}
 export async function getChatgptConnectionStatus(owner:string){const d=await request('/status?user_id='+encodeURIComponent(owner),owner);return {configured:d.configured===true,linked:d.linked===true};}
 export async function disconnectChatgpt(owner:string){const d=await request('/connection?user_id='+encodeURIComponent(owner),owner,{method:'DELETE'});return d.linked===false;}

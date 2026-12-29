@@ -110,11 +110,11 @@ export function createChatgptPluginRouter(config:ChatgptConfig=getChatgptConfig(
   const reqSchema=z.strictObject({request:z.string().regex(/^[A-Za-z0-9_-]{43}$/),user_id:z.string().min(1).max(255)}); // requireSession verifies this display-account hint against the JWT subject
   account.post('/preview',async(req,res)=>{
     const p=reqSchema.safeParse(req.body);if(!p.success){res.status(400).json({error:'Invalid request'});return;}
-    try{const scopes=await provider.previewRequest(p.data.request);if(!scopes){res.status(400).json({error:'Connection request expired'});return;}res.json({valid:true,scope:FLASHCARD_SCOPE,scopes});}catch{res.status(503).json({error:'Connection temporarily unavailable'});}
+    try{const scopes=await provider.previewRequest(p.data.request);if(!scopes){res.status(400).json({error:'Connection request expired'});return;}res.json({valid:true,scope:FLASHCARD_SCOPE,scopes, ...(scopes.includes(STUDY_SCOPE)?{profile:await provider.previewProfile(authenticatedUserId(req))}:{})});}catch{res.status(503).json({error:'Connection temporarily unavailable'});}
   });
   account.post('/authorize',async(req,res)=>{
-    const p=reqSchema.extend({approved:z.boolean()}).safeParse(req.body);if(!p.success){res.status(400).json({error:'Invalid request'});return;}
-    try{const redirect=await provider.finishRequest(p.data.request,authenticatedUserId(req),p.data.approved);if(!redirect){res.status(400).json({error:'Connection request expired or already used'});return;}res.json({redirect});}catch{res.status(503).json({error:'Connection temporarily unavailable'});}
+    const p=reqSchema.extend({approved:z.boolean(),profile:z.strictObject({native_language:z.enum(languages),learning_language:z.enum(languages)}).refine(p=>p.native_language!==p.learning_language).optional()}).safeParse(req.body);if(!p.success){res.status(400).json({error:'Invalid request'});return;}
+    try{if(p.data.approved&&!p.data.profile&&(await provider.previewRequest(p.data.request)||[]).includes(STUDY_SCOPE)){res.status(400).json({error:'Confirm your native and learning languages'});return;}const redirect=await provider.finishRequest(p.data.request,authenticatedUserId(req),p.data.approved,p.data.profile);if(!redirect){res.status(400).json({error:'Connection request expired or already used'});return;}res.json({redirect});}catch{res.status(503).json({error:'Connection temporarily unavailable'});}
   });
   account.get('/status',async(req,res)=>{try{res.json({configured:true,linked:await provider.connectionStatus(authenticatedUserId(req))});}catch{res.status(503).json({error:'Connection status unavailable'});}});
   account.delete('/connection',async(req,res)=>{try{await provider.disconnect(authenticatedUserId(req));res.json({linked:false});}catch{res.status(503).json({error:'Unable to disconnect. Try again.'});}});

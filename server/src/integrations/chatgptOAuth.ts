@@ -83,10 +83,15 @@ export class ChatgptOAuthProvider implements OAuthServerProvider {
     const {data,error}=await store().from('chatgpt_oauth_requests').select('scopes').eq('request_hash',hashCredential(requestId)).eq('client_id',this.config.client.client_id).eq('resource',this.config.resource.href).gt('expires_at',now()).maybeSingle();
     const row=noError(data,error);return row&&isScopes(row.scopes)?row.scopes as string[]:null;
   }
-  async finishRequest(requestId:string,userId:string,approved:boolean){
+  async previewProfile(userId:string){
+    const [native,target]=await Promise.all(['nativeLang','secondaryLang'].map(key=>store().from('study_preferences').select('value').eq('user_id',userId).eq('key',key).maybeSingle()));
+    const value=(row:{value?:unknown}|null)=>typeof row?.value==='string'&&['ja','en','es'].includes(row.value)?row.value:null;
+    return {native_language:value(noError(native.data,native.error)),learning_language:value(noError(target.data,target.error))};
+  }
+  async finishRequest(requestId:string,userId:string,approved:boolean,profile?:{native_language:string;learning_language:string}){
     if(!validCredential(requestId))return null;
     const code=approved?secret():null;
-    const {data,error}=await store().rpc('chatgpt_finish_authorization',{p_request_hash:hashCredential(requestId),p_user_id:userId,p_code_hash:code?hashCredential(code):null,p_client_id:this.config.client.client_id,p_resource:this.config.resource.href});
+    const {data,error}=await store().rpc('chatgpt_finish_authorization',{p_request_hash:hashCredential(requestId),p_user_id:userId,p_code_hash:code?hashCredential(code):null,p_client_id:this.config.client.client_id,p_resource:this.config.resource.href,p_native_lang:approved?profile?.native_language??null:null,p_learning_lang:approved?profile?.learning_language??null:null});
     const row=noError(data,error);if(!row)return null;
     exactCallback(this.config,row.redirect_uri);if(typeof row.state!=='string')throw new ServerError('Invalid authorization state');
     const callback=new URL(row.redirect_uri);callback.searchParams.set('state',row.state);

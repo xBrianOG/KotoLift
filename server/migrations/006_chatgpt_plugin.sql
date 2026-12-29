@@ -35,7 +35,7 @@ DO $$ DECLARE t text; BEGIN
 END $$;
 
 -- Consume one request and, only after app-account consent, bind a short-lived authorization code.
-CREATE OR REPLACE FUNCTION public.chatgpt_finish_authorization(p_request_hash text,p_user_id text,p_code_hash text,p_client_id text,p_resource text)
+CREATE OR REPLACE FUNCTION public.chatgpt_finish_authorization(p_request_hash text,p_user_id text,p_code_hash text,p_client_id text,p_resource text,p_native_lang text,p_learning_lang text)
 RETURNS jsonb LANGUAGE plpgsql SET search_path=public,pg_temp AS $$
 DECLARE r public.chatgpt_oauth_requests;
 BEGIN
@@ -44,6 +44,18 @@ BEGIN
   DELETE FROM public.chatgpt_oauth_requests WHERE request_hash=p_request_hash AND client_id=p_client_id AND resource=p_resource AND expires_at>now() RETURNING * INTO r;
   IF NOT FOUND THEN RETURN NULL; END IF;
   IF p_code_hash IS NOT NULL THEN
+    -- Confirm the exact account's native and target languages as part of the same consent transaction.
+    -- No preference write if cancelled or on a write-only consent.
+    IF 'study:read'=ANY(r.scopes) THEN
+      IF p_native_lang IS NULL OR p_learning_lang IS NULL OR p_native_lang NOT IN ('ja','en','es') OR p_learning_lang NOT IN ('ja','en','es') OR p_native_lang=p_learning_lang THEN
+        RAISE EXCEPTION 'Confirm two distinct learning languages';
+      END IF;
+      PERFORM pg_advisory_xact_lock(hashtextextended('study:'||p_user_id,0));
+      INSERT INTO public.study_preferences(user_id,key,value,updated_at)
+      VALUES (p_user_id,'nativeLang',to_jsonb(p_native_lang),floor(extract(epoch from clock_timestamp())*1000)),
+        (p_user_id,'secondaryLang',to_jsonb(p_learning_lang),floor(extract(epoch from clock_timestamp())*1000))
+      ON CONFLICT (user_id,key) DO UPDATE SET value=excluded.value,updated_at=greatest(study_preferences.updated_at,excluded.updated_at);
+    END IF;
     INSERT INTO public.chatgpt_oauth_codes VALUES(p_code_hash,p_user_id,r.client_id,r.redirect_uri,r.code_challenge,r.scopes,r.resource,now()+interval '5 minutes');
   END IF;
   RETURN jsonb_build_object('redirect_uri',r.redirect_uri,'state',r.state);
@@ -134,8 +146,8 @@ BEGIN
   INSERT INTO public.chatgpt_save_receipts(user_id,request_id,fingerprint,card_id,result) VALUES(g.user_id,p_request_id,p_fingerprint,existing_id,result);
   RETURN result;
 END $$;
-REVOKE ALL ON FUNCTION public.chatgpt_finish_authorization(text,text,text,text,text),public.chatgpt_exchange_code(text,text,text,text,text,text),public.chatgpt_rotate_grant(text,text,text,text,text),public.chatgpt_disconnect(text,text,text),public.chatgpt_save_flashcard(text,text,text,text,text,text,jsonb) FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.chatgpt_finish_authorization(text,text,text,text,text),public.chatgpt_exchange_code(text,text,text,text,text,text),public.chatgpt_rotate_grant(text,text,text,text,text),public.chatgpt_disconnect(text,text,text),public.chatgpt_save_flashcard(text,text,text,text,text,text,jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.chatgpt_finish_authorization(text,text,text,text,text,text,text),public.chatgpt_exchange_code(text,text,text,text,text,text),public.chatgpt_rotate_grant(text,text,text,text,text),public.chatgpt_disconnect(text,text,text),public.chatgpt_save_flashcard(text,text,text,text,text,text,jsonb) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.chatgpt_finish_authorization(text,text,text,text,text,text,text),public.chatgpt_exchange_code(text,text,text,text,text,text),public.chatgpt_rotate_grant(text,text,text,text,text),public.chatgpt_disconnect(text,text,text),public.chatgpt_save_flashcard(text,text,text,text,text,text,jsonb) TO service_role;
 -- Read only the account's language settings and aggregate synced study status, never card text.
 -- A separate consented scope is required, and the grant is rechecked in the query.
 CREATE OR REPLACE FUNCTION public.chatgpt_read_study(p_access_hash text,p_client_id text,p_resource text,p_summary boolean)

@@ -40,7 +40,9 @@ async function authorize(ownerToken:string,approve=true,scopes=[FLASHCARD_SCOPE,
   expect(init.status).toBe(302);const uri=new URL(init.headers.get('location')!);expect(uri.origin).toBe('https://fixture-app.invalid');expect(uri.hash.startsWith('#connect-chatgpt?request=')).toBe(true);const request=new URLSearchParams(uri.hash.split('?')[1]).get('request')!;
   const preview=await userRequest('/preview',ownerToken,'POST',{request,user_id:consentOwner});expect(preview.status).toBe(200);expect(await preview.json()).toMatchObject({scopes});
   expect((await userRequest('/authorize',ownerToken,'POST',{request,approved:approve,user_id:ownerToken===aToken?B:A})).status).toBe(403);
-  const finish=await userRequest('/authorize',ownerToken,'POST',{request,approved:approve,user_id:consentOwner});expect(finish.status).toBe(200);const callback=new URL((await finish.json()).redirect);expect(callback.origin).toBe('https://chatgpt.com');expect(callback.searchParams.get('state')).toBe(state);
+  const pair=consentOwner===A?{native_language:'en',learning_language:'ja'}:consentOwner===C?{native_language:'es',learning_language:'en'}:{native_language:'ja',learning_language:'en'};
+  if(approve&&scopes.includes(STUDY_SCOPE))expect((await userRequest('/authorize',ownerToken,'POST',{request,approved:true,user_id:consentOwner})).status).toBe(400);
+  const finish=await userRequest('/authorize',ownerToken,'POST',{request,approved:approve,user_id:consentOwner,...(approve&&scopes.includes(STUDY_SCOPE)?{profile:pair}:{})});expect(finish.status).toBe(200);const callback=new URL((await finish.json()).redirect);expect(callback.origin).toBe('https://chatgpt.com');expect(callback.searchParams.get('state')).toBe(state);
   expect((await userRequest('/authorize',ownerToken,'POST',{request,approved:true,user_id:consentOwner})).status).toBe(400);
   return {verifier,code:callback.searchParams.get('code'),error:callback.searchParams.get('error'),request};
 }
@@ -119,13 +121,15 @@ describe('direct ChatGPT plugin with real isolated database and official MCP cli
     }finally{await client.close();}
   });
   it('never exposes read access through write-only consent and cannot widen it during refresh',async()=>{
+    const declined=await authorize(dToken,false);expect(declined.error).toBe('access_denied');expect((await db.query('SELECT count(*)::int AS n FROM study_preferences WHERE user_id=$1',[D])).rows).toEqual([{n:0}]);
     const d=await authorize(dToken,true,[FLASHCARD_SCOPE,OFFLINE_SCOPE]);const tokens=await(await exchange(d.code!,d.verifier)).json();const client=await clientFor(tokens.access_token);
     try{expect((await client.callTool({name:'get_learning_profile',arguments:{}})).isError).toBe(true);expect((await client.callTool({name:'get_study_summary',arguments:{}})).isError).toBe(true);
       const widen=await tokenRequest({grant_type:'refresh_token',refresh_token:tokens.refresh_token,resource:config.resource.href,scope:[FLASHCARD_SCOPE,STUDY_SCOPE,OFFLINE_SCOPE].join(' ')});expect(widen.status).toBe(400);
       expect((await tokenRequest({grant_type:'refresh_token',refresh_token:tokens.refresh_token,resource:config.resource.href,scope:[FLASHCARD_SCOPE,OFFLINE_SCOPE].join(' ')})).status).toBe(200);
     }finally{await client.close();}
+    expect((await db.query('SELECT count(*)::int AS n FROM study_preferences WHERE user_id=$1',[D])).rows).toEqual([{n:0}]);
     const fresh=await authorize(dToken);const readTokens=await(await exchange(fresh.code!,fresh.verifier)).json();const reader=await clientFor(readTokens.access_token);
-    try{expect((await reader.callTool({name:'get_learning_profile',arguments:{}})).structuredContent).toMatchObject({native_language:'en',learning_language:'ja',preferences_configured:false});}finally{await reader.close();}
+    try{expect((await reader.callTool({name:'get_learning_profile',arguments:{}})).structuredContent).toMatchObject({native_language:'ja',learning_language:'en',preferences_configured:true});expect((await db.query('SELECT count(*)::int AS n FROM study_preferences WHERE user_id=$1',[D])).rows).toEqual([{n:2}]);}finally{await reader.close();}
   });
   it('rotates refresh tokens, rejects replay/expired/revoked access, disconnect is owner-only',async()=>{
     const params={grant_type:'refresh_token',refresh_token:refreshA,resource:config.resource.href};const r=await tokenRequest(params);expect(r.status).toBe(200);const refreshed=await r.json();expect(refreshed.access_token).not.toBe(accessA);expect((await tokenRequest(params)).status).toBe(400);
