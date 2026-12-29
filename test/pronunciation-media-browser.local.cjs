@@ -26,7 +26,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
      const original=HTMLMediaElement.prototype.play;
      HTMLMediaElement.prototype.play=function(){
        const player=this;
-       player.addEventListener('ended',()=>window.__mediaEvents.push({src:player.currentSrc,duration:player.duration,position:player.currentTime}),{once:true});
+       player.addEventListener('ended',()=>window.__mediaEvents.push({src:player.currentSrc,duration:player.duration,position:player.currentTime,rate:player.playbackRate}),{once:true});
        return original.call(this);
      };
      Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[],speak:()=>window.__nativeCalls++,cancel:()=>{}}});
@@ -54,6 +54,12 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
    const media=await page.evaluate(()=>window.__mediaEvents[0]);
    assert(media.duration>0.4&&media.duration<15&&media.position>0.4,JSON.stringify(media));
    assert.equal(await page.evaluate(()=>window.__nativeCalls),0);
+   assert.equal(media.rate,1);
+   await page.getByRole('button',{name:lang==='en'?'ゆっくり再生':'Slow playback'}).click();
+   await page.getByRole('button',{name:lang==='en'?'音声を聞く':'Listen'}).click();
+   await page.waitForFunction(()=>window.__mediaEvents.length===2);
+   const second=await page.evaluate(()=>window.__mediaEvents[1]);
+   assert.equal(second.rate,0.8);
    assert(!external.some(p=>/tts|explain/.test(p)));assert.deepEqual(failures,[]);
    console.log(lang+' real MP3 decoded and played '+media.duration.toFixed(2)+'s; no device synthesis or paid endpoint');
    await ctx.close();

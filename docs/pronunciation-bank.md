@@ -8,3 +8,10 @@ Generation (no paid TTS API):
 - Run `python scripts/generate-pronunciation-bank.py --english-model /path/to/en_US-ljspeech-medium.onnx` from the repository. The public catalog is pulled from the checked-in curriculum, not the database.
 - For any replacement of published audio, bump `v1` in the asset filenames and lookup URLs so installed PWAs cannot reuse stale cached media.
 - Run the bank/unit tests and real media browser smoke test. Do not silently substitute synthesized clips for recorded native speaker pronunciation; these clips are synthetic reference speech, not accent grades.
+
+## Version 2: neural speech
+The active v2 English/Japanese bank uses Kokoro v1.0, with `af_heart` and `jf_alpha`, at intentionally slower speeds (0.85 and 0.83). Audio is rendered once locally, not through an online inference service. The app adds an optional pitch-preserving 0.8× Slow control. The v1 pack is retained for already-open/cached clients.
+
+Use Python 3.12 with `kokoro-onnx==0.4.9`, `misaki[ja]==0.9.4`, `unidic-lite==1.0.8`, ONNX Runtime, NumPy, FFmpeg and Node. Download the full-precision `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the [pinned ONNX model release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1). Then run:
+`python scripts/generate-pronunciation-bank-v2.py --model path/to/kokoro-v1.0.onnx --voices path/to/voices-v1.0.bin`.
+The generator checks the input type for fractional speed, verifies each waveform, and requires exact catalogue coverage. Do not incrementally replace assets at existing versioned URLs: bump the filenames and lookup URLs for future releases.

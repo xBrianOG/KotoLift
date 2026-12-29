@@ -15,7 +15,7 @@ const btn=(label:string)=>container.querySelector<HTMLButtonElement>(`[aria-labe
 const tap=(label:string)=>act(async()=>{expect(btn(label)).toBeTruthy();btn(label).click();});
 const fire=(f:()=>void)=>act(async()=>f());
 beforeEach(()=>{
-  vi.useFakeTimers();vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);vi.stubGlobal('fetch',vi.fn());
+  localStorage.clear();vi.useFakeTimers();vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);vi.stubGlobal('fetch',vi.fn());
   spoken=[];voices=[{lang:'ja-JP',localService:true},{lang:'en-US',localService:true}];cancel=vi.fn();
   vi.stubGlobal('SpeechSynthesisUtterance',Utterance);
   vi.stubGlobal('speechSynthesis',{getVoices:()=>voices,speak:(u:Utterance)=>spoken.push(u),cancel,resume:vi.fn()});
@@ -95,9 +95,21 @@ describe('audio recovery',()=>{
     vi.stubGlobal('Audio',FakePlayer);
     try{
       await act(async()=>root.render(<AudioControls text="もったいない" lang="ja" onPlaybackComplete={done}/>));
-      await tap('Listen');expect(players[0].src).toBe('/assets/pronunciation-mottainai-v1.mp3');expect(players[0].play).toHaveBeenCalledOnce();
+      await tap('Listen');expect(players[0].src).toBe('/assets/pronunciation-mottainai-v2.mp3');expect(players[0].play).toHaveBeenCalledOnce();
       expect(route.type).toBe('playback');expect(spoken).toHaveLength(0);expect(fetch).not.toHaveBeenCalled();
       await fire(()=>players[0].onended?.());expect(done).toHaveBeenCalledOnce();expect(route.type).toBe('auto');
     }finally{Reflect.deleteProperty(navigator,'audioSession');}
   });
+  it('lets learners slow playback and retains their choice on a later card',async()=>{
+    voices=[{lang:'en-US',localService:true}];
+    await act(async()=>root.render(<AudioControls text="An unfamiliar local phrase"/>));
+    await tap('Slow playback');expect(btn('Slow playback').getAttribute('aria-pressed')).toBe('true');
+    await tap('Listen');expect(spoken[0].rate).toBe(0.7);
+    await fire(()=>spoken[0].onend?.());
+    await act(async()=>root.render(null));
+    await act(async()=>root.render(<AudioControls text="Another unfamiliar local phrase"/>));
+    expect(btn('Slow playback').getAttribute('aria-pressed')).toBe('true');
+    await tap('Slow playback');await tap('Listen');expect(spoken[1].rate).toBe(0.85);
+  });
+
 });

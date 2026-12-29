@@ -12,6 +12,15 @@ interface AudioControlsProps {
 }
 const LANG_MAP:Record<string,string>={en:'en-US',ja:'ja-JP',es:'es-ES'};
 const LANG_NAMES:Record<string,string>={en:'English',ja:'Japanese',es:'Spanish'};
+const speedKey=(ownerId?:string)=>'sumitomo.pronunciation-speed.v1:'+ (ownerId||'guest');
+function readSlowPlayback(ownerId?:string){try{return localStorage.getItem(speedKey(ownerId))==='slow';}catch{return false;}}
+function configureMediaPace(player:HTMLAudioElement,slow:boolean){
+  player.playbackRate=slow?0.8:1;
+  player.defaultPlaybackRate=player.playbackRate;
+  player.preservesPitch=true;
+  const webkit=player as HTMLAudioElement&{webkitPreservesPitch?:boolean};
+  if('webkitPreservesPitch' in webkit)webkit.webkitPreservesPitch=true;
+}
 const hasJapanese=(text:string)=>/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text);
 type BrowserAudioSession={type:string};
 function setTemporaryAudioRoute(type:'playback'|'play-and-record'){
@@ -60,7 +69,7 @@ function matchingVoice(lang:string,localOnly:boolean):SpeechSynthesisVoice|undef
   let voices:SpeechSynthesisVoice[]=[];
   try{voices=window.speechSynthesis?.getVoices()||[];}catch{/* Some mobile browsers cannot enumerate voices. */}
   const matching=voices.filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===locale.toLowerCase().split('-')[0]&&(!localOnly||v.localService));
-  return matching.find(v=>v.lang.toLowerCase()===locale.toLowerCase()&&v.default)||matching.find(v=>v.lang.toLowerCase()===locale.toLowerCase())||matching[0];
+  return matching.find(v=>v.lang.toLowerCase()===locale.toLowerCase()&&/enhanced|premium|neural|natural/i.test(v.name||''))||matching.find(v=>v.lang.toLowerCase()===locale.toLowerCase()&&v.default)||matching.find(v=>v.lang.toLowerCase()===locale.toLowerCase())||matching[0];
 }
 
 export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,publicText=false,jaContent,enContent,esContent,onPracticeComplete,onPlaybackComplete}:AudioControlsProps){
@@ -85,6 +94,20 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
   if(!contents[lang]&&text.trim())contents[lang]=text;
   const languages=Object.keys(LANG_MAP).filter(key=>contents[key]?.trim());
   const ownerId=getStoredUser()?.id;
+  const [pace,setPace]=useState(()=>({owner:ownerId,slow:readSlowPlayback(ownerId)}));
+  const slow=pace.owner===ownerId?pace.slow:readSlowPlayback(ownerId);
+  useEffect(()=>{
+    const sync=()=>setPace({owner:ownerId,slow:readSlowPlayback(ownerId)});
+    window.addEventListener('sumitomo-pronunciation-pace',sync);
+    return ()=>window.removeEventListener('sumitomo-pronunciation-pace',sync);
+  },[ownerId]);
+  const togglePace=(e:React.MouseEvent)=>{
+    prevent(e);
+    if(playback.current||micBusy)return;
+    const value=!slow;
+    setPace({owner:ownerId,slow:value});
+    try{localStorage.setItem(speedKey(ownerId),value?'slow':'normal');window.dispatchEvent(new Event('sumitomo-pronunciation-pace'));}catch{/* Optional device preference. */}
+  };
   const cardKey=JSON.stringify([ownerId,lang,text,jaContent,enContent,esContent]);
   const chosen=selection?.key===cardKey&&languages.includes(selection.lang)?selection.lang:undefined;
   const target=settings.secondaryLang;
@@ -155,7 +178,7 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
     }
     const chosen=browserFallback?(voice?undefined:matchingVoice(effectiveLang,false)):voice||(publicText?matchingVoice(effectiveLang,false):undefined);
     if(chosen)next.voice=chosen;
-    next.lang=chosen?.lang||LANG_MAP[effectiveLang]||'en-US';next.rate=0.9;next.volume=1;
+    next.lang=chosen?.lang||LANG_MAP[effectiveLang]||'en-US';next.rate=slow?0.7:0.85;next.volume=1;
     let releaseRoute=()=>{};
     const cancel=()=>{
       if(!releasePlayback(cancel))return;
@@ -211,7 +234,7 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
     };
     claimPlayback(cancel);releaseRoute=setTemporaryAudioRoute('playback');
     setMessage('');setBrowserAvailable(false);setCloudAvailable(false);setSpeaking(true);
-    player.preload='auto';player.volume=1;
+    player.preload='auto';player.volume=1;configureMediaPace(player,slow);
     player.onplaying=()=>{
       if(playback.current!==cancel)return;
       if(audioTimer.current!==null)clearTimeout(audioTimer.current);
@@ -268,7 +291,7 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
       };
       if(audioTimer.current!==null)clearTimeout(audioTimer.current);
       audioTimer.current=setTimeout(()=>fail('Audio could not play. Tap again to retry.'),AUDIO_START_TIMEOUT);
-      setLoading(false);setSpeaking(true);player.currentTime=0;
+      setLoading(false);setSpeaking(true);player.currentTime=0;configureMediaPace(player,slow);
       // If iOS blocks playback after a network request, retain the prepared
       // blob and offer another tap, rather than request or bill for it twice.
       try{await player.play();}catch{fail('Audio could not play. Tap again to retry.');}
@@ -384,12 +407,13 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
     </label>}
     <div style={{display:'flex',gap:'var(--space-xs)',alignItems:'center',flexWrap:'wrap'}}>
       <button type="button" title={t(audioLabel)} aria-label={t(audioLabel)} onClick={speak} disabled={micBusy} className="btn btn-subtle" style={{padding:8,minWidth:44,minHeight:44,borderRadius:'50%'}}>{loading?<Loader2 size={16} className="animate-spin"/>:speaking?<Square size={16}/>:<Volume2 size={16}/>}</button>
+      <button type="button" className={`btn ${slow?'btn-accent':'btn-subtle'}`} aria-label={t('Slow playback')} aria-pressed={slow} onClick={togglePace} disabled={speaking||loading||micBusy} style={{padding:'8px 10px',minHeight:44,fontSize:'var(--text-sm, 0.875rem)'}}>{t('Slow')} {slow?'0.8×':''}</button>
       {showPractice&&<button type="button" title={t(micLabel)} aria-label={t(micLabel)} aria-pressed={micBusy} onClick={record} disabled={speaking||loading||!practiceText.trim()} className={`btn ${micBusy?'btn-danger':'btn-secondary'}`} style={{padding:8,minWidth:44,minHeight:44,borderRadius:'50%'}}>{micPhase==='starting'||micPhase==='finishing'?<Loader2 size={16} className="animate-spin"/>:micBusy?<MicOff size={16}/>:<Mic size={16}/>}</button>}
       {browserAvailable&&<button type="button" className="btn btn-subtle" onClick={e=>{prevent(e);deviceSpeak(true);}} disabled={speaking||loading||micBusy} aria-label={t('Try browser voice')}>{t('Try browser voice')}</button>}
       {cloudAvailable&&<button type="button" className="btn btn-subtle" onClick={cloudSpeak} disabled={speaking||loading||micBusy} aria-label={t('Try cloud audio')}>{t(loading?'Loading…':'Cloud audio')}</button>}
     </div>
     {!speaking&&!loading&&browserAvailable&&<p className="text-secondary text-xs">{t('Your browser may process this text online; no Sumitomo AI audio request is made.')}</p>}
-    {catalog&&catalogFailure!==clipKey&&<a href="/assets/pronunciation-credits.txt" target="_blank" rel="noopener noreferrer" className="text-secondary text-xs">{t('Audio credits')}</a>}
+    {catalog&&catalogFailure!==clipKey&&<a href="/assets/pronunciation-credits-v2.txt" target="_blank" rel="noopener noreferrer" className="text-secondary text-xs">{t('Audio credits')}</a>}
     {unreliableTranscript&&<p className="text-secondary text-sm" role="status">{t('Heard: {transcript}.',{transcript})}</p>}
     {micBusy&&<p className="text-sm" style={{textAlign:'left',overflowWrap:'anywhere'}}>{t('Speak in {language}',{language:t(LANG_NAMES[practiceLang]||'English')})}<br/>{t('Say: {text}',{text:practiceText})}</p>}
     {message&&<p role="status" className="text-secondary text-sm" style={{textAlign:'left'}}>{t(message)}</p>}

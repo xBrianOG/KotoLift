@@ -12,12 +12,12 @@ describe('free prerecorded pronunciation catalogue',()=>{
       expect(pronunciationSource(phrase.ja,'ja')).toBeTruthy();
     }
     expect(pronunciationSource('Unpublished private text not in any catalogue','en')).toBeUndefined();
-    expect(pronunciationSource('もったいない','ja')?.url).toBe('/assets/pronunciation-mottainai-v1.mp3');
-    expect(pronunciationSource('勿体ない。','ja')?.url).toBe('/assets/pronunciation-mottainai-v1.mp3');
+    expect(pronunciationSource('もったいない','ja')?.url).toBe('/assets/pronunciation-mottainai-v2.mp3');
+    expect(pronunciationSource('勿体ない。','ja')?.url).toBe('/assets/pronunciation-mottainai-v2.mp3');
   });
   it('has a valid MP3 entry for every indexed phrase in the published archives',async()=>{
     for(const [lang,entries] of Object.entries(index)){
-      const zip=await JSZip.loadAsync(readFileSync(`public/assets/pronunciation-${lang}-v1.zip`),{checkCRC32:true});
+      const zip=await JSZip.loadAsync(readFileSync(`public/assets/pronunciation-${lang}-v2.zip`),{checkCRC32:true});
       expect(Object.keys(zip.files).sort()).toEqual(Object.values(entries).sort());
       for(const path of Object.values(entries)){
         const bytes=await zip.file(path)!.async('uint8array');
