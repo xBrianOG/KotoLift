@@ -1,0 +1,26 @@
+# Sumitomo Benkyō — learning-first roadmap
+
+## Product promise
+A Japanese-speaking English learner should open the app, immediately know what to study, and leave ten minutes later able to use a useful English phrase without looking at the translation. Preserve the existing Japanese/Spanish workflows rather than replace them. No paid plans, unnecessary compute, advertisements, or unlimited AI calls. A pleasant design is important; actual language acquisition is the outcome.
+
+## Patterns worth adopting (not copying the apps or their content)
+- [Duolingo Teaching Method](https://blog.duolingo.com/duolingo-teaching-method/) and [Practice Hub](https://blog.duolingo.com/guide-to-duolingo-practice-hub/): one clear next step, quick lessons, gradual difficulty and mistake-based review. Avoid pressure mechanics, distracting rewards, and artificially locked lessons.
+- [Anki scheduling options](https://docs.ankiweb.net/manual/deck-options): durable spaced review, clear recall scores, transparent progress. Keep the existing tested scheduler and collect reliable review history before evaluating FSRS; never reset schedules just to change algorithms.
+- [British Council listening](https://learnenglish.britishcouncil.org/free-resources/listening) and [speaking](https://learnenglish.britishcouncil.org/free-resources/speaking): CEFR-level organization, meaningful conversations, listening and speaking as distinct skills. Use original bilingual examples.
+- [DMM Eikaiwa material selection](https://eikaiwa.dmm.com/blog/info-and-announcements/dmm-eikaiwa-tips/material-choice/): everyday situations and learner interests. Useful examples are much more valuable than disconnected textbook lists.
+
+## Release blocks
+1. Security and data durability (deployed 2026-12-29): verified login, owner-only data, durable offline review and synchronization. Existing 10 accounts and 82 cards preserved. Real owner phone sign-in still needs confirmation.
+2. Everyday UX and cost controls: Japanese/English two-language manual cards; optional third language; clear input and save feedback; device-first playback; no paid prefetch; truthful speech-recognition feedback; mobile safe area; settings switches and keyboard accessibility; close unused Vercel diagnostic endpoints.
+3. English learning path: original short lessons for Japanese speakers, level picker (not a falsely precise placement test), start with conversation scenarios (introductions, making plans, asking for clarification, travel, everyday conversation). Sequence context -> comprehension -> recall -> production -> mistakes recap. Japanese-language explanations, examples of common English contrasts for Japanese speakers, and optional use of existing review cards. Do not equate clicking an answer with mastering a skill.
+4. Review library: decks, search/filters, difficult words, export/import with ownership checks and duplicate preview. Integrate the separately saved unfinished account/decks/MCP work carefully with the new security model; never deploy its superseded migration wholesale.
+5. Polish and expansion: native iOS device QA, independent offline lesson content, progress charts, customizable study length, gentle optional reminders. Add more scenarios according to learner feedback. Video subtitle learning only after the stable path; legal user-provided/authorized transcripts, no stored YouTube cookies or fragile scraping.
+
+## Cost and design gates
+Native device speech first; cloud audio only on an explicit listen action if needed. No paid calls on hover, focus, page load or unattended review. AI explanations are opt-in, bounded, and should cache where privacy permits; a provider spending cap must be checked separately because in-process limits reset. Store original lesson content locally and generate interactive exercises deterministically. Keep existing infrastructure, do not add a subscription or upgrade without the owner. Never expose private user content in analytics or public GitHub issues. Use fake-data local/cloud tests and production anonymous health checks; release in small reproducible changes, no destructive migrations.
+
+## Success measures
+A new learner can start in under 30 seconds; 5–10 minutes is enough for a useful session. Mobile controls fit a 320px-wide screen, with no overlapping nav or surprise page scrolling during a quiz. Personal cards are usable without a third language. Advance only after successful recall rather than superficial completion; missed words return in review. Device and account changes preserve data. Network failure produces actionable feedback, with zero paid API usage during ordinary static lessons.
+
+## Japanese-first benchmark: Mikan
+[Official Mikan](https://mikan.com/) uses small, quick sessions, four-choice recall and card-flip practice; its [learning settings](https://mikan.helpshift.com/hc/ja/3-%E8%8B%B1%E8%AA%9E%E3%82%A2%E3%83%95%E3%83%AA-mikan/section/23-%E5%AD%A6%E7%BF%92%E3%81%AE%E8%A8%AD%E5%AE%9A/) describe recognition and reverse-direction practice, and weak-word review. Adopt the principles without copying educational content, mascot, branding or UI: tiny sessions, Japanese explanations, bidirectional practice, weak-word comeback, no artificial countdown. Use original offline phrase packs and focus on conversation unless the learner chooses an exam goal.

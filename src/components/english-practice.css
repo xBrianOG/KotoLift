@@ -1,0 +1,24 @@
+.english-study{max-width:640px;padding-bottom:24px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.english-study h1{font-size:clamp(25px,6vw,32px);line-height:1.25;letter-spacing:-.03em}
+.english-study h2{font-size:20px;line-height:1.4;overflow-wrap:anywhere;letter-spacing:-.02em}
+.english-back{display:flex;align-items:center;gap:8px;align-self:flex-start;color:var(--text-secondary);min-height:44px;font-size:14px}
+.english-kicker,.english-muted{font-size:13px;color:var(--text-secondary)}
+.english-kicker{display:flex;align-items:center;gap:6px;letter-spacing:.07em;color:var(--accent-hover);font-weight:600}
+.english-segment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:14px;padding:4px;gap:4px;background:var(--border-light);margin-top:8px}
+.english-segment button{padding:10px 6px;min-height:44px;color:var(--text-secondary);border-radius:10px;font-size:14px;font-weight:600}
+.english-segment button[aria-pressed=true]{background:var(--surface);box-shadow:var(--shadow-sm);color:var(--text)}
+.english-pack,.english-prompt,.english-feedback{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
+.english-pack-top,.english-question-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary)}
+.english-level{color:var(--accent-hover);background:var(--accent-light);padding:4px 8px;border-radius:6px;font-weight:600}
+.english-pack p,.english-feedback p{overflow-wrap:anywhere}
+.english-pack-actions{display:flex;gap:8px;flex-wrap:wrap}
+.english-pack-actions .btn{flex:1;min-width:130px;min-height:44px;justify-content:center;white-space:normal}
+.english-progress{width:100%;height:8px;appearance:none;border:none;border-radius:12px;overflow:hidden;accent-color:var(--accent);background:var(--border)}
+.english-progress::-webkit-progress-bar{background:var(--border)}.english-progress::-webkit-progress-value{background:var(--accent);border-radius:12px}
+.english-options{display:grid;gap:8px}.english-option{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:var(--surface);border:1.5px solid var(--border);color:var(--text);min-height:48px;padding:10px 14px;border-radius:12px;font-size:15px;overflow-wrap:anywhere;line-height:1.45}
+.english-option.correct{background:#ecfdf5;border-color:#16a34a;color:#166534}.english-option.incorrect{background:#fff1f2;border-color:#e11d48;color:#9f1239}.english-option:disabled{opacity:1}.english-option:focus-visible,.english-study button:focus-visible{outline:2px solid var(--accent-hover);outline-offset:3px}
+.english-feedback{border-color:var(--accent);font-size:14px}.english-example{background:var(--bg);border-radius:10px;padding:10px}.english-result-icon{align-self:flex-start;background:#ecfdf5;color:#166534;padding:12px;border-radius:16px}.english-result .btn{min-height:44px}.english-mistakes{display:grid;gap:8px}.english-mistakes>div{border-top:1px solid var(--border);padding:8px 0}
+@media (max-width:360px){.english-pack,.english-prompt,.english-feedback{padding:13px}.english-option{font-size:14px}.english-pack-actions{flex-direction:column}.english-study{gap:9px}}
+/* The mobile bottom tab is fixed, so the scrollable screen must reserve it. */
+@media (max-width:768px){.english-study{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}.english-study-session{padding-top:8px;gap:8px}.english-study-session .english-prompt,.english-study-session .english-feedback{padding:12px;gap:7px}.english-study-session .english-options{gap:6px}.english-study-session .english-option{min-height:44px;padding:8px 12px}.english-study-session .english-back{min-height:36px}}
+@media (max-height:580px) and (max-width:768px){.english-study-session .english-feedback{padding:9px;gap:5px;font-size:13px}.english-study-session .english-example{padding:7px}.english-study-session .english-prompt{padding:10px;gap:4px}.english-study-session .english-prompt h2{font-size:18px}.english-study-session .english-back{min-height:32px}.english-study-session .english-feedback .btn{min-height:40px}}

@@ -4,6 +4,7 @@ import { CardListScreen } from "./components/CardListScreen";
 import { AddCardScreen } from "./components/AddCardScreen";
 import { ExplainScreen } from "./components/ExplainScreen";
 import { DrillScreen } from "./components/DrillScreen";
+import { EnglishPracticeScreen } from "./components/EnglishPracticeScreen";
 import { HomeScreen } from "./components/HomeScreen";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { ProfileScreen } from "./components/ProfileScreen";
@@ -22,7 +23,7 @@ import { currentStudyOwner, scheduleStudySync } from "./services/studySync";
 import type { Card, Deck } from "./types";
 import "./types";
 
-type Screen = "home" | "review" | "cards" | "add" | "explain" | "drill" | "settings" | "profile" | "videoImport" | "transcript" | "videoPlayer" | "lessons" | "vocabulary" | "assessment" | "deckList" | "deckCards" | "import" | "videoLearning";
+type Screen = "home" | "english" | "review" | "cards" | "add" | "explain" | "drill" | "settings" | "profile" | "videoImport" | "transcript" | "videoPlayer" | "lessons" | "vocabulary" | "assessment" | "deckList" | "deckCards" | "import" | "videoLearning";
 const DISABLED_VIDEO_SCREENS = new Set<string>(["videoImport", "videoPlayer", "videoLearning", "transcript"]);
 
 function isDisabledVideoScreen(screen: string): boolean {
@@ -69,7 +70,7 @@ function App() {
 
   const navigate = (to: string, options: { practiceCards?: Card[]; deck?: Deck } = {}) => {
     if (isDisabledVideoScreen(to)) return;
-    const valid = ["home", "review", "drill", "cards", "add", "explain", "settings", "profile", "videoImport", "transcript", "videoPlayer", "lessons", "vocabulary", "assessment", "deckList", "deckCards", "import", "videoLearning"] as const;
+    const valid = ["home", "english", "review", "drill", "cards", "add", "explain", "settings", "profile", "videoImport", "transcript", "videoPlayer", "lessons", "vocabulary", "assessment", "deckList", "deckCards", "import", "videoLearning"] as const;
     if ((valid as readonly string[]).includes(to)) {
       setHistory(h => {
         const last = h[h.length - 1];
@@ -126,6 +127,7 @@ function App() {
         userName={getStoredUser()?.name || 'User'}
       >
       {screen === "home" && <HomeScreen onNavigate={navigate} />}
+      {screen === "english" && <EnglishPracticeScreen onBack={goBack} />}
       {screen === "review" && (
         <ReviewScreen
           onExplain={handleExplainCard}

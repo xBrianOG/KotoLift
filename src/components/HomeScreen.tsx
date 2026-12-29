@@ -117,6 +117,9 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         <ArrowRight size={20} style={{ color: 'var(--text-secondary)' }} />
       </button>
 
+      <button type="button" onClick={() => onNavigate('english')} style={{display:'flex',alignItems:'center',gap:12,justifyContent:'space-between',textAlign:'left',padding:16,background:'var(--accent-light)',border:'1px solid var(--border)',borderRadius:'var(--radius-lg)',marginBottom:'var(--space-lg)',minHeight:70}}>
+        <div><p style={{fontWeight:600,color:'var(--text)'}}>今日の英語 · Daily English</p><p style={{fontSize:'var(--font-sm)',color:'var(--text-secondary)'}}>10 useful phrases • Japanese &amp; English</p></div><ArrowRight size={20} style={{color:'var(--accent-hover)',flexShrink:0}}/>
+      </button>
       {/* Stats */}
       <div style={{ 
         display: 'flex', 

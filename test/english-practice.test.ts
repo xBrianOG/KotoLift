@@ -1,0 +1,9 @@
+import {describe,it,expect} from 'vitest';
+import {englishPacks} from '../src/content/englishPhrases';
+import {choices,mastery,prioritize,progressKey,updateProgress} from '../src/services/phrasePractice';
+describe('original English practice packs',()=>{
+ it('contains 30 unique bilingual phrases with complete contextual examples',()=>{const phrases=englishPacks.flatMap(p=>p.phrases);expect(phrases).toHaveLength(30);expect(new Set(phrases.map(p=>p.id)).size).toBe(30);for(const pack of englishPacks){expect(pack.phrases).toHaveLength(10);for(const phrase of pack.phrases){expect(phrase.en.trim()).not.toBe('');expect(phrase.ja.trim()).not.toBe('');expect(phrase.example.trim()).not.toBe('');expect(phrase.exampleJa.trim()).not.toBe('');expect(phrase.tip.trim()).not.toBe('');}}});
+ it('gives exactly four distinct options and the correct answer in both directions',()=>{for(const pack of englishPacks)for(const phrase of pack.phrases)for(const dir of ['recognize','recall'] as const){const options=choices(phrase,pack.phrases,dir,()=>0.5);expect(options).toHaveLength(4);expect(new Set(options).size).toBe(4);expect(options).toContain(dir==='recognize'?phrase.ja:phrase.en);}});
+ it('prioritizes weak words and only counts independent correct initial attempts',()=>{const pack=englishPacks[0];const [a,b]=pack.phrases;let state=updateProgress({},b.id,false,1);state=updateProgress(state,a.id,true,2);expect(mastery(state,b.id)).toBe(1);expect(mastery(state,a.id)).toBe(2);expect(prioritize(pack.phrases,state)[0].id).toBe(b.id);state=updateProgress(updateProgress(state,a.id,true,3),a.id,true,4);expect(mastery(state,a.id)).toBe(3);});
+ it('scopes progress to each account and each direction',()=>{expect(progressKey('a','recall')).not.toBe(progressKey('b','recall'));expect(progressKey('a','recall')).not.toBe(progressKey('a','recognize'));});
+});
