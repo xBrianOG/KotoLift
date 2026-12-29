@@ -6,7 +6,7 @@ import { getLearningSettings } from '../services/settings';
 import { speechMatch } from '../services/speechMatch';
 
 interface AudioControlsProps {
-  text:string; lang?:string; onPracticeComplete?:(score:number,transcript:string)=>void;
+  text:string; lang?:string; onPracticeComplete?:(score:number,transcript:string)=>void; onPlaybackComplete?:()=>void;
   showPractice?:boolean;allowCloud?:boolean;jaContent?:string;enContent?:string;esContent?:string;
 }
 const LANG_MAP:Record<string,string>={en:'en-US',ja:'ja-JP',es:'es-ES'};
@@ -45,7 +45,7 @@ function localVoice(lang:string):SpeechSynthesisVoice|undefined {
   return matching.find(v=>v.lang===locale&&v.default)||matching.find(v=>v.lang===locale)||matching[0];
 }
 
-export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,jaContent,enContent,esContent,onPracticeComplete}:AudioControlsProps){
+export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,jaContent,enContent,esContent,onPracticeComplete,onPlaybackComplete}:AudioControlsProps){
   const { t } = useInterfaceLanguage();
   const [speaking,setSpeaking]=useState(false),[loading,setLoading]=useState(false),[micPhase,setMicPhase]=useState<MicPhase>('idle');
   const [match,setMatch]=useState<number|null>(null),[transcript,setTranscript]=useState(''),[message,setMessage]=useState('');
@@ -85,7 +85,7 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
     const generation=activeGeneration.current;
     const next=new SpeechSynthesisUtterance(effectiveText);next.voice=voice;next.lang=voice.lang;next.rate=0.9;
     utterance.current=next;setSpeaking(true);
-    next.onend=()=>{if(generation===activeGeneration.current){utterance.current=null;setSpeaking(false);}};
+    next.onend=()=>{if(generation===activeGeneration.current){utterance.current=null;setSpeaking(false);onPlaybackComplete?.();}};
     next.onerror=()=>{if(generation===activeGeneration.current){utterance.current=null;setSpeaking(false);setMessage(allowCloud?'Device audio was unavailable. Try cloud audio if you want.':'Device audio was unavailable. You can still read aloud.');setCloudAvailable(allowCloud);}};
     try{window.speechSynthesis.speak(next);}catch{next.onerror?.({} as SpeechSynthesisErrorEvent);}
   };

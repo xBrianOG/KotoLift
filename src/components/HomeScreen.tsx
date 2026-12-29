@@ -122,7 +122,7 @@ export function HomeScreen({ onNavigate, pair }: HomeScreenProps) {
       </button>
 
       {pair&&<button type="button" onClick={() => onNavigate('english')} style={{display:'flex',alignItems:'center',gap:12,justifyContent:'space-between',textAlign:'left',padding:16,background:'var(--accent-light)',border:'1px solid var(--border)',borderRadius:'var(--radius-lg)',marginBottom:'var(--space-lg)',minHeight:70}}>
-        <div><p style={{fontWeight:600,color:'var(--text)'}}>{t(DAILY_TITLE[pair.target])}</p><p style={{fontSize:'var(--font-sm)',color:'var(--text-secondary)'}}>{t('10 useful phrases • {target} & {native}',{target:t(LANGUAGE_NAME[pair.target]),native:t(LANGUAGE_NAME[pair.native])})}</p></div><ArrowRight size={20} style={{color:'var(--accent-hover)',flexShrink:0}}/>
+        <div><p style={{fontWeight:600,color:'var(--text)'}}>{t(DAILY_TITLE[pair.target])}</p><p style={{fontSize:'var(--font-sm)',color:'var(--text-secondary)'}}>{pair.native==='ja'&&pair.target==='en'?t('Guided lessons · 5–10 min · Quick practice'):t('10 useful phrases • {target} & {native}',{target:t(LANGUAGE_NAME[pair.target]),native:t(LANGUAGE_NAME[pair.native])})}</p></div><ArrowRight size={20} style={{color:'var(--accent-hover)',flexShrink:0}}/>
       </button>}
       {/* Stats */}
       <div style={{ 

@@ -24,3 +24,35 @@
 @media (max-height:580px) and (max-width:768px){.english-study-session .english-feedback{padding:9px;gap:5px;font-size:13px}.english-study-session .english-example{padding:7px}.english-study-session .english-prompt{padding:10px;gap:4px}.english-study-session .english-prompt h2{font-size:18px}.english-study-session .english-back{min-height:32px}.english-study-session .english-feedback .btn{min-height:40px}}
 .english-save{min-height:40px;color:var(--accent-hover);border:1px solid var(--border)}
 @media (max-height:580px) and (max-width:768px){.english-save{min-height:34px;padding:5px;font-size:12px}.english-study-session .english-feedback{gap:4px}}
+
+.guided-path-menu h3,.guided-recommendation h3{font-size:17px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+.guided-path-menu .english-segment{margin-top:0}
+.guided-path-progress,.guided-recommendation,.guided-all-lessons{display:flex;flex-direction:column;gap:7px;min-width:0}
+.guided-path-progress{padding:10px 0}
+.guided-recommendation{padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--border)}
+.guided-recommendation .btn,.guided-lesson-row .btn{min-height:44px}
+.guided-all-lessons summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:600}
+.guided-all-lessons summary:focus-visible{outline:2px solid var(--accent-hover);outline-offset:3px}
+.guided-lesson-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--border)}
+.guided-lesson-row strong{font-size:14px;overflow-wrap:anywhere}
+.guided-lesson-row .btn{flex-shrink:0}
+.guided-session{display:flex;flex-direction:column;gap:8px;min-width:0}
+.guided-session h1.guided-stage-heading{font-size:clamp(20px,5.5vw,25px)}
+.guided-session .english-prompt,.guided-session .english-feedback{min-width:0}
+.guided-audio-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.guided-audio-row .btn{min-height:44px}
+.guided-session .english-option:disabled{opacity:.55}
+.guided-session .english-option{min-width:0}
+.guided-recall input{min-width:0;width:100%;font-size:16px}
+.guided-recall .btn,.guided-preview .btn,.guided-feedback .btn{min-height:44px}
+.guided-result-stats{display:grid;gap:6px;padding:10px;border-radius:10px;background:var(--bg)}
+@media(max-height:580px) and (max-width:768px){
+  .guided-session{gap:6px}
+  .guided-session .english-prompt,.guided-session .english-feedback{gap:7px;padding:10px}
+  .guided-session .english-option{min-height:40px;padding:6px 10px}
+  .guided-session .english-back{min-height:32px}
+  .guided-session .english-example{font-size:13px;padding:7px}
+}
+.guided-path-menu{gap:7px}
+.guided-path-menu .guided-recommendation{gap:6px;padding:10px}
+.guided-path-menu .guided-recommendation .english-kicker{font-size:12px}

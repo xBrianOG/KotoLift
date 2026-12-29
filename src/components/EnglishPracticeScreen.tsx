@@ -1,16 +1,20 @@
-import {useRef,useState} from 'react';
+import {useLayoutEffect,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,BookOpen,Check,RotateCcw} from 'lucide-react';
 import {dailyPacks,DAILY_TITLE,LANGUAGE_NAME,exampleFor,noteFor,type DailyPair,type DailyPhrase,type DailyPack} from '../content/dailyPhrases';
 import {dailyChoices,mastery,prioritize,progressKey,readProgress,updateProgress,type Direction} from '../services/phrasePractice';
 import {getStoredUser} from '../services/auth';
 import {useInterfaceLanguage} from '../services/interfaceLanguage';
 import {AudioControls} from './AudioControls';
+import {GuidedEnglishPath} from './GuidedEnglishPath';
 import {saveDailyPhraseCard} from '../services/phraseCards';
 import './english-practice.css';
 type Session={pack:DailyPack;queue:DailyPhrase[];index:number;phase:'first'|'retry';correct:number;missed:DailyPhrase[];remaining:DailyPhrase[];done:boolean};
 // The historic route/component name remains stable. Study content and progress are keyed by both selected languages.
 export function EnglishPracticeScreen({onBack,pair}:{onBack:()=>void;pair:DailyPair}){
- const owner=getStoredUser()?.id;const {t,language}=useInterfaceLanguage();const [direction,setDirection]=useState<Direction>('recognize');const [session,setSession]=useState<Session|null>(null);const [selected,setSelected]=useState<string|null>(null);const [options,setOptions]=useState<string[]>([]);const [notice,setNotice]=useState('');const [revision,setRevision]=useState(0);const [saved,setSaved]=useState<Record<string,'saving'|'saved'|'existing'|'error'>>({});const answerLock=useRef(false);const nextLock=useRef(false);
+ const owner=getStoredUser()?.id;const {t,language}=useInterfaceLanguage();const [guidedActive,setGuidedActive]=useState(false);const [direction,setDirection]=useState<Direction>('recognize');const [session,setSession]=useState<Session|null>(null);const [selected,setSelected]=useState<string|null>(null);const [options,setOptions]=useState<string[]>([]);const [notice,setNotice]=useState('');const [revision,setRevision]=useState(0);const [saved,setSaved]=useState<Record<string,'saving'|'saved'|'existing'|'error'>>({});const answerLock=useRef(false);const nextLock=useRef(false);
+ const screenRef=useRef<HTMLDivElement>(null);
+ const hasSession=session!==null;
+ useLayoutEffect(()=>{const scroll=screenRef.current?.closest('.main-content-minimal');if(scroll)scroll.scrollTop=0;},[hasSession,guidedActive]);
  const progress=owner?readProgress(owner,direction,pair):{};
  const phrase=session?.queue[session.index];const promptLanguage=direction==='recognize'?pair.target:pair.native;const answerLanguage=direction==='recognize'?pair.native:pair.target;const answer=phrase?.[answerLanguage];const targetName=t(LANGUAGE_NAME[pair.target]),nativeName=t(LANGUAGE_NAME[pair.native]);
  function start(pack:DailyPack,weakOnly=false){if(!owner)return;const currentProgress=readProgress(owner,direction,pair);const ordered=prioritize(pack.phrases,currentProgress);const queue=weakOnly?ordered.filter(p=>mastery(currentProgress,p.id)===1):ordered;if(!queue.length)return;setNotice('');setSession({pack,queue,index:0,phase:'first',correct:0,missed:[],remaining:[],done:false});setSelected(null);setOptions(dailyChoices(queue[0],pack.phrases,direction,pair));answerLock.current=false;nextLock.current=false;}
@@ -25,14 +29,19 @@ export function EnglishPracticeScreen({onBack,pair}:{onBack:()=>void;pair:DailyP
  }
  if(!owner)return <div className="screen"><p>{t('Sign in to start learning.')}</p></div>;
  const back=()=>{if(session){setSession(null);setSelected(null);return;}onBack();};
- return <div className={`screen english-study ${session&&!session.done?"english-study-session":""}`} lang={language} data-revision={revision}>
-  <button type="button" className="english-back" onClick={back}><ArrowLeft size={18}/>{t(session?'Back to lessons':'Back to home')}</button>
+ return <div ref={screenRef} className={`screen english-study ${(guidedActive||(session&&!session.done))?"english-study-session":""}`} lang={language} data-revision={revision}>
+  {!guidedActive&&<button type="button" className="english-back" onClick={back}><ArrowLeft size={18}/>{t(session?'Back to lessons':'Back to home')}</button>}
   {!session?<>
-   <div className="english-kicker"><BookOpen size={16}/> {targetName} / {nativeName}</div><h1>{t(DAILY_TITLE[pair.target])}</h1><p className="text-secondary">{t('Learn useful {target} phrases, 10 at a time.',{target:targetName})}</p>
+   {!guidedActive&&<><div className="english-kicker"><BookOpen size={16}/> {targetName} / {nativeName}</div><h1>{t(DAILY_TITLE[pair.target])}</h1></>}
+   {pair.native==='ja'&&pair.target==='en'&&<GuidedEnglishPath owner={owner} onSessionChange={setGuidedActive}/>}
+   {!guidedActive&&<>
+   {pair.native==='ja'&&pair.target==='en'&&<h2>{t('Quick phrase practice')}</h2>}
+   <p className="text-secondary">{t('Learn useful {target} phrases, 10 at a time.',{target:targetName})}</p>
    <div className="english-segment" aria-label={t('Learning direction')}><button type="button" aria-pressed={direction==='recognize'} onClick={()=>setDirection('recognize')}>{t('{from} → {to}',{from:targetName,to:nativeName})}</button><button type="button" aria-pressed={direction==='recall'} onClick={()=>setDirection('recall')}>{t('{from} → {to}',{from:nativeName,to:targetName})}</button></div>
    <p className="english-muted">{direction==='recognize'?t('Choose the meaning in {native}.',{native:nativeName}):t('Choose the phrase in {target}.',{target:targetName})}</p>
    {dailyPacks.map(pack=>{const weak=pack.phrases.filter(p=>mastery(progress,p.id)===1).length;const got=pack.phrases.filter(p=>mastery(progress,p.id)===3).length;return <article className="english-pack" key={pack.id}><div className="english-pack-top"><span className="english-level">{t('{level} guide',{level:pack.level})}</span><span className="english-muted">{t('{got}/{total} correct 3 times in a row',{got,total:pack.phrases.length})}</span></div><h2>{t(pack.title)}</h2><p>{t(pack.subtitle)}</p><div className="english-pack-actions"><button type="button" className="btn btn-primary" onClick={()=>start(pack)}>{t('Start 10 questions')} <ArrowRight size={17}/></button>{weak>0&&<button type="button" className="btn btn-secondary" onClick={()=>start(pack,true)}>{t('Review weak phrases ({count})',{count:weak})}</button>}</div></article>;})}
    <p className="english-muted">{t('Progress is saved for your account on this device. No internet or AI is needed to practice.')}</p>
+   </>}
   </>:session.done?<section className="english-pack english-result"><div className="english-result-icon"><Check size={30}/></div><h1>{t('Nice work!')}</h1><p>{t('{correct}/{total} correct on your first attempt',{correct:session.correct,total:session.correct+session.missed.length})}</p><p>{session.remaining.length?t('{count} phrases still need practice.',{count:session.remaining.length}):t('You reviewed your mistakes too.')}</p>{session.missed.length>0&&<div className="english-mistakes"><h2>{t('Review these again')}</h2>{session.missed.map(p=><div key={p.id}><strong lang={pair.target}>{p[pair.target]}</strong><p lang={pair.native}>{p[pair.native]}</p></div>)}</div>}<button type="button" className="btn btn-primary btn-full" onClick={()=>setSession(null)}>{t('Choose a lesson')}</button><button type="button" className="btn btn-secondary btn-full" onClick={()=>start(session.pack)}><RotateCcw size={16}/> {t('Try again from the start')}</button></section>:phrase&&<>
    <div className="english-question-top"><span>{t(session.phase==='first'?'Question':'Retry question')} {session.index+1}/{session.queue.length}</span><span>{session.pack.level} · {t(session.pack.title)}</span></div><progress className="english-progress" value={session.index+(selected!==null?1:0)} max={session.queue.length}/>
    {selected===null&&<><section className="english-prompt"><p className="english-muted">{direction==='recognize'?t('Choose the meaning in {native}.',{native:nativeName}):t('Choose the phrase in {target}.',{target:targetName})}</p><h2 lang={promptLanguage}>{phrase[promptLanguage]}</h2>{direction==='recognize'&&<AudioControls key={phrase.id} text={phrase[pair.target]} lang={pair.target} showPractice={false} allowCloud={false}/>}</section>
