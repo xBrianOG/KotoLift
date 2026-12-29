@@ -146,6 +146,33 @@ describe('direct ChatGPT plugin with real isolated database and official MCP cli
     expect((await tokenRequest({...params,refresh_token:refreshed.refresh_token})).status).toBe(400);
     expect((await db.query("SELECT count(*)::int AS n FROM user_flashcards WHERE ja='猫' AND user_id IN ('fixture-a','fixture-b')")).rows).toEqual([{n:2}]);
   });
+  it('exercises the directory review cases with an isolated Japanese-to-English sample account',async()=>{
+    // This verifies the actual MCP protocol and database effects, not model prompt routing.
+    const demo=await authorize(bToken);
+    const auth=await(await exchange(demo.code!,demo.verifier)).json();
+    const client=await clientFor(auth.access_token);
+    try {
+      const start=await client.callTool({name:'get_learning_profile',arguments:{}});
+      expect(start.structuredContent).toMatchObject({native_language:'ja',learning_language:'en',preferences_configured:true});
+      const before=(await client.callTool({name:'get_study_summary',arguments:{}})).structuredContent as {total_cards:number,synced_review_count:number};
+      const examples=[{request_id:'review-reluctant',en:'reluctant',ja:'気が進まない'},{request_id:'review-appointment',en:'appointment',ja:'予約'},{request_id:'review-receipt',en:'receipt',ja:'領収書'}];
+      for(const card of examples){
+        const result=await client.callTool({name:'save_flashcard',arguments:card});
+        expect(result.structuredContent).toMatchObject({status:'saved',front_language:'en'});
+      }
+      expect((await client.callTool({name:'save_flashcard',arguments:{...examples[0],request_id:'review-duplicate'}})).structuredContent).toMatchObject({status:'already_saved'});
+      const summary=await client.callTool({name:'get_study_summary',arguments:{}});
+      expect(summary.structuredContent).toMatchObject({total_cards:before.total_cards+3,synced_review_count:before.synced_review_count,learning_language:'en'});
+      expect(JSON.stringify(summary)).not.toContain('reluctant');
+      // Practice can read a language pair but does not write review history.
+      expect((await client.callTool({name:'get_learning_profile',arguments:{}})).structuredContent).toEqual(start.structuredContent);
+      const names=(await client.listTools()).tools.map(t=>t.name);
+      expect(names).toEqual(['save_flashcard','get_learning_profile','get_study_summary']);
+      expect((await client.callTool({name:'get_study_summary',arguments:{user_id:A}})).isError).toBe(true);
+      expect((await client.callTool({name:'get_learning_profile',arguments:{native_language:'es',learning_language:'ja'}})).isError).toBe(true);
+      expect((await client.callTool({name:'get_study_summary',arguments:{}})).structuredContent).toEqual(summary.structuredContent);
+    } finally { await client.close(); }
+  });
   it('denies access to plugin tables and RPCs for anonymous and authenticated database roles',async()=>{
     for(const role of ['anon','authenticated']){await db.exec('SET ROLE '+role);try{await expect(db.query('SELECT * FROM chatgpt_oauth_grants')).rejects.toThrow();await expect(db.query("SELECT chatgpt_disconnect('fixture-b','x','y')")).rejects.toThrow();await expect(db.query("SELECT chatgpt_read_study('x','y','z',true)")).rejects.toThrow();}finally{await db.exec('RESET ROLE');}}
   });

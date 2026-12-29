@@ -19,6 +19,7 @@ import {
 import { getAllCards, createCard } from '../services/cards'
 import { remindersSupported,requestNotificationPermission,scheduleDailyNotification,cancelDailyNotification } from '../services/notifications'
 import './settings-controls.css'
+import { LegalLinks } from './LegalLinks'
 import { ChatgptConnectionSettings } from './ChatgptConnectionSettings'
 import { legacyDeviceAvailable, restoreLegacyDeviceProgress } from '../services/legacyStudy'
 
@@ -343,6 +344,7 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }:
           {t('Sign Out')}
         </button>
       </div>
+      <LegalLinks />
     </div>
   )
 }

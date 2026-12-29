@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { signInWithEmail, registerWithEmail, isDevMode, devLogin, signInWithGoogle, hasGoogleAuthCallback, warmSignInService } from '../services/auth';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { translateInterfaceError, useInterfaceLanguage } from '../services/interfaceLanguage';
+import { LegalLinks } from './LegalLinks';
 import { ChatCardNotice } from './ChatCardDraftDialog';
 import type { ChatImportNotice } from '../services/useChatCardImport';
 
@@ -358,6 +359,7 @@ export function LoginScreen({ onLogin, pendingChatDraft, onDismissChatDraft, cha
             {t('← Back to other options')}
           </button>
         )}
+        <LegalLinks />
       </div>
     </div>
   );
