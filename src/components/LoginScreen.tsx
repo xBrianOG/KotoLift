@@ -2,12 +2,18 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { signInWithEmail, registerWithEmail, isDevMode, devLogin, signInWithGoogle, hasGoogleAuthCallback, warmSignInService } from '../services/auth';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { translateInterfaceError, useInterfaceLanguage } from '../services/interfaceLanguage';
+import { ChatCardNotice } from './ChatCardDraftDialog';
+import type { ChatImportNotice } from '../services/useChatCardImport';
 
 interface LoginScreenProps {
   onLogin: () => void;
+  pendingChatDraft?: boolean;
+  onDismissChatDraft?: ()=>void;
+  chatNotice?: ChatImportNotice|null;
+  onCloseChatNotice?: ()=>void;
 }
 
-export function LoginScreen({ onLogin }: LoginScreenProps) {
+export function LoginScreen({ onLogin, pendingChatDraft, onDismissChatDraft, chatNotice, onCloseChatNotice }: LoginScreenProps) {
   const { language, setLanguage, t } = useInterfaceLanguage();
   const [loading, setLoading] = useState(false);
   const [googlePhase, setGooglePhase] = useState<"connecting" | "finishing" | "redirecting" | null>(null);
@@ -124,6 +130,11 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
           </div>
         </div>
 
+        {pendingChatDraft&&<div className="chat-import-notice" role="status">
+          <p>{t('A ChatGPT card draft is ready. Sign in to review it; nothing has been saved.')}</p>
+          <button type="button" className="btn btn-subtle" onClick={onDismissChatDraft}>{t('Discard draft')}</button>
+        </div>}
+        {chatNotice&&onCloseChatNotice&&<ChatCardNotice notice={chatNotice} onClose={onCloseChatNotice}/>}
         {/* Login Card */}
         <div 
           className="card"

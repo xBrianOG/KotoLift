@@ -18,6 +18,7 @@ type AppShellProps = {
   onBack?: () => void
   children: React.ReactNode
   userName?: string
+  blocked?: boolean
   settings?: {
     customBackground: string | null;
     glassEnabled: boolean;
@@ -55,7 +56,7 @@ const libraryItems = [
   { key: 'vocabulary', label: 'Vocabulary', icon: BookOpen },
 ]
 
-export function AppShell({ current, onNavigate, children, userName, settings }: AppShellProps) {
+export function AppShell({ current, onNavigate, children, userName, settings, blocked = false }: AppShellProps) {
   const { language, setLanguage, t } = useInterfaceLanguage();
   const [isCollapsed, setIsCollapsed] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -100,7 +101,7 @@ export function AppShell({ current, onNavigate, children, userName, settings }: 
   const avatar = settings?.avatar
 
   return (
-    <div className="app-layout">
+    <div className="app-layout" inert={blocked}>
       {/* Mobile overlay */}
       <div 
         className={`sidebar-overlay ${mobileOpen ? 'open' : ''}`}

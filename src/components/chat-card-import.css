@@ -1,0 +1,24 @@
+.chat-import-panel{display:flex;flex-direction:column;gap:10px;color:var(--text-secondary);font-size:14px;min-width:0}
+.chat-import-panel summary{display:flex;align-items:center;gap:7px;min-height:44px;font-weight:650;color:var(--text);cursor:pointer}
+.chat-import-panel summary::after{content:'＋';margin-left:auto;color:var(--accent-hover)}
+.chat-import-panel[open] summary::after{content:'−'}
+.chat-import-panel[open]>*+*{margin-top:10px}
+.chat-import-panel textarea{max-width:100%;width:100%;min-width:0;overflow-wrap:anywhere;font-size:16px}
+.chat-import-panel .btn{min-height:44px}
+.chat-import-privacy{font-size:12px;line-height:1.45;color:var(--text-secondary)}
+.chat-import-dialog{position:fixed;inset:0;z-index:300;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.chat-import-dialog .screen{max-width:640px;margin:auto;padding-bottom:24px;min-width:0}
+.chat-import-heading-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.chat-import-heading-row h1{flex:1;min-width:0;overflow-wrap:anywhere}
+.chat-import-heading-row .btn{min-width:44px;min-height:44px;flex-shrink:0}
+.chat-confirm-account{padding:10px 12px;border:1px solid var(--accent);border-radius:var(--radius-md);background:var(--accent-light);margin:8px 0 14px;overflow-wrap:anywhere;font-size:14px}
+.chat-confirm-account strong{color:var(--text)}
+.chat-import-notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:12px auto;border:1px solid var(--border);border-radius:var(--radius-md);max-width:640px;background:var(--surface);font-size:14px}
+.chat-import-notice p{flex:1;min-width:0;overflow-wrap:anywhere}
+.chat-import-notice .btn{min-height:44px}
+.chat-import-notice--error{border-color:var(--danger);color:var(--danger)}
+.chat-import-dialog textarea,.chat-import-dialog input,.chat-import-dialog select{font-size:16px;max-width:100%;min-width:0;width:100%}
+@media(max-width:360px){.chat-import-dialog .screen{padding:12px}.chat-confirm-account{font-size:13px}}
+.chat-import-floating{position:fixed;z-index:250;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;margin:0 auto;width:auto;box-shadow:var(--shadow-md)}
+@media(max-width:768px){.chat-import-floating{top:calc(env(safe-area-inset-top,0px) + 76px)}}
+.chat-import-heading-row h1:focus{outline:none}

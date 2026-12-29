@@ -1,8 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { StudyScreen } from "./components/StudyScreen";
 import { ReviewScreen } from "./components/ReviewScreen";
 import { CardListScreen } from "./components/CardListScreen";
 import { AddCardScreen } from "./components/AddCardScreen";
+import { ChatCardDraftDialog, ChatCardNotice } from "./components/ChatCardDraftDialog";
+import { useChatCardImport } from "./services/useChatCardImport";
 import { ExplainScreen } from "./components/ExplainScreen";
 import { DrillScreen } from "./components/DrillScreen";
 import { EnglishPracticeScreen } from "./components/EnglishPracticeScreen";
@@ -43,6 +45,17 @@ function App() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [pendingExplainCard, setPendingExplainCard] = useState<Card | null>(null);
   const [settings, setSettings] = useState<LearningSettings | null>(null);
+  const resetAfterImportedAccountChange = useCallback(() => {
+    setPendingExplainCard(null); setHistory([{screen:'home'}]); setSettings(null);
+    clearSettingsCache();
+    const loggedIn=isLoggedIn(), nextOwner=currentStudyOwner();
+    setAuthenticated(loggedIn);
+    if(loggedIn&&nextOwner){
+      void initSettings().then(value=>{if(currentStudyOwner()===nextOwner&&isLoggedIn())setSettings(value);}).catch(console.error);
+      scheduleStudySync(nextOwner);
+    }
+  },[]);
+  const chatImport = useChatCardImport(resetAfterImportedAccountChange);
 
 
   const currentRoute = history[history.length - 1];
@@ -94,10 +107,12 @@ function App() {
   };
 
   const handleLogin = () => {
+    chatImport.bindAfterLogin();
     setAuthenticated(true);
   };
 
   const handleLogout = () => {
+    chatImport.discard();
     void cancelDailyNotification();
     clearAuth();
     clearSettingsCache();
@@ -123,13 +138,14 @@ function App() {
   }
 
   if (!authenticated) {
-    return <InterfaceLanguageProvider><LoginScreen onLogin={handleLogin} /></InterfaceLanguageProvider>;
+    return <InterfaceLanguageProvider><LoginScreen onLogin={handleLogin} pendingChatDraft={Boolean(chatImport.pending)} onDismissChatDraft={chatImport.discard} chatNotice={chatImport.notice} onCloseChatNotice={chatImport.clearNotice}/></InterfaceLanguageProvider>;
   }
 
+  const activeChatDraft = chatImport.pending?.ownerId && chatImport.pending.ownerId === getStoredUser()?.id && isLoggedIn() ? chatImport.pending : null;
   return (
     <InterfaceLanguageProvider ownerId={getStoredUser()?.id}>
     <AppShell 
-        current={screen} 
+        current={screen} blocked={Boolean(activeChatDraft)}
         onNavigate={navigate} 
         onBack={history.length > 1 ? goBack : undefined}
         settings={settings}
@@ -149,7 +165,7 @@ function App() {
       {screen === "cards" && (
         <CardListScreen key={`card-library-${getStoredUser()?.id ?? "guest"}`} onExplain={handleExplainCard} onPractice={cards => navigate('drill', { practiceCards: cards })}/>
       )}
-      {screen === "add" && <AddCardScreen onSave={() => navigate('cards')} />}
+      {screen === "add" && <AddCardScreen onSave={() => navigate('cards')} onImportDraft={chatImport.acceptDraft}/>}
       {screen === "explain" && <ExplainScreen />}
       {screen === "settings" && <SettingsScreen settings={settings} onBack={goBack} onSignOut={handleLogout} userName={getStoredUser()?.name} />}
       {screen === "profile" && <ProfileScreen onBack={goBack} />}
@@ -181,6 +197,8 @@ function App() {
         />
       )}
     </AppShell>
+    {chatImport.notice&&!activeChatDraft&&<ChatCardNotice floating notice={chatImport.notice} onClose={chatImport.clearNotice} onViewCards={()=>{chatImport.clearNotice();navigate('cards');}}/>}
+    {activeChatDraft&&<ChatCardDraftDialog draft={activeChatDraft.draft} ownerId={activeChatDraft.ownerId!} onSave={()=>chatImport.markSaved(activeChatDraft.ownerId!)} onDismiss={chatImport.discard} notice={chatImport.notice} onCloseNotice={chatImport.clearNotice}/>}
     </InterfaceLanguageProvider>
   );
 }

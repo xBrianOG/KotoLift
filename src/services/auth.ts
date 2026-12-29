@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { clearGuestChatDraft } from './chatCardImport';
 
 const TOKEN_KEY = 'auth.token';
 const USER_KEY = 'auth.user';
@@ -136,6 +137,7 @@ export function clearAuth(): void {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
   clearPendingGoogleFlow();
+  clearGuestChatDraft();
 }
 
 export async function signInWithApple(): Promise<AuthResult> {
