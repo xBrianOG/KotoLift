@@ -4,15 +4,27 @@
     "sumitomo": {
       "type": "streamable-http",
       "url": "https://kotolift.onrender.com/mcp",
-      "extensions": {"com.openai": {"auth": {
-        "type": "oauth",
-        "authorizationUrl": "https://kotolift.onrender.com/authorize",
-        "tokenUrl": "https://kotolift.onrender.com/token",
-        "authorizationServerBase": "https://kotolift.onrender.com/",
-        "resource": "https://kotolift.onrender.com/mcp",
-        "client": {"mode": "provided", "clientId": "sumitomo-benkyou-chatgpt", "tokenEndpointAuthMethod": "client_secret_post"},
-        "baseScopes": ["flashcards:write", "offline_access"]
-      }}}
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://kotolift.onrender.com/authorize",
+            "tokenUrl": "https://kotolift.onrender.com/token",
+            "authorizationServerBase": "https://kotolift.onrender.com/",
+            "resource": "https://kotolift.onrender.com/mcp",
+            "client": {
+              "mode": "provided",
+              "clientId": "sumitomo-benkyou-chatgpt",
+              "tokenEndpointAuthMethod": "client_secret_post"
+            },
+            "baseScopes": [
+              "flashcards:write",
+              "study:read",
+              "offline_access"
+            ]
+          }
+        }
+      }
     }
   }
 }

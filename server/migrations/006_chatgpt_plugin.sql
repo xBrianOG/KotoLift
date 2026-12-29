@@ -92,7 +92,7 @@ END $$;
 -- Recheck the live grant in the write transaction, lock by owner, and persist the reply with the card.
 CREATE OR REPLACE FUNCTION public.chatgpt_save_flashcard(p_access_hash text,p_client_id text,p_resource text,p_request_id text,p_fingerprint text,p_card_id text,p_card jsonb)
 RETURNS jsonb LANGUAGE plpgsql SET search_path=public,pg_temp AS $$
-DECLARE g public.chatgpt_oauth_grants; old public.chatgpt_save_receipts; existing_id text; front_lang text; front_text text; result jsonb; card_row public.user_flashcards;
+DECLARE g public.chatgpt_oauth_grants; old public.chatgpt_save_receipts; existing_id text; front_lang text; front_text text; native_lang text; learning_lang text; result jsonb; card_row public.user_flashcards;
 BEGIN
   SELECT * INTO g FROM public.chatgpt_oauth_grants WHERE access_hash=p_access_hash AND client_id=p_client_id AND resource=p_resource AND access_expires_at>now() AND 'flashcards:write'=ANY(scopes) FOR SHARE;
   IF NOT FOUND OR NOT EXISTS(SELECT 1 FROM public.email_users u WHERE u.id::text=g.user_id) THEN RETURN jsonb_build_object('status','authorization_required'); END IF;
@@ -105,6 +105,15 @@ BEGIN
   IF (SELECT count(*) FROM public.chatgpt_save_receipts WHERE user_id=g.user_id AND created_at>now()-interval '1 hour')>=60 THEN RETURN jsonb_build_object('status','rate_limited'); END IF;
   IF jsonb_typeof(p_card)<>'object' OR length(btrim(coalesce(p_card->>'ja','')))>500 OR length(btrim(coalesce(p_card->>'en','')))>500 OR length(btrim(coalesce(p_card->>'es','')))>500 OR length(coalesce(p_card->>'notes',''))>1200 OR jsonb_typeof(p_card->'tags')<>'array' OR jsonb_array_length(p_card->'tags')>12 OR (SELECT count(*) FROM unnest(ARRAY[p_card->>'ja',p_card->>'en',p_card->>'es']) v WHERE length(btrim(coalesce(v,'')))>0)<2 THEN RAISE EXCEPTION 'Invalid flashcard'; END IF;
   IF EXISTS(SELECT 1 FROM jsonb_array_elements_text(p_card->'tags') t WHERE length(t)>80 OR left(lower(btrim(t)),length('__sumitomo_library_v1__'))='__sumitomo_library_v1__') THEN RAISE EXCEPTION 'Invalid flashcard tags'; END IF;
+  -- With the new profile scope, prevent a mismatched model-supplied language pair unless explicitly overridden.
+  IF 'study:read'=ANY(g.scopes) AND NOT coalesce((p_card->>'explicit_language_override')::boolean,false) THEN
+    SELECT value #>> '{}' INTO native_lang FROM public.study_preferences WHERE user_id=g.user_id AND key='nativeLang';
+    SELECT value #>> '{}' INTO learning_lang FROM public.study_preferences WHERE user_id=g.user_id AND key='secondaryLang';
+    IF native_lang IN ('ja','en','es') AND learning_lang IN ('ja','en','es') AND native_lang<>learning_lang
+      AND (length(btrim(coalesce(p_card->>native_lang,'')))=0 OR length(btrim(coalesce(p_card->>learning_lang,'')))=0) THEN
+      RETURN jsonb_build_object('status','language_mismatch','native_language',native_lang,'learning_language',learning_lang);
+    END IF;
+  END IF;
   front_lang:=p_card->>'front';
   IF front_lang IS NULL THEN
     SELECT trim(both '"' from value::text) INTO front_lang FROM public.study_preferences WHERE user_id=g.user_id AND key='secondaryLang';
@@ -127,4 +136,37 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.chatgpt_finish_authorization(text,text,text,text,text),public.chatgpt_exchange_code(text,text,text,text,text,text),public.chatgpt_rotate_grant(text,text,text,text,text),public.chatgpt_disconnect(text,text,text),public.chatgpt_save_flashcard(text,text,text,text,text,text,jsonb) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.chatgpt_finish_authorization(text,text,text,text,text),public.chatgpt_exchange_code(text,text,text,text,text,text),public.chatgpt_rotate_grant(text,text,text,text,text),public.chatgpt_disconnect(text,text,text),public.chatgpt_save_flashcard(text,text,text,text,text,text,jsonb) TO service_role;
+-- Read only the account's language settings and aggregate synced study status, never card text.
+-- A separate consented scope is required, and the grant is rechecked in the query.
+CREATE OR REPLACE FUNCTION public.chatgpt_read_study(p_access_hash text,p_client_id text,p_resource text,p_summary boolean)
+RETURNS jsonb LANGUAGE plpgsql SET search_path=public,pg_temp AS $$
+DECLARE g public.chatgpt_oauth_grants; native_lang text; learning_lang text; configured boolean; profile jsonb;
+  total bigint; pair_count bigint; due_forward bigint; due_reverse bigint; review_count bigint;
+  now_ms bigint:=floor(extract(epoch from clock_timestamp())*1000);
+BEGIN
+  SELECT * INTO g FROM public.chatgpt_oauth_grants WHERE access_hash=p_access_hash AND client_id=p_client_id AND resource=p_resource AND access_expires_at>now() AND 'study:read'=ANY(scopes) FOR SHARE;
+  IF NOT FOUND OR NOT EXISTS(SELECT 1 FROM public.email_users u WHERE u.id::text=g.user_id) THEN RETURN jsonb_build_object('status','authorization_required'); END IF;
+  SELECT value #>> '{}' INTO native_lang FROM public.study_preferences WHERE user_id=g.user_id AND key='nativeLang';
+  SELECT value #>> '{}' INTO learning_lang FROM public.study_preferences WHERE user_id=g.user_id AND key='secondaryLang';
+  configured:=coalesce(native_lang IN ('ja','en','es') AND learning_lang IN ('ja','en','es') AND native_lang<>learning_lang,false);
+  -- Match the app's initial defaults, clearly mark them as not confirmed; never infer from account name or UI language.
+  IF native_lang IS NULL OR native_lang NOT IN ('ja','en','es') THEN native_lang:='en'; END IF;
+  IF learning_lang IS NULL OR learning_lang NOT IN ('ja','en','es') OR learning_lang=native_lang THEN learning_lang:=CASE WHEN native_lang='en' THEN 'ja' ELSE 'en' END; END IF;
+  profile:=jsonb_build_object('status','ok','native_language',native_lang,'learning_language',learning_lang,'preferences_configured',configured);
+  IF NOT p_summary THEN RETURN profile; END IF;
+  SELECT count(*) INTO total FROM public.user_flashcards f WHERE f.user_id::text=g.user_id;
+  WITH matching AS (
+    SELECT f.id::text AS card_id FROM public.user_flashcards f WHERE f.user_id::text=g.user_id
+      AND length(btrim(coalesce(nullif(to_jsonb(f)->>native_lang,''),CASE WHEN f.source_lang=native_lang THEN f.front END,'')))>0
+      AND length(btrim(coalesce(nullif(to_jsonb(f)->>learning_lang,''),CASE WHEN f.source_lang=learning_lang THEN f.front END,'')))>0
+  )
+  SELECT count(*), count(*) FILTER(WHERE a.next_review_at IS NULL OR a.next_review_at<=now_ms), count(*) FILTER(WHERE b.next_review_at IS NULL OR b.next_review_at<=now_ms)
+  INTO pair_count,due_forward,due_reverse FROM matching m
+  LEFT JOIN public.study_review_states a ON a.user_id=g.user_id AND a.card_id=m.card_id AND a.prompt_lang=learning_lang AND a.answer_lang=native_lang
+  LEFT JOIN public.study_review_states b ON b.user_id=g.user_id AND b.card_id=m.card_id AND b.prompt_lang=native_lang AND b.answer_lang=learning_lang;
+  SELECT count(*) INTO review_count FROM public.study_review_events e WHERE e.user_id=g.user_id;
+  RETURN profile||jsonb_build_object('total_cards',total,'pair_cards',pair_count,'due_learning_to_native',due_forward,'due_native_to_learning',due_reverse,'synced_review_count',review_count);
+END $$;
+REVOKE ALL ON FUNCTION public.chatgpt_read_study(text,text,text,boolean) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.chatgpt_read_study(text,text,text,boolean) TO service_role;
 COMMIT;

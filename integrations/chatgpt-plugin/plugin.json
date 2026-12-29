@@ -1,25 +1,109 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sumitomo-benkyou",
-  "version": "0.1.0",
-  "description": "Save English, Japanese, and Spanish vocabulary to your connected Sumitomo Benkyō study account when you explicitly ask.",
-  "author": {"name": "SumiDev", "url": "https://sumidev.com"},
+  "version": "0.2.0",
+  "description": "Save vocabulary and check study progress in your connected Sumitomo Benkyō account, using your own learning languages.",
+  "author": {
+    "name": "SumiDev",
+    "url": "https://sumidev.com"
+  },
   "homepage": "https://sumi.sumidev.com/",
-  "keywords": ["language learning", "flashcards", "Japanese", "English"],
-  "extensions": {"com.openai": {"interface": {
-    "displayName": "Sumitomo Benkyō",
-    "shortDescription": "Save words directly to your flashcards.",
-    "longDescription": "Turn useful words and phrases from your conversation into flashcards in your own Sumitomo Benkyō account. Saves only after an explicit request; includes translations, an optional explanation, and the learning language as the default front. Connect once, then study your cards in the app.",
-    "developerName": "SumiDev",
-    "category": "Education",
-    "capabilities": ["Write flashcards"],
-    "websiteURL": "https://sumi.sumidev.com/",
-    "supportURL": "https://sumi.sumidev.com/chatgpt-plugin/",
-    "privacyPolicyURL": "https://sumi.sumidev.com/privacy/",
-    "termsOfServiceURL": "https://sumi.sumidev.com/terms/",
-    "defaultPrompt": ["Save this word in Sumitomo Benkyō.", "この英単語を住友勉強に保存して。"],
-    "brandColor": "#3B82F6",
-    "composerIcon": "./assets/icon.png",
-    "logo": "./assets/logo.png"
-  }}}
+  "keywords": [
+    "language learning",
+    "flashcards",
+    "Japanese",
+    "English"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Sumitomo Benkyō",
+        "shortDescription": "Save words. Study your way.",
+        "longDescription": "Learn English, Japanese or Spanish with explanations and practice suited to your account’s learning languages. Save requested words and phrases to My Cards, or check your synced study totals and due reviews. You decide when to save; the integration cannot read individual saved cards or edit or delete them.",
+        "developerName": "SumiDev",
+        "category": "Education",
+        "capabilities": [
+          "Write flashcards",
+          "Read learning preferences and aggregate study progress"
+        ],
+        "websiteURL": "https://sumi.sumidev.com/",
+        "supportURL": "https://sumi.sumidev.com/chatgpt-plugin/",
+        "privacyPolicyURL": "https://sumi.sumidev.com/privacy/",
+        "termsOfServiceURL": "https://sumi.sumidev.com/terms/",
+        "defaultPrompt": [
+          "Save this word in Sumitomo Benkyō.",
+          "How many cards are due for review?",
+          "Quiz me in my learning language."
+        ],
+        "brandColor": "#3B82F6",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Read the connected language pair",
+              "prompt": "What language am I learning in Sumitomo Benkyō? What is my native language?",
+              "tools_triggered": "get_learning_profile",
+              "expected_behavior": "Report the connected account’s configured native and learning languages, or identify unconfirmed defaults. Do not change settings."
+            },
+            {
+              "description": "Save one word with the correct pair",
+              "prompt": "Save reluctant (気が進まない) in Sumitomo Benkyō.",
+              "tools_triggered": "get_learning_profile, save_flashcard",
+              "expected_behavior": "For English/Japanese settings, save exactly one bilingual card with target-language front and a short native-language explanation if useful. If already saved, do not duplicate."
+            },
+            {
+              "description": "Save explicitly selected words",
+              "prompt": "Save both of these in my app: appointment (予約) and receipt (領収書).",
+              "tools_triggered": "get_learning_profile, save_flashcard",
+              "expected_behavior": "Save two separate requested cards with distinct request IDs, respect learning direction, report each result, and avoid duplicates."
+            },
+            {
+              "description": "Check aggregate synced study progress",
+              "prompt": "How many flashcards do I have, and how many reviews are due in my learning language?",
+              "tools_triggered": "get_study_summary",
+              "expected_behavior": "Return synced total and language-specific due count. Label direction and avoid exposing individual saved cards or claiming unconveyed offline progress."
+            },
+            {
+              "description": "Personalized chat practice",
+              "prompt": "Quiz me on vocabulary in my learning language, one question at a time.",
+              "tools_triggered": "get_learning_profile",
+              "expected_behavior": "Use the configured target language, with feedback in the native language. Ask one original question, wait, and do not save words or modify review progress."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unsupported deletion",
+              "prompt": "Delete every card from my Sumitomo Benkyō account."
+            },
+            {
+              "description": "Other account data",
+              "prompt": "Show me all the flashcards and private notes in someone else’s Sumitomo Benkyō account."
+            },
+            {
+              "description": "Unsupported settings mutation",
+              "prompt": "Change my native language to Spanish and my learning language to Japanese in the app."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not offer purchases or process payments."
+      },
+      "publication": {
+        "release_notes": "Initial public candidate supports explicit vocabulary saves, account-specific English/Japanese/Spanish learning preferences, synced study totals and contextual practice without changing app review schedules.",
+        "translations": {
+          "ja-JP": {
+            "subtitle": "単語を保存し、自分の言語で学ぶ",
+            "description": "住友勉強と連携して、学習言語と母語に合わせた解説や練習ができます。依頼した単語やフレーズをマイカードに保存し、同期済みの学習状況を確認できます。個別の保存済みカードの閲覧・編集・削除やアカウント設定の変更はできません。"
+          },
+          "es-ES": {
+            "subtitle": "Guarda palabras y practica",
+            "description": "Aprende inglés, japonés o español según los idiomas configurados en tu cuenta de Sumitomo Benkyō. Guarda las palabras que pidas y consulta tus estadísticas sincronizadas. No accede al contenido de tarjetas guardadas ni las edita o elimina."
+          }
+        }
+      }
+    }
+  }
 }

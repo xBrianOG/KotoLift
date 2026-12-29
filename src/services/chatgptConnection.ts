@@ -24,7 +24,7 @@ async function request(path:string,owner:string,options:RequestInit={}){
     return await result.json();
   }finally{window.clearTimeout(timeout);}
 }
-export async function previewChatgptConnection(requestId:string,owner:string){const d=await request('/preview',owner,{method:'POST',body:JSON.stringify({request:requestId,user_id:owner})});return d.valid===true&&d.scope==='flashcards:write';}
+export async function previewChatgptConnection(requestId:string,owner:string){const d=await request('/preview',owner,{method:'POST',body:JSON.stringify({request:requestId,user_id:owner})});const scopes=Array.isArray(d.scopes)?d.scopes:[d.scope];return d.valid===true&&scopes.includes('flashcards:write')&&scopes.every((s:unknown)=>['flashcards:write','study:read','offline_access'].includes(String(s)))?{studyRead:scopes.includes('study:read')}:null;}
 export async function confirmChatgptConnection(requestId:string,owner:string,approved:boolean){const d=await request('/authorize',owner,{method:'POST',body:JSON.stringify({request:requestId,approved,user_id:owner})});if(!validChatgptCallback(d.redirect))throw new Error('Invalid callback');return d.redirect;}
 export async function getChatgptConnectionStatus(owner:string){const d=await request('/status?user_id='+encodeURIComponent(owner),owner);return {configured:d.configured===true,linked:d.linked===true};}
 export async function disconnectChatgpt(owner:string){const d=await request('/connection?user_id='+encodeURIComponent(owner),owner,{method:'DELETE'});return d.linked===false;}

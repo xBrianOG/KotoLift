@@ -1,6 +1,7 @@
 import type { OAuthClientInformationFull } from '@modelcontextprotocol/sdk/shared/auth.js';
 
 export const FLASHCARD_SCOPE = 'flashcards:write';
+export const STUDY_SCOPE = 'study:read';
 export const OFFLINE_SCOPE = 'offline_access';
 export const CHATGPT_CLIENT_ID = 'sumitomo-benkyou-chatgpt';
 export const ACCESS_TTL = 60 * 60;
@@ -18,6 +19,6 @@ export function getChatgptConfig(env: NodeJS.ProcessEnv = process.env): ChatgptC
     const callback = new URL(env.CHATGPT_PLUGIN_REDIRECT_URI ?? '');
     const secret = env.CHATGPT_PLUGIN_CLIENT_SECRET ?? '';
     if ([issuer,app,callback].some(u=>u.protocol !== 'https:' || u.username || u.password || u.hash) || issuer.pathname !== '/' || issuer.search || app.pathname !== '/' || app.search || callback.search || callback.origin !== 'https://chatgpt.com' || !/^\/connector\/oauth\/[A-Za-z0-9_-]+$/.test(callback.pathname) || !/^[a-zA-Z0-9_-]{43,128}$/.test(secret)) return null;
-    return {issuer,app,resource:new URL('/mcp',issuer),client:{client_id:CHATGPT_CLIENT_ID,client_secret:secret,redirect_uris:[callback.href],token_endpoint_auth_method:'client_secret_post',grant_types:['authorization_code','refresh_token'],response_types:['code'],client_name:'ChatGPT',scope:`${FLASHCARD_SCOPE} ${OFFLINE_SCOPE}`}};
+    return {issuer,app,resource:new URL('/mcp',issuer),client:{client_id:CHATGPT_CLIENT_ID,client_secret:secret,redirect_uris:[callback.href],token_endpoint_auth_method:'client_secret_post',grant_types:['authorization_code','refresh_token'],response_types:['code'],client_name:'ChatGPT',scope:`${FLASHCARD_SCOPE} ${STUDY_SCOPE} ${OFFLINE_SCOPE}`}};
   } catch { return null; }
 }

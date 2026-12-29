@@ -204,7 +204,7 @@ function App() {
       )}
     </AppShell>
     {chatImport.notice&&!activeChatDraft&&<ChatCardNotice floating notice={chatImport.notice} onClose={chatImport.clearNotice} onViewCards={()=>{chatImport.clearNotice();navigate('cards');}}/>}
-    {activeConnection&&!activeChatDraft&&<ChatgptConnectionDialog request={activeConnection.request} owner={activeConnection.ownerId!} onClose={connection.clear}/>}
+    {activeConnection&&!activeChatDraft&&<ChatgptConnectionDialog key={activeConnection.request+":"+activeConnection.ownerId} request={activeConnection.request} owner={activeConnection.ownerId!} onClose={connection.clear}/>}
     {connection.notice&&!activeConnection&&<ChatCardNotice floating notice={{message:connection.notice,error:true}} onClose={connection.clear}/>}
     {activeChatDraft&&<ChatCardDraftDialog draft={activeChatDraft.draft} ownerId={activeChatDraft.ownerId!} onSave={()=>chatImport.markSaved(activeChatDraft.ownerId!)} onDismiss={chatImport.discard} notice={chatImport.notice} onCloseNotice={chatImport.clearNotice}/>}
     </InterfaceLanguageProvider>
