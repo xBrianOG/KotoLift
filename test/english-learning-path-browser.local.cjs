@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
     page.on('pageerror', e => errors.push(e.message));
     await page.route('**/*', async route => {
       const url = new URL(route.request().url()), method = route.request().method();
-      if (url.origin === new URL(app).origin) return route.continue();
+      if (url.origin === new URL(app).origin) { if (url.pathname.endsWith('.zip')) return route.fulfill({status:503,body:'fixture unavailable'}); return route.continue(); }
       if (url.hostname !== 'kotolift.onrender.com') return route.abort();
       const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
       if (method === 'OPTIONS') return route.fulfill({ status: 204, headers });
@@ -74,6 +74,7 @@ const assert = require('node:assert/strict');
     await page.getByRole('heading', { name: '聞いて選ぼう' }).waitFor();
     for (let i = 0; i < english.length; i++) {
       const option = page.getByRole('button', { name: japanese[i], exact: true });
+      await page.getByRole('link',{name:'音声の出典'}).waitFor({state:'hidden'});
       assert(await option.isDisabled(), 'meaning option must wait for sound or text');
       assert(!await page.getByRole('heading', { name: english[i], exact: true }).isVisible(), 'audio-only question leaked source');
       if (i === 1) {

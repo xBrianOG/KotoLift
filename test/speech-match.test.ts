@@ -11,6 +11,8 @@ describe('speech transcript comparison',()=>{
  it('handles width and kana script differences without ignoring voiced or reordered kana',()=>{
    expect(speechMatch('こんにちは！','ｺﾝﾆﾁﾊ','ja-JP')).toBe(100);
    expect(speechMatch('がっこう','ガッコウ','ja')).toBe(100);
+   expect(speechMatch('もったいない','勿体ない','ja')).toBe(100);
+   expect(speechMatch('もったいない','勿体無い','ja')).toBe(100);
    expect(speechMatch('がっこう','かっこう','ja')).toBe(75);
    expect(speechMatch('がっこう','こうがっ','ja')).toBeLessThan(100);
  });

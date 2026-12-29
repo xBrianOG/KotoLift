@@ -394,9 +394,9 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
   const answerLang = currentCard.answerLang;
   const promptText = getCardTranslation(currentCard.card, promptLang) || getCardSourceText(currentCard.card) || '';
   const answerText = getCardTranslation(currentCard.card, answerLang) || getCardSourceText(currentCard.card) || '';
-  const jaContent = currentCard.card.jaText || currentCard.card.translations?.ja || '';
-  const enContent = currentCard.card.enText || currentCard.card.translations?.en || '';
-  const esContent = currentCard.card.esText || currentCard.card.translations?.es || '';
+  const jaContent = currentCard.card.jaText || currentCard.card.translations?.ja || (currentCard.card.sourceLang==='ja'?currentCard.card.sourceText:undefined) || '';
+  const enContent = currentCard.card.enText || currentCard.card.translations?.en || (currentCard.card.sourceLang==='en'?currentCard.card.sourceText:undefined) || '';
+  const esContent = currentCard.card.esText || currentCard.card.translations?.es || (currentCard.card.sourceLang==='es'?currentCard.card.sourceText:undefined) || '';
   const progress = ((currentIndex + 1) / cards.length) * 100;
 
   return (

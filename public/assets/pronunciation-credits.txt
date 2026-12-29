@@ -1,0 +1,13 @@
+Sumitomo Benkyō pronunciation audio (synthetic speech)
+
+Japanese: generated locally with pyopenjtalk 0.4.1 / Open JTalk and HTS Voice “Mei” (mei_normal.htsvoice), released by the MMDAgent Project Team.
+Voice copyright 2009–2013 Nagoya Institute of Technology, Department of Computer Science.
+Creative Commons Attribution 3.0: https://creativecommons.org/licenses/by/3.0/
+https://www.mmdagent.jp/
+https://github.com/r9y9/pyopenjtalk
+The clips are synthetic outputs, encoded as MP3 and loudness-normalized. Neither the voice authors nor institutions endorse Sumitomo.
+
+English: generated locally with Piper 1.3.0 and the en_US-ljspeech-medium model (MIT repository; public-domain LJ Speech source).
+https://huggingface.co/rhasspy/piper-voices/blob/v1.0.0/en/en_US/ljspeech/medium/MODEL_CARD
+https://github.com/OHF-Voice/piper1-gpl
+Both language packs contain only public learning phrases, not any user's recorded speech or personal cards.

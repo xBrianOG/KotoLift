@@ -5,7 +5,7 @@ function tokens(value: string, lang: string): string[] {
   if (lang.toLowerCase().split('-')[0] === 'ja') {
     // The recognition engine may choose katakana instead of hiragana. Compare script
     // variants equally, still preserving small kana, voicing, and character order.
-    const kana = normalized.replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0)-0x60));
+    const kana = normalized.replace(/勿体(?:無い|ない)/g,'もったいない').replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0)-0x60));
     return Array.from(kana.replace(/[^\p{L}\p{N}\p{M}]/gu,''));
   }
   return normalized.match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) ?? [];

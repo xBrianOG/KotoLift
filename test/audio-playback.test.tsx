@@ -24,7 +24,7 @@ beforeEach(()=>{
 afterEach(()=>{act(()=>root.unmount());container.remove();vi.useRealTimers();vi.unstubAllGlobals();});
 describe('audio recovery',()=>{
   it('lets the browser choose the proper language in a public lesson with an empty voice list',async()=>{
-    voices=[];const done=vi.fn();await act(async()=>root.render(<AudioControls text="こんにちは" lang="ja" allowCloud={false} publicText={true} onPlaybackComplete={done}/>));
+    voices=[];const done=vi.fn();await act(async()=>root.render(<AudioControls text="架空テスト用日本語" lang="ja" allowCloud={false} publicText={true} onPlaybackComplete={done}/>));
     await tap('Listen');expect(spoken[0].lang).toBe('ja-JP');expect(spoken[0].voice).toBeUndefined();expect(spoken[0].volume).toBe(1);
     await fire(()=>spoken[0].onend?.());expect(done).toHaveBeenCalledOnce();expect(btn('Listen')).toBeTruthy();expect(fetch).not.toHaveBeenCalled();
   });
@@ -83,5 +83,21 @@ describe('audio recovery',()=>{
       expect(fetch).toHaveBeenCalledOnce();expect(players).toHaveLength(1);expect(done).toHaveBeenCalledOnce();
       await act(async()=>root.render(null));
     }finally{URL.createObjectURL=originalCreate;URL.revokeObjectURL=originalRevoke;}
+  });
+  it('uses the real recorded MP3 for もったいない rather than the silent browser voice',async()=>{
+    const done=vi.fn(),players:FakePlayer[]=[];
+    const route={type:'auto'};
+    Object.defineProperty(navigator,'audioSession',{configurable:true,value:route});
+    class FakePlayer {
+      src:string;volume=0;preload='';onended:(()=>void)|null=null;onerror:(()=>void)|null=null;onplaying:(()=>void)|null=null;
+      play=vi.fn().mockResolvedValue(undefined);pause=vi.fn();constructor(url:string){this.src=url;players.push(this);}
+    }
+    vi.stubGlobal('Audio',FakePlayer);
+    try{
+      await act(async()=>root.render(<AudioControls text="もったいない" lang="ja" onPlaybackComplete={done}/>));
+      await tap('Listen');expect(players[0].src).toBe('/assets/pronunciation-mottainai-v1.mp3');expect(players[0].play).toHaveBeenCalledOnce();
+      expect(route.type).toBe('playback');expect(spoken).toHaveLength(0);expect(fetch).not.toHaveBeenCalled();
+      await fire(()=>players[0].onended?.());expect(done).toHaveBeenCalledOnce();expect(route.type).toBe('auto');
+    }finally{Reflect.deleteProperty(navigator,'audioSession');}
   });
 });

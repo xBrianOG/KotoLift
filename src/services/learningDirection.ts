@@ -25,9 +25,9 @@ export function getFrontBack(card: Card, settings?: { nativeLang?: NativeLanguag
   
   const sourceLang = card.sourceLang || 'en';
   
-  const jaContent = card.jaText || card.translations?.ja || '';
-  const enContent = card.enText || card.translations?.en || '';
-  const esContent = card.esText || card.translations?.es || '';
+  const jaContent = card.jaText || card.translations?.ja || (sourceLang==='ja'?card.sourceText:undefined) || '';
+  const enContent = card.enText || card.translations?.en || (sourceLang==='en'?card.sourceText:undefined) || '';
+  const esContent = card.esText || card.translations?.es || (sourceLang==='es'?card.sourceText:undefined) || '';
   
   let sourceText = '';
   if (sourceLang === 'ja') {

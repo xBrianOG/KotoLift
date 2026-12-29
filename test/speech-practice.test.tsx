@@ -3,7 +3,7 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks=vi.hoisted(()=>({getStoredUser:vi.fn(()=>({id:'fixture'})),getLearningSettings:vi.fn(()=>({preferredTTSLang:'auto'}))}));
+const mocks=vi.hoisted(()=>({getStoredUser:vi.fn(()=>({id:'fixture'})),getLearningSettings:vi.fn<[],{preferredTTSLang:string;secondaryLang?:string}>(()=>({preferredTTSLang:'auto'}))}));
 vi.mock('../src/services/settings',()=>({getLearningSettings:mocks.getLearningSettings}));
 vi.mock('../src/services/auth',()=>({getStoredUser:mocks.getStoredUser,getAuthHeaders:()=>({})}));
 import { AudioControls } from '../src/components/AudioControls';
@@ -153,4 +153,29 @@ describe('speech practice lifecycle',()=>{
     expect(session().abort).toHaveBeenCalledOnce();
     expect(button('Practise speaking')).toBeTruthy();
   });
+  it('defaults to the learning target, not the revealed English translation, and never grades Athena as Japanese',async()=>{
+    mocks.getLearningSettings.mockReturnValue({preferredTTSLang:'auto',secondaryLang:'ja'});
+    const done=vi.fn();const route={type:'auto'};
+    Object.defineProperty(navigator,'audioSession',{configurable:true,value:route});
+    try{
+      await act(async()=>root.render(<AudioControls text="What a waste" lang="en" jaContent="もったいない" enContent="What a waste" onPracticeComplete={done}/>));
+      expect((container.querySelector('[aria-label="Speaking language"]') as HTMLSelectElement).value).toBe('ja');
+      await tap('Practise speaking');
+      expect(session().lang).toBe('ja-JP');expect(route.type).toBe('play-and-record');expect(container.textContent).toContain('Say: もったいない');
+      await fire(()=>session().onresult?.({results:[[{transcript:'Athena'}]]}));
+      expect(container.textContent).toContain('not recognised reliably');expect(container.textContent).toContain('Athena');
+      expect(container.textContent).not.toContain('0% text match');expect(done).not.toHaveBeenCalled();expect(route.type).toBe('auto');
+      await tap('Practise speaking');
+      await fire(()=>session().onresult?.({results:[[{transcript:'Athena'},{transcript:'勿体ない'}]]}));
+      expect(container.textContent).toContain('100% text match');expect(done).toHaveBeenCalledWith(100,'勿体ない');
+    }finally{Reflect.deleteProperty(navigator,'audioSession');}
+  });
+  it('lets a learner select the actual language before speaking',async()=>{
+    mocks.getLearningSettings.mockReturnValue({preferredTTSLang:'auto',secondaryLang:'ja'});
+    await act(async()=>root.render(<AudioControls text="Hello" lang="en" jaContent="こんにちは" enContent="Hello"/>));
+    const select=container.querySelector<HTMLSelectElement>('[aria-label="Speaking language"]')!;
+    await act(async()=>{select.value='en';select.dispatchEvent(new Event('change',{bubbles:true}));});
+    await tap('Practise speaking');expect(session().lang).toBe('en-US');expect(container.textContent).toContain('Say: Hello');
+  });
+
 });
