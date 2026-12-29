@@ -1,8 +1,13 @@
 // Speech-to-text agreement is not a pronunciation or accent grade.
 // Compare in order, normalize typography, bound to 0–100, and penalize extra words.
 function tokens(value: string, lang: string): string[] {
-  const normalized = value.normalize('NFKC').toLocaleLowerCase().replace(/[’‘]/g,"'");
-  if (lang === 'ja') return Array.from(normalized.replace(/[^\p{L}\p{N}]/gu,''));
+  const normalized = value.normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'");
+  if (lang.toLowerCase().split('-')[0] === 'ja') {
+    // The recognition engine may choose katakana instead of hiragana. Compare script
+    // variants equally, still preserving small kana, voicing, and character order.
+    const kana = normalized.replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0)-0x60));
+    return Array.from(kana.replace(/[^\p{L}\p{N}\p{M}]/gu,''));
+  }
   return normalized.match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) ?? [];
 }
 export function speechMatch(expected: string, heard: string, lang: string): number {

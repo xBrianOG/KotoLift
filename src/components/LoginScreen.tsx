@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { signInWithEmail, registerWithEmail, isDevMode, devLogin, signInWithGoogle, hasGoogleAuthCallback, warmSignInService } from '../services/auth';
 import { ArrowRight, Loader2 } from 'lucide-react';
+import { translateInterfaceError, useInterfaceLanguage } from '../services/interfaceLanguage';
 
 interface LoginScreenProps {
   onLogin: () => void;
 }
 
 export function LoginScreen({ onLogin }: LoginScreenProps) {
+  const { language, setLanguage, t } = useInterfaceLanguage();
   const [loading, setLoading] = useState(false);
   const [googlePhase, setGooglePhase] = useState<"connecting" | "finishing" | "redirecting" | null>(null);
   const [slow, setSlow] = useState(false);
@@ -113,8 +115,13 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
             color: 'var(--text-secondary)', 
             fontSize: 'var(--font-base)' 
           }}>
-            多言語フラッシュカードで学ぼう
+            {t('Learn with multilingual flashcards')}
           </p>
+          <div style={{ marginTop: 'var(--space-md)' }}>
+            <button type="button" className="btn btn-subtle" aria-label={t(language === 'en' ? 'Switch to Japanese' : 'Switch to English')} onClick={() => setLanguage(language === 'en' ? 'ja' : 'en')} lang={language === 'en' ? 'ja' : 'en'}>
+              {language === 'en' ? '日本語' : 'English'}
+            </button>
+          </div>
         </div>
 
         {/* Login Card */}
@@ -156,10 +163,10 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                     <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                   </svg>
                 )}
-                {googlePhase === "finishing" ? "Signing you in…" : googlePhase === "redirecting" ? "Opening Google…" : googlePhase ? "Connecting to Google…" : "Continue with Google"}
+                {t(googlePhase === "finishing" ? "Signing you in…" : googlePhase === "redirecting" ? "Opening Google…" : googlePhase ? "Connecting to Google…" : "Continue with Google")}
               </button>
 
-              {googlePhase && slow && <p className="login-progress" role="status">The sign-in service may be waking up. Please wait a moment.</p>}
+              {googlePhase && slow && <p className="login-progress" role="status">{t('The sign-in service may be waking up. Please wait a moment.')}</p>}
 
               {/* Divider */}
               <div style={{ 
@@ -169,7 +176,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                 marginBottom: 'var(--space-lg)'
               }}>
                 <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
-                <span style={{ fontSize: 'var(--font-sm)', color: 'var(--text-tertiary)' }}>or</span>
+                <span style={{ fontSize: 'var(--font-sm)', color: 'var(--text-tertiary)' }}>{t('or')}</span>
                 <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
               </div>
 
@@ -184,7 +191,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                   fontWeight: 500
                 }}
               >
-                Continue with Email
+                {t('Continue with Email')}
               </button>
             </>
           ) : (
@@ -196,14 +203,14 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                 textAlign: 'center',
                 color: 'var(--text)'
               }}>
-                {showEmailForm === 'register' ? 'Create Account' : 'Welcome Back'}
+                {t(showEmailForm === 'register' ? 'Create Account' : 'Welcome Back')}
               </h2>
 
               {showEmailForm === 'register' && (
                 <div className="mb-md">
                   <input
                     type="text"
-                    placeholder="Name (optional)"
+                    placeholder={t('Name (optional)')} aria-label={t('Name (optional)')}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="input"
@@ -214,7 +221,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
               <div className="mb-md">
                 <input
                   type="email"
-                  placeholder="Email"
+                  placeholder={t('Email')} aria-label={t('Email')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -225,7 +232,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
               <div className="mb-lg">
                 <input
                   type="password"
-                  placeholder="Password"
+                  placeholder={t('Password')} aria-label={t('Password')}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -245,7 +252,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                   className="checkbox"
                 />
                 <span style={{ fontSize: 'var(--font-sm)', color: 'var(--text-secondary)' }}>
-                  Remember me
+                  {t('Remember me')}
                 </span>
               </label>
 
@@ -264,7 +271,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                   <Loader2 size={20} className="animate-spin" />
                 ) : (
                   <>
-                    {showEmailForm === 'register' ? 'Create Account' : 'Sign In'}
+                    {t(showEmailForm === 'register' ? 'Create Account' : 'Sign In')}
                     <ArrowRight size={18} />
                   </>
                 )}
@@ -275,12 +282,12 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                 onClick={() => { setShowEmailForm(null); setError(null); }}
                 className="btn btn-subtle btn-full mt-md"
               >
-                Back
+                {t('Back')}
               </button>
 
               {showEmailForm === 'login' && (
                 <p style={{ marginTop: 'var(--space-md)', textAlign: 'center', fontSize: 'var(--font-sm)', color: 'var(--text-secondary)' }}>
-                  Don't have an account?{' '}
+                  {t("Don't have an account?")}{' '}
                   <button
                     type="button"
                     onClick={() => { setShowEmailForm('register'); setError(null); }}
@@ -294,7 +301,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                       padding: 0
                     }}
                   >
-                    Sign up
+                    {t('Sign up')}
                   </button>
                 </p>
               )}
@@ -313,7 +320,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                 textAlign: 'center'
               }}
             >
-              {error}
+              {translateInterfaceError(language, error, 'Authentication failed')}
             </div>
           )}
         </div>
@@ -334,7 +341,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
               textAlign: 'center'
             }}
           >
-            ← Back to other options
+            {t('← Back to other options')}
           </button>
         )}
       </div>

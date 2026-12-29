@@ -55,7 +55,7 @@ const libraryItems = [
   { key: 'vocabulary', label: 'Vocabulary', icon: BookOpen },
 ]
 
-export function AppShell({ current, onNavigate, children, userName = 'User', settings }: AppShellProps) {
+export function AppShell({ current, onNavigate, children, userName, settings }: AppShellProps) {
   const { language, setLanguage, t } = useInterfaceLanguage();
   const [isCollapsed, setIsCollapsed] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -91,7 +91,8 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
     }
   }, [mobileOpen])
 
-  const userInitial = userName.charAt(0).toUpperCase()
+  const displayName = userName || t('User')
+  const userInitial = displayName.charAt(0).toUpperCase()
   const hasBg = settings?.customBackground
   const isPreset = hasBg && hasBg.startsWith('bg-')
   const mainClass = hasBg ? `main-content-minimal custom-bg ${settings?.glassEnabled?'custom-bg--glass':'custom-bg--opaque'} ${isPreset ? hasBg : ''}`.trim() : 'main-content-minimal'
@@ -239,7 +240,7 @@ onClick={() => {
                 variants={textVariants}
                 transition={transition}
               >
-                <span className="sidebar-user-name-minimal">{userName}</span>
+                <span className="sidebar-user-name-minimal">{displayName}</span>
                 <ChevronDown size={14} style={{ opacity: 0.5 }} />
               </motion.div>
             </button>

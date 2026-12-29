@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { setAvatar, getLearningSettings, type LearningSettings } from '../services/settings'
 import { getStoredUser, updateUserName } from '../services/auth'
+import { useInterfaceLanguage } from '../services/interfaceLanguage'
 
 export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
+  const { t } = useInterfaceLanguage()
   const [settings, setSettings] = useState<LearningSettings | null>(null)
   const [userName, setUserName] = useState('')
   const [editingName, setEditingName] = useState(false)
@@ -13,8 +15,8 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
   useEffect(() => {
     setSettings(getLearningSettings())
     const user = getStoredUser()
-    setUserName(user?.name || 'User')
-    setNameInput(user?.name || 'User')
+    setUserName(user?.name || '')
+    setNameInput(user?.name || '')
   }, [])
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -44,7 +46,7 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
   }
 
   if (!settings) {
-    return <div className="screen flex-center" style={{ minHeight: '60vh' }}><p className="text-secondary">Loading...</p></div>
+    return <div className="screen flex-center" style={{ minHeight: '60vh' }}><p className="text-secondary">{t('Loading…')}</p></div>
   }
 
   return (
@@ -61,10 +63,10 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
               borderRadius: 'var(--radius-round)'
             }}
           >
-            ← Back
+            {t('← Back')}
           </button>
         )}
-        <h1 className="text-2xl font-bold">Profile</h1>
+        <h1 className="text-2xl font-bold">{t('Profile')}</h1>
       </div>
 
       {/* Avatar Section */}
@@ -72,7 +74,7 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
         {settings.avatar ? (
           <img 
             src={settings.avatar} 
-            alt="Avatar" 
+            alt={t('Avatar')}
             className="rounded-full mb-md"
             style={{ width: 100, height: 100, objectFit: 'cover', border: '4px solid var(--accent)' }}
           />
@@ -96,14 +98,14 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
             onClick={() => avatarInputRef.current?.click()}
             className="btn btn-secondary"
           >
-            Change Photo
+            {t('Change Photo')}
           </button>
           {settings.avatar && (
             <button
               onClick={handleRemoveAvatar}
               className="btn btn-subtle"
             >
-              Remove
+              {t('Remove')}
             </button>
           )}
         </div>
@@ -111,7 +113,7 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
 
       {/* Name Section */}
       <div className="card mb-xl p-0 overflow-hidden">
-        <div className="px-md py-sm bg-surface font-semibold text-sm text-secondary border-b border-border">Display Name</div>
+        <div className="px-md py-sm bg-surface font-semibold text-sm text-secondary border-b border-border">{t('Display Name')}</div>
         <div className="p-md">
           {editingName ? (
             <div className="flex gap-sm">
@@ -121,21 +123,21 @@ export function ProfileScreen({ onBack }: { onBack?: () => void } = {}) {
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value)}
                 className="input flex-1"
-                placeholder="Your name"
+                placeholder={t('Your name')} aria-label={t('Your name')}
                 autoFocus
               />
               <button onClick={handleSaveName} className="btn btn-primary">
-                Save
+                {t('Save')}
               </button>
               <button onClick={() => { setEditingName(false); setNameInput(userName) }} className="btn btn-subtle">
-                Cancel
+                {t('Cancel')}
               </button>
             </div>
           ) : (
             <div className="flex-between">
-              <span className="font-medium">{userName}</span>
+              <span className="font-medium">{userName || t('User')}</span>
               <button onClick={() => setEditingName(true)} className="btn btn-subtle">
-                Edit
+                {t('Edit')}
               </button>
             </div>
           )}

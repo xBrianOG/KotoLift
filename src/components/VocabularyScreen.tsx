@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { getAuthHeaders } from '../services/auth';
 import { Search, ChevronDown, ChevronLeft, X, Plus } from 'lucide-react';
 import { AudioControls } from './AudioControls';
+import { translateInterfaceError, useInterfaceLanguage } from '../services/interfaceLanguage';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'https://kotolift.onrender.com';
 
@@ -35,6 +36,7 @@ const LEVELS = [
   { key: 'B1', label: 'B1' },
   { key: 'B2', label: 'B2' }
 ];
+const PARTS_OF_SPEECH = new Set(['noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition', 'conjunction', 'interjection', 'article', 'determiner', 'phrasal verb', 'phrase', 'modal verb']);
 
 function Dropdown({ 
   label, 
@@ -49,6 +51,7 @@ function Dropdown({
   onChange: (keys: string[]) => void;
   multiple?: boolean;
 }) {
+  const { t } = useInterfaceLanguage();
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -91,10 +94,8 @@ function Dropdown({
       <button
         type="button"
         className="btn btn-secondary"
-        onMouseDown={(e) => {
-          e.preventDefault();
-          setOpen(!open);
-        }}
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
         style={{ 
           display: 'flex', 
           alignItems: 'center', 
@@ -103,7 +104,7 @@ function Dropdown({
         }}
       >
         <span style={{ fontSize: 'var(--font-sm)' }}>
-          {label}: {selectedLabels || 'All'}
+          {label}: {selectedLabels || t('All')}
         </span>
         <ChevronDown size={14} />
       </button>
@@ -127,11 +128,8 @@ function Dropdown({
               <button
                 type="button"
                 key={opt.key}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  handleSelect(opt.key);
-                }}
+                onClick={() => handleSelect(opt.key)}
+                aria-pressed={isSelected}
                 style={{
                   width: '100%',
                   padding: 'var(--space-sm) var(--space-md)',
@@ -183,6 +181,7 @@ function Dropdown({
 }
 
 export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
+  const { language, t } = useInterfaceLanguage();
   const [vocabulary, setVocabulary] = useState<VocabularyWord[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -302,9 +301,9 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
   };
 
   const vocabularyCategories = [...new Set(vocabulary.flatMap((w: VocabularyWord) => w.categories || []))];
-  const levelOptions = LEVELS.map(l => ({ key: l.key, label: l.label }));
+  const levelOptions = LEVELS.map(l => ({ key: l.key, label: t(l.label) }));
   const categoryOptions = [
-    { key: 'all', label: 'All Categories' },
+    { key: 'all', label: t('All Categories') },
     ...vocabularyCategories.map((name: string) => ({ key: name, label: name }))
   ];
 
@@ -323,16 +322,19 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
     <div className="screen animate-fade-in" style={{ maxWidth: 720 }}>
       {/* Header */}
       <div style={{ marginBottom: 'var(--space-xl)' }}>
+        <button type="button" onClick={onBack} className="btn btn-subtle mb-sm" style={{ padding: 'var(--space-xs)' }}>
+          <ChevronLeft size={20} /> <span>{t('Back')}</span>
+        </button>
         <h1 style={{ 
           fontSize: 'var(--font-xl)', 
           fontWeight: 600, 
           color: 'var(--text)',
           marginBottom: 'var(--space-xs)'
         }}>
-          Vocabulary
+          {t('Vocabulary')}
         </h1>
         <p style={{ fontSize: 'var(--font-sm)', color: 'var(--text-tertiary)' }}>
-          B1-B2 English vocabulary
+          {t('B1-B2 English vocabulary')}
         </p>
       </div>
 
@@ -341,10 +343,12 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
         display: 'flex', 
         alignItems: 'center',
         gap: 'var(--space-sm)',
+        flexWrap: 'wrap',
         marginBottom: 'var(--space-md)'
       }}>
         <div style={{ 
-          flex: 1,
+          flex: '1 1 8rem',
+          minWidth: 0,
           display: 'flex', 
           alignItems: 'center',
           gap: 'var(--space-sm)',
@@ -356,12 +360,14 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
           <Search size={16} style={{ color: 'var(--text-tertiary)' }} />
           <input
             type="text"
-            placeholder="Search words..."
+            placeholder={t('Search words...')} aria-label={t('Search words...')}
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleSearch()}
             style={{
               flex: 1,
+              minWidth: 0,
+              width: '100%',
               border: 'none',
               background: 'transparent',
               padding: 'var(--space-xs)',
@@ -370,21 +376,21 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
             }}
           />
         </div>
-        <button className="btn btn-primary" onClick={handleSearch}>Search</button>
-        <button className="btn btn-secondary" onClick={() => setShowCategoryModal(true)}>Manage</button>
+        <button className="btn btn-primary" onClick={handleSearch}>{t('Search')}</button>
+        <button className="btn btn-secondary" onClick={() => setShowCategoryModal(true)}>{t('Manage')}</button>
       </div>
 
       {/* Filters */}
-      <div style={{ display: 'flex', gap: 'var(--space-sm)', marginBottom: 'var(--space-lg)' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-sm)', marginBottom: 'var(--space-lg)' }}>
         <Dropdown
-          label="Level"
+          label={t('Level')}
           options={levelOptions}
           selected={filterLevels}
           onChange={setFilterLevels}
           multiple={false}
         />
         <Dropdown
-          label="Category"
+          label={t('Category')}
           options={categoryOptions}
           selected={filterCategories.includes('all') ? ['all'] : filterCategories}
           onChange={(newVals) => {
@@ -402,15 +408,15 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
       {/* Word List */}
       {loading && vocabulary.length === 0 ? (
         <div style={{ textAlign: 'center', padding: 'var(--space-3xl)', color: 'var(--text-tertiary)' }}>
-          Loading...
+          {t('Loading…')}
         </div>
       ) : error ? (
         <div style={{ textAlign: 'center', padding: 'var(--space-3xl)', color: 'var(--danger)' }}>
-          {error}
+          {translateInterfaceError(language, error, 'Failed to load vocabulary')}
         </div>
       ) : vocabulary.length === 0 ? (
         <div style={{ textAlign: 'center', padding: 'var(--space-3xl)', color: 'var(--text-tertiary)' }}>
-          No vocabulary found
+          {t('No vocabulary found')}
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -440,7 +446,7 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
                   color: 'var(--text-tertiary)',
                   marginLeft: 'var(--space-sm)'
                 }}>
-                  {word.part_of_speech}
+                  {language === 'ja' && PARTS_OF_SPEECH.has(word.part_of_speech?.toLowerCase()) ? t(word.part_of_speech.toLowerCase()) : word.part_of_speech}
                 </span>
                 {word.categories && word.categories.length > 0 && (
                   <div style={{ display: 'flex', gap: 'var(--space-xs)', marginTop: 'var(--space-xs)' }}>
@@ -459,7 +465,7 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
               onClick={() => { setPage(p => p + 1); fetchVocabulary(false); }}
               style={{ marginTop: 'var(--space-lg)', alignSelf: 'center' }}
             >
-              Load More
+              {t('Load More')}
             </button>
           )}
         </div>
@@ -496,31 +502,32 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
               justifyContent: 'space-between',
               marginBottom: 'var(--space-lg)'
             }}>
-              <h2 style={{ fontWeight: 600, fontSize: 'var(--font-lg)' }}>Manage Categories</h2>
+              <h2 style={{ fontWeight: 600, fontSize: 'var(--font-lg)' }}>{t('Manage Categories')}</h2>
               <button 
                 className="btn btn-subtle" 
                 onClick={() => setShowCategoryModal(false)}
+                aria-label={t('Close')}
                 style={{ padding: 'var(--space-xs)' }}
               >
                 <X size={20} />
               </button>
             </div>
             
-            <div style={{ display: 'flex', gap: 'var(--space-sm)', marginBottom: 'var(--space-lg)' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-sm)', marginBottom: 'var(--space-lg)' }}>
               <input
                 type="text"
-                placeholder="New category..."
+                placeholder={t('New category...')} aria-label={t('New category...')}
                 value={newCategoryName}
                 onChange={e => setNewCategoryName(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && createCategory()}
-                style={{ flex: 1 }}
+                style={{ flex: 1, minWidth: 0 }}
               />
-              <button className="btn btn-primary" onClick={createCategory}>
+              <button className="btn btn-primary" onClick={createCategory} aria-label={t('Add category')}>
                 <Plus size={16} />
               </button>
             </div>
 
-            {categoryError && <p role="alert" className="text-danger mb-md">{categoryError}</p>}
+            {categoryError && <p role="alert" className="text-danger mb-md">{translateInterfaceError(language, categoryError, 'Failed to update category')}</p>}
             <div style={{ maxHeight: 400, overflowY: 'auto' }}>
               {categories.map(cat => (
                 <div 
@@ -546,6 +553,7 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
                     className="btn btn-subtle" 
                     style={{ padding: 'var(--space-xs)', color: 'var(--danger)' }}
                     onClick={() => deleteCategory(cat.id)}
+                    aria-label={t('Delete category {name}', { name: cat.name })}
                   >
                     <X size={14} />
                   </button>
@@ -571,6 +579,7 @@ function WordDetail({
   onBack: () => void; 
   onUpdate: () => void 
 }) {
+  const { language, t } = useInterfaceLanguage();
   const [selectedCategories, setSelectedCategories] = useState<string[]>(word.categories || []);
   const [categoryError, setCategoryError] = useState<string | null>(null);
   const [savingCategory, setSavingCategory] = useState(false);
@@ -600,7 +609,7 @@ function WordDetail({
 
   return (
     <div className="screen animate-fade-in" style={{ maxWidth: 560 }}>
-      {categoryError && <p role="alert" className="text-danger mb-md">{categoryError}</p>}
+      {categoryError && <p role="alert" className="text-danger mb-md">{translateInterfaceError(language, categoryError, 'Failed to update category')}</p>}
       <div style={{ 
         display: 'flex', 
         alignItems: 'center', 
@@ -609,7 +618,7 @@ function WordDetail({
       }}>
         <button onClick={onBack} className="btn btn-subtle" style={{ padding: 'var(--space-xs)' }}>
           <ChevronLeft size={20} />
-          <span>Back</span>
+          <span>{t('Back')}</span>
         </button>
         <span className="chip">{word.level}</span>
       </div>
@@ -631,7 +640,7 @@ function WordDetail({
         </h1>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
           <p style={{ color: 'var(--text-tertiary)', fontSize: 'var(--font-sm)' }}>
-            {word.part_of_speech}
+            {language === 'ja' && PARTS_OF_SPEECH.has(word.part_of_speech?.toLowerCase()) ? t(word.part_of_speech.toLowerCase()) : word.part_of_speech}
           </p>
           <AudioControls text={word.word} lang="en" showPractice={false} />
         </div>
@@ -650,7 +659,7 @@ function WordDetail({
           color: 'var(--text-secondary)',
           marginBottom: 'var(--space-md)'
         }}>
-          Categories
+          {t('Categories')}
         </h2>
         <div style={{ display: 'flex', gap: 'var(--space-xs)', flexWrap: 'wrap' }}>
           {categories.map(cat => {
@@ -684,7 +693,7 @@ function WordDetail({
             color: 'var(--text-secondary)',
             marginBottom: 'var(--space-md)'
           }}>
-            Examples
+            {t('Examples')}
           </h2>
           {word.example_sentences.map((sent, idx) => (
             <p 

@@ -22,7 +22,7 @@ import { initSettings, clearSettingsCache, type LearningSettings } from "./servi
 import { currentStudyOwner, scheduleStudySync } from "./services/studySync";
 import { cancelDailyNotification } from "./services/notifications";
 import { getDailyPair } from "./content/dailyPhrases";
-import { InterfaceLanguageProvider } from "./services/interfaceLanguage";
+import { InterfaceLanguageProvider, useInterfaceLanguage } from "./services/interfaceLanguage";
 import type { Card, Deck } from "./types";
 import "./types";
 
@@ -31,6 +31,11 @@ const DISABLED_VIDEO_SCREENS = new Set<string>(["videoImport", "videoPlayer", "v
 
 function isDisabledVideoScreen(screen: string): boolean {
   return DISABLED_VIDEO_SCREENS.has(screen);
+}
+
+function InitialLoadingScreen() {
+  const { t } = useInterfaceLanguage();
+  return <div className="screen" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}><p>{t('Loading…')}</p></div>;
 }
 
 function App() {
@@ -112,14 +117,12 @@ function App() {
 
   if (authenticated === null) {
     return (
-      <div className="screen" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
-        <p>Loading...</p>
-      </div>
+      <InterfaceLanguageProvider ownerId={getStoredUser()?.id}><InitialLoadingScreen /></InterfaceLanguageProvider>
     );
   }
 
   if (!authenticated) {
-    return <LoginScreen onLogin={handleLogin} />;
+    return <InterfaceLanguageProvider><LoginScreen onLogin={handleLogin} /></InterfaceLanguageProvider>;
   }
 
   return (
@@ -129,7 +132,7 @@ function App() {
         onNavigate={navigate} 
         onBack={history.length > 1 ? goBack : undefined}
         settings={settings}
-        userName={getStoredUser()?.name || 'User'}
+        userName={getStoredUser()?.name}
       >
       {screen === "home" && <HomeScreen onNavigate={navigate} pair={settings ? getDailyPair(settings) : undefined} />}
       {screen === "english" && settings && <EnglishPracticeScreen key={`${settings.nativeLang}-${settings.secondaryLang}`} onBack={goBack} pair={getDailyPair(settings)} />}
