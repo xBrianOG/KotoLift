@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { requireSession, authenticatedUserId } from '../services/sessionAuth.js';
+import { privateAudioCacheKey } from '../services/privateAudioCache.js';
 import { spawn } from 'child_process';
 import { join } from 'path';
 import { tmpdir } from 'os';
@@ -7,28 +9,18 @@ import OpenAI from 'openai';
 
 const router = Router();
 
-const CACHE_DIR = join(tmpdir(), 'tts-cache');
+// Leave the old global cache untouched; never reuse it across accounts.
+const CACHE_DIR = join(tmpdir(), 'tts-private-v2');
 
 if (!existsSync(CACHE_DIR)) {
   try {
-    mkdirSync(CACHE_DIR, { recursive: true });
+    mkdirSync(CACHE_DIR, { recursive: true, mode: 0o700 });
   } catch (e) {}
 }
 
 const openai = process.env.OPENAI_API_KEY
   ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
   : null;
-
-function hashText(text: string, voice: string, rate: number, model: string): string {
-  let hash = 0;
-  const str = `${text}|${voice}|${rate}|${model}`;
-  for (let i = 0; i < str.length; i++) {
-    const chr = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + chr;
-    hash |= 0;
-  }
-  return Math.abs(hash).toString(36);
-}
 
 const VOICE_BY_LANG: Record<string, string> = {
   en: 'nova',
@@ -56,12 +48,12 @@ async function generateOpenAITTS(text: string, voice: string, model: string = 't
 
     const buffer = Buffer.from(await response.arrayBuffer());
     if (buffer.length < MIN_VALID_AUDIO_BYTES) {
-      console.error(`[TTS] OpenAI returned suspiciously small audio: ${buffer.length} bytes for text "${text}" (voice=${voice} model=${model})`);
+      console.error(`[TTS] OpenAI returned unexpectedly short audio (${buffer.length} bytes)`);
       return null;
     }
     return buffer;
   } catch (err) {
-    console.error('[TTS] OpenAI error:', err);
+    console.error('[TTS] Provider request failed');
     return null;
   }
 }
@@ -96,12 +88,12 @@ async function tryOpenAITTSChain(text: string, lang: string, preferredVoice?: st
   return null;
 }
 
-async function generateMacOSTTS(text: string, voice: string, rate: number): Promise<Buffer | null> {
+async function generateMacOSTTS(owner: string, text: string, voice: string, rate: number): Promise<Buffer | null> {
   if (process.platform !== 'darwin') {
     return null;
   }
 
-  const cacheKey = hashText(text, voice, rate, 'say');
+  const cacheKey = privateAudioCacheKey(owner, text, voice, rate, 'say');
   const wavPath = join(CACHE_DIR, `${cacheKey}.wav`);
   const aiffPath = join(CACHE_DIR, `${cacheKey}.aiff`);
 
@@ -129,7 +121,7 @@ async function generateMacOSTTS(text: string, voice: string, rate: number): Prom
     proc.on('error', () => resolve(false));
     proc.on('close', (code) => {
       if (code !== 0) {
-        console.error('[TTS] say failed:', stderr);
+        console.error('[TTS] Local voice generation failed');
         resolve(false);
         return;
       }
@@ -146,12 +138,12 @@ async function generateMacOSTTS(text: string, voice: string, rate: number): Prom
     let stderr = '';
     proc.stderr.on('data', d => { stderr += d.toString(); });
     proc.on('error', (err) => {
-      console.error('[TTS] afconvert error:', err.message);
+      console.error('[TTS] Audio conversion failed');
       resolve(false);
     });
     proc.on('close', (code) => {
       if (code !== 0) {
-        console.error('[TTS] afconvert failed:', stderr);
+        console.error('[TTS] Audio conversion failed');
         resolve(false);
         return;
       }
@@ -169,14 +161,16 @@ async function generateMacOSTTS(text: string, voice: string, rate: number): Prom
     const buffer = readFileSync(wavPath);
     return buffer;
   } catch (e) {
-    console.error('[TTS] read error:', e);
+    console.error('[TTS] Audio read failed');
     return null;
   }
 }
 
-router.post('/', async (req, res) => {
+router.post('/', requireSession, async (req, res) => {
   try {
+    const owner = authenticatedUserId(req);
     const { text, voice, rate = 0.9, lang = 'en' } = req.body || {};
+    if (!['ja','en','es'].includes(lang) || typeof rate !== 'number' || !Number.isFinite(rate) || rate < 0.25 || rate > 4 || (voice !== undefined && (typeof voice !== 'string' || voice.length > 40))) return res.status(400).json({error:'Invalid audio preferences'});
     
     if (!text || typeof text !== 'string') {
       return res.status(400).json({ error: 'text required' });
@@ -186,7 +180,7 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'text too long' });
     }
 
-    const cacheKey = hashText(text, lang, rate, 'tts-1');
+    const cacheKey = privateAudioCacheKey(owner, text, `${lang}:${voice ?? 'auto'}`, rate, 'tts-1');
     const cachePath = join(CACHE_DIR, `${cacheKey}.wav`);
 
     if (existsSync(cachePath)) {
@@ -197,7 +191,7 @@ router.post('/', async (req, res) => {
           res.set({
             'Content-Type': 'audio/wav',
             'Content-Length': String(cached.length),
-            'Cache-Control': 'public, max-age=86400',
+            'Cache-Control': 'no-store',
             'Accept-Ranges': 'bytes',
           });
           return res.send(cached);
@@ -211,13 +205,13 @@ router.post('/', async (req, res) => {
 
     if (audioBuffer) {
       try {
-        writeFileSync(cachePath, audioBuffer);
+        writeFileSync(cachePath, audioBuffer, { mode: 0o600 });
       } catch (e) {}
 
       res.set({
         'Content-Type': 'audio/wav',
         'Content-Length': String(audioBuffer.length),
-        'Cache-Control': 'public, max-age=86400',
+        'Cache-Control': 'no-store',
         'Accept-Ranges': 'bytes',
         'X-TTS-Source': ttsSource,
       });
@@ -227,15 +221,15 @@ router.post('/', async (req, res) => {
     if (process.platform === 'darwin') {
       console.log('[TTS] OpenAI chain exhausted, trying macOS say (local dev)');
       const fallbackVoice = lang === 'ja' ? 'Kyoko' : lang === 'es' ? 'Mónica' : 'Samantha';
-      const sayBuffer = await generateMacOSTTS(text, fallbackVoice, rate);
+      const sayBuffer = await generateMacOSTTS(owner, text, fallbackVoice, rate);
       if (sayBuffer) {
-        const sayCacheKey = hashText(text, `say:${fallbackVoice}`, rate, 'say');
+        const sayCacheKey = privateAudioCacheKey(owner, text, `say:${fallbackVoice}`, rate, 'say');
         const sayCachePath = join(CACHE_DIR, `${sayCacheKey}.wav`);
-        try { writeFileSync(sayCachePath, sayBuffer); } catch (e) {}
+        try { writeFileSync(sayCachePath, sayBuffer, { mode: 0o600 }); } catch (e) {}
         res.set({
           'Content-Type': 'audio/wav',
           'Content-Length': String(sayBuffer.length),
-          'Cache-Control': 'public, max-age=86400',
+          'Cache-Control': 'no-store',
           'Accept-Ranges': 'bytes',
           'X-TTS-Source': `say:${fallbackVoice}`,
         });
@@ -248,7 +242,7 @@ router.post('/', async (req, res) => {
       message: 'OpenAI TTS chain exhausted (all voices returned empty audio) and no platform fallback is available on this host.',
     });
   } catch (err) {
-    console.error('[TTS] route error:', err);
+    console.error('[TTS] Audio request failed');
     res.status(500).json({ error: 'Internal error' });
   }
 });

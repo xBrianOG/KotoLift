@@ -195,6 +195,7 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
   const [error, setError] = useState<string | null>(null);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
+  const [categoryError, setCategoryError] = useState<string | null>(null);
 
   const LIMIT = 30;
 
@@ -217,19 +218,11 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
     try {
       const res = await fetch(`${API_BASE}/api/categories`, { headers: { ...getAuthHeaders() } });
       const data = await res.json();
-      const newCats = data.categories || [];
-      setCategories(prev => {
-        const existingNames = prev.map(c => c.name);
-        const merged = [...prev];
-        newCats.forEach((c: Category) => {
-          if (!existingNames.includes(c.name)) {
-            merged.push(c);
-          }
-        });
-        return merged;
-      });
+      if (!res.ok) throw new Error(data.error || 'Failed to load categories');
+      setCategories(Array.isArray(data.categories) ? data.categories : []);
     } catch (err) {
-      console.error('Failed to load categories');
+      setCategories([]);
+      setCategoryError('Unable to load your categories. Try signing in again.');
     }
   };
 
@@ -252,6 +245,7 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
         headers: { ...getAuthHeaders() }
       });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to load vocabulary');
       const newWords = data.vocabulary || [];
 
       if (reset) {
@@ -269,6 +263,7 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
 
   const createCategory = async () => {
     if (!newCategoryName.trim()) return;
+    setCategoryError(null);
     try {
       const res = await fetch(`${API_BASE}/api/categories`, {
         method: 'POST',
@@ -276,22 +271,28 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
         body: JSON.stringify({ name: newCategoryName })
       });
       const data = await res.json();
-      setCategories([...categories, data.category]);
+      if (!res.ok || !data.category) throw new Error(data.error || 'Failed to create category');
+      setCategories(prev => [...prev, data.category]);
       setNewCategoryName('');
     } catch (err) {
-      console.error('Failed to create category');
+      setCategoryError(err instanceof Error ? err.message : 'Failed to create category');
     }
   };
 
   const deleteCategory = async (id: string) => {
+    setCategoryError(null);
     try {
-      await fetch(`${API_BASE}/api/categories/${id}`, {
+      const res = await fetch(`${API_BASE}/api/categories/${encodeURIComponent(id)}`, {
         method: 'DELETE',
         headers: { ...getAuthHeaders() }
       });
-      setCategories(categories.filter(c => c.id !== id));
+      if (!res.ok) throw new Error((await res.json()).error || 'Failed to delete category');
+      const removedName = categories.find(c => c.id === id)?.name;
+      setCategories(prev => prev.filter(c => c.id !== id));
+      if (removedName && filterCategories.includes(removedName)) setFilterCategories(['all']);
+      else void fetchVocabulary(true);
     } catch (err) {
-      console.error('Failed to delete category');
+      setCategoryError(err instanceof Error ? err.message : 'Failed to delete category');
     }
   };
 
@@ -511,7 +512,7 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
                 placeholder="New category..."
                 value={newCategoryName}
                 onChange={e => setNewCategoryName(e.target.value)}
-                onKeyDown={e => e.keyDown === 'Enter' && createCategory()}
+                onKeyDown={e => e.key === 'Enter' && createCategory()}
                 style={{ flex: 1 }}
               />
               <button className="btn btn-primary" onClick={createCategory}>
@@ -519,6 +520,7 @@ export function VocabularyScreen({ onBack }: VocabularyScreenProps) {
               </button>
             </div>
 
+            {categoryError && <p role="alert" className="text-danger mb-md">{categoryError}</p>}
             <div style={{ maxHeight: 400, overflowY: 'auto' }}>
               {categories.map(cat => (
                 <div 
@@ -570,28 +572,35 @@ function WordDetail({
   onUpdate: () => void 
 }) {
   const [selectedCategories, setSelectedCategories] = useState<string[]>(word.categories || []);
+  const [categoryError, setCategoryError] = useState<string | null>(null);
+  const [savingCategory, setSavingCategory] = useState(false);
+  const savingRef = useRef(false);
 
   const toggleCategory = async (catName: string) => {
-    const newCategories = selectedCategories.includes(catName)
-      ? selectedCategories.filter(c => c !== catName)
-      : [...selectedCategories, catName];
-    
-    setSelectedCategories(newCategories);
-    
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSavingCategory(true);
+    setCategoryError(null);
+    const removing = selectedCategories.includes(catName);
+    const path = `${API_BASE}/api/vocabulary/${encodeURIComponent(word.id)}/categories`;
     try {
-      await fetch(`${API_BASE}/api/vocabulary/${word.id}/categories`, {
-        method: 'POST',
+      const res = await fetch(removing ? `${path}/${encodeURIComponent(catName)}` : path, {
+        method: removing ? 'DELETE' : 'POST',
         headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ category: catName })
+        ...(removing ? {} : { body: JSON.stringify({ category: catName }) })
       });
+      const data = await res.json();
+      if (!res.ok || !data.vocabulary) throw new Error(data.error || 'Failed to update category');
+      setSelectedCategories(Array.isArray(data.vocabulary.categories) ? data.vocabulary.categories : []);
       onUpdate();
     } catch (err) {
-      console.error('Failed to update category');
-    }
+      setCategoryError(err instanceof Error ? err.message : 'Failed to update category');
+    } finally { savingRef.current = false; setSavingCategory(false); }
   };
 
   return (
     <div className="screen animate-fade-in" style={{ maxWidth: 560 }}>
+      {categoryError && <p role="alert" className="text-danger mb-md">{categoryError}</p>}
       <div style={{ 
         display: 'flex', 
         alignItems: 'center', 
@@ -651,6 +660,8 @@ function WordDetail({
                 key={cat.id}
                 className={`tag ${isSelected ? 'active' : ''}`}
                 style={isSelected ? { background: cat.color, borderColor: cat.color, color: 'white' } : {}}
+                disabled={savingCategory}
+                aria-pressed={selectedCategories.includes(cat.name)}
                 onClick={() => toggleCategory(cat.name)}
               >
                 {cat.name}

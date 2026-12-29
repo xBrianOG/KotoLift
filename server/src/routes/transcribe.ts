@@ -7,6 +7,12 @@ import OpenAI from 'openai';
 import { YouTubeTranscriptApi } from 'youtube-transcript-api-js';
 
 const router = Router();
+// Video is explicitly disabled in the product. Block all hidden routes, including
+// shared cookie uploads/deletion and cache administration, before any handler runs.
+router.use((_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.status(503).json({ error: 'Video features are temporarily unavailable' });
+});
 
 function getCookieFile(): string | null {
   const cookiesBase64 = process.env.YOUTUBE_COOKIES;

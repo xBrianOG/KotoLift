@@ -8,6 +8,12 @@ import { randomBytes } from 'crypto';
 import { fileURLToPath } from 'url';
 
 const router = Router();
+// Video is explicitly disabled in the product. Block all hidden routes, including
+// shared cookie uploads/deletion and cache administration, before any handler runs.
+router.use((_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.status(503).json({ error: 'Video features are temporarily unavailable' });
+});
 
 // Resolve a stable on-disk location for the YouTube cookies file. We
 // keep the data dir under server/data so the file persists across

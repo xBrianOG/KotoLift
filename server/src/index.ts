@@ -20,6 +20,7 @@ import assessmentRouter from "./routes/assessment.js";
 import categoriesRouter from "./routes/categories.js";
 import progressRouter from "./routes/progress.js";
 import flashcardsRouter from "./routes/flashcards.js";
+import studyRouter from "./routes/study.js";
 import ttsRouter from "./routes/tts.js";
 import regenerateExamplesRouter from "./routes/regenerateExamples.js";
 import cors from "cors";
@@ -69,6 +70,7 @@ app.use("/api/categories", categoriesRouter);
 app.use("/api/progress", progressRouter);
 app.use("/api/flashcards", flashcardsRouter);
 app.use("/api/tts", ttsRouter);
+app.use("/api/study", studyRouter);
 app.use("/api/regenerate-examples", regenerateExamplesRouter);
 
 app.get("/api/health", (req, res) => {

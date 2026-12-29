@@ -76,15 +76,41 @@ async function fetchForSignIn(url: string, options: RequestInit = {}): Promise<R
   } finally { window.clearTimeout(timer); }
 }
 
+const GOOGLE_FLOW_KEY = 'auth.google.pending.v2';
+const GOOGLE_AUTH_FIELDS = ['auth_token','auth_error','auth_name','auth_email','auth_state'];
+interface PendingGoogleFlow { nonce: string; bound: boolean; expiresAt: number; }
+function callbackParams() {
+  const query = new URLSearchParams(window.location.search);
+  const fragment = new URLSearchParams(window.location.hash.slice(1));
+  const fromFragment = fragment.has('auth_token') || fragment.has('auth_error');
+  return { params: fromFragment ? fragment : query, fromFragment };
+}
 export function hasGoogleAuthCallback(): boolean {
-  const params = new URLSearchParams(window.location.search);
+  const { params } = callbackParams();
   return params.has('auth_token') || params.has('auth_error');
 }
-
 function clearGoogleCallback(): void {
   const url = new URL(window.location.href);
-  ['auth_token', 'auth_error', 'auth_name', 'auth_email'].forEach(key => url.searchParams.delete(key));
+  const fragment = new URLSearchParams(url.hash.slice(1));
+  if (fragment.has('auth_token') || fragment.has('auth_error')) {
+    GOOGLE_AUTH_FIELDS.forEach(key => fragment.delete(key));
+    url.hash = fragment.toString();
+  }
+  GOOGLE_AUTH_FIELDS.forEach(key => url.searchParams.delete(key));
   window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+}
+function readPendingGoogleFlow(): PendingGoogleFlow | null {
+  try {
+    const raw = sessionStorage.getItem(GOOGLE_FLOW_KEY);
+    if (!raw) return null;
+    const pending = JSON.parse(raw);
+    return typeof pending.bound === 'boolean' && /^[a-f0-9]{64}$/.test(pending.nonce) && typeof pending.expiresAt === 'number' && pending.expiresAt > Date.now() ? pending : null;
+  } catch { return null; }
+}
+function clearPendingGoogleFlow() { try { sessionStorage.removeItem(GOOGLE_FLOW_KEY); } catch { /* unavailable */ } }
+function makeBrowserNonce(): string {
+  const bytes = new Uint8Array(32); window.crypto.getRandomValues(bytes);
+  return Array.from(bytes, value => value.toString(16).padStart(2,'0')).join('');
 }
 
 let warmupStarted = false;
@@ -95,24 +121,21 @@ export function warmSignInService(): void {
   void fetchForSignIn(`${API_BASE}/api/health`, { cache: 'no-store' }).catch(() => undefined);
 }
 
-export async function verifyGoogleAuthToken(token: string): Promise<AuthResult> {
-  const response = await fetchForSignIn(`${API_BASE}/api/auth/google/verify?token=${encodeURIComponent(token)}`);
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: 'Google sign in verification failed' }));
-    throw new Error(error.error || 'Google sign in verification failed');
-  }
-
-  const authResult: AuthResult = await response.json();
-  if (!authResult.user?.id) {
-    throw new Error('Google sign in verification did not return a user id');
-  }
-  return authResult;
+export async function verifyGoogleAuthToken(token: string, legacy = false): Promise<AuthResult> {
+  // Compatibility only with the older Render server during the coordinated rollout.
+  // The legacy server already has a bearer-aware /me endpoint; never send a token in a verification query.
+  const url = `${API_BASE}${legacy ? '/api/auth/me' : '/api/auth/google/verify'}`;
+  const response = await fetchForSignIn(url, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+  if (!response.ok) throw new Error('Google sign-in verification failed. Please try again.');
+  const data = await response.json();
+  if (typeof data.user?.id !== 'string' || !data.user.id) throw new Error('Google sign-in verification did not return an account');
+  return { token, user: data.user };
 }
 
 export function clearAuth(): void {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+  clearPendingGoogleFlow();
 }
 
 export async function signInWithApple(): Promise<AuthResult> {
@@ -207,133 +230,46 @@ export async function registerWithEmail(email: string, password: string, name?: 
 }
 
 export async function signInWithGoogle(): Promise<AuthResult | null> {
-  if (DEV_AUTH) {
-    return devLogin();
-  }
-
-  try {
-    const urlParams = new URLSearchParams(window.location.search);
-    const redirectToken = urlParams.get('auth_token');
-    const redirectError = urlParams.get('auth_error');
-
+  if (DEV_AUTH) return devLogin();
+  const { params, fromFragment } = callbackParams();
+  const redirectToken = params.get('auth_token');
+  const redirectError = params.get('auth_error');
+  if (redirectError || redirectToken) {
+    const pending = readPendingGoogleFlow();
+    const state = params.get('auth_state');
+    // Remove credentials before verification and consume this one-time browser flow.
+    clearGoogleCallback(); clearPendingGoogleFlow();
     if (redirectError) {
-      clearGoogleCallback();
-      throw new Error(redirectError === "access_denied" ? "Google sign in was cancelled. You can try again." : "Google sign in could not be completed. Please try again.");
+      if (redirectError === 'access_denied' && (!pending?.bound || state === pending.nonce)) throw new Error('Google sign in was cancelled. You can try again.');
+      if (redirectError === 'link_required' && pending?.bound && state === pending.nonce) throw new Error('This email already has an account. Sign in with email until Google linking is verified.');
+      throw new Error('Google sign in could not be completed. Please try again.');
     }
-
-    if (redirectToken) {
-      const authResult = await verifyGoogleAuthToken(redirectToken);
-      clearGoogleCallback();
-      storeAuth(authResult);
-      return authResult;
+    if (!redirectToken || !pending || (pending.bound && (!fromFragment || state !== pending.nonce)) || (!pending.bound && (fromFragment || state !== null))) {
+      throw new Error('Google sign-in expired or did not match this tab. Please try again.');
     }
-
-    // Get OAuth URL from backend
-    const response = await fetchForSignIn(`${API_BASE}/api/auth/google`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    });
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ error: 'Google sign in failed' }));
-      throw new Error(error.error || 'Failed to start Google sign in');
-    }
-
-    const { authUrl } = await response.json();
-    const destination = new URL(authUrl);
-    if (destination.protocol !== 'https:' || destination.hostname !== 'accounts.google.com') {
-      throw new Error('The sign-in service returned an invalid Google address. Please try again.');
-    }
-
-    // Safari can block a popup opened after an awaited network request. The web
-    // callback already supports returning to this same tab, so avoid popups there.
-    if (!Capacitor.isNativePlatform()) {
-      window.location.assign(destination.href);
-      return null;
-    }
-
-
-    // Return a promise that resolves when the user completes auth
-    // The frontend should open authUrl in a browser and handle the redirect
-    // For now, we'll use a simple approach - open in same window (for web)
-    // and check for token in URL after redirect
-    
-    return new Promise((resolve, reject) => {
-      // Open Google OAuth in a popup or redirect
-      const width = 500;
-      const height = 600;
-      const left = window.screenX + (window.outerWidth - width) / 2;
-      const top = window.screenY + (window.outerHeight - height) / 2;
-      
-      const authWindow = window.open(
-        authUrl, 
-        'Google Sign In',
-        `width=${width},height=${height},left=${left},top=${top},scrollbars=yes`
-      );
-
-      if (!authWindow) {
-        reject(new Error('Popup blocked. Please allow popups for this site.'));
-        return;
-      }
-
-      // Listen for messages from the popup
-      const checkAuth = setInterval(async () => {
-        try {
-          if (authWindow.closed) {
-            clearInterval(checkAuth);
-            // Try to check if there's a token in localStorage (set by the callback)
-            const token = localStorage.getItem('google_auth_token');
-            const userStr = localStorage.getItem('google_auth_user');
-            
-            if (token && userStr) {
-              localStorage.removeItem('google_auth_token');
-              localStorage.removeItem('google_auth_user');
-              JSON.parse(userStr);
-              verifyGoogleAuthToken(token)
-                .then(authResult => {
-                  storeAuth(authResult);
-                  resolve(authResult);
-                })
-                .catch(reject);
-            } else {
-              reject(new Error('Sign in was cancelled'));
-            }
-          }
-        } catch (e) {
-          // Cross-origin access - ignore
-        }
-      }, 500);
-
-      // Also check for token in current URL (fallback for redirect flow)
-      const urlParams = new URLSearchParams(window.location.search);
-      const token = urlParams.get('auth_token');
-      const error = urlParams.get('auth_error');
-
-      if (error) {
-        clearInterval(checkAuth);
-        authWindow.close();
-        reject(new Error(decodeURIComponent(error)));
-      }
-
-      if (token) {
-        clearInterval(checkAuth);
-        authWindow.close();
-
-        verifyGoogleAuthToken(token)
-          .then(authResult => {
-            window.history.replaceState({}, document.title, window.location.pathname);
-            storeAuth(authResult);
-            resolve(authResult);
-          })
-          .catch(reject);
-      }
-    });
-  } catch (err: any) {
-    console.error('Google sign in error:', err);
-    throw err;
+    const result = await verifyGoogleAuthToken(redirectToken, !pending.bound);
+    storeAuth(result);
+    return result;
   }
+
+  // Native Google requires its own platform callback/deep link. Never accept a
+  // cross-window token from an unrelated web origin. Installed web PWAs use the web flow.
+  if (Capacitor.isNativePlatform()) throw new Error('Use the web app, Apple or email to sign in on this device.');
+  clearPendingGoogleFlow();
+  const nonce = makeBrowserNonce();
+  const response = await fetchForSignIn(`${API_BASE}/api/auth/google`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nonce }),
+  });
+  if (!response.ok) throw new Error('Failed to start Google sign in. Please try again.');
+  const { authUrl, stateBound } = await response.json();
+  const destination = new URL(authUrl);
+  if (destination.protocol !== 'https:' || destination.hostname !== 'accounts.google.com') throw new Error('The sign-in service returned an invalid Google address. Please try again.');
+  // The legacy backend doesn't bind state yet; require an initiated, expiring tab
+  // even during that brief rollout. Once both are deployed, only state-bound flows work.
+  try { sessionStorage.setItem(GOOGLE_FLOW_KEY, JSON.stringify({ nonce, bound: stateBound === true, expiresAt: Date.now() + 10 * 60_000 })); }
+  catch { throw new Error('This browser cannot start a private sign-in session. Please try again.'); }
+  window.location.assign(destination.href);
+  return null;
 }
 
 export async function devLogin(): Promise<AuthResult> {

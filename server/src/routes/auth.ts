@@ -1,8 +1,11 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { verifyAppleToken, createSessionToken, createGenericSessionToken, verifySessionToken, registerEmailUser, verifyEmailUser, createEmailSessionToken, createGoogleUser, findOrCreateGoogleUser } from '../services/auth.js';
+import { makeGoogleState, validGoogleNonce, verifyGoogleState } from '../services/oauthState.js';
+import { getJwtSigningSecret } from '../services/sessionAuth.js';
+import { verifyAppleToken, createSessionToken, createGenericSessionToken, verifySessionToken, registerEmailUser, verifyEmailUser, createEmailSessionToken, findOrCreateGoogleUser } from '../services/auth.js';
 
 const router = Router();
+router.use((_req,res,next) => { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Referrer-Policy', 'no-referrer'); next(); });
 
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
@@ -60,8 +63,9 @@ router.post('/google', async (req, res) => {
       return res.status(500).json({ error: 'Google OAuth not configured. Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET environment variables.' });
     }
 
-    // Generate state for security
-    const state = `google_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    const nonce = req.body?.nonce;
+    if (!validGoogleNonce(nonce)) return res.status(400).json({ error: 'Refresh the app and start Google sign in again.' });
+    const state = await makeGoogleState(nonce);
     
     // Build Google OAuth URL
     const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
@@ -76,145 +80,58 @@ router.post('/google', async (req, res) => {
     // Return the auth URL to the frontend
     res.json({
       authUrl: authUrl.toString(),
-      state
+      stateBound: true
     });
   } catch (err: any) {
-    console.error('Google auth error:', err);
-    res.status(500).json({
-      error: err.message || 'Google authentication failed'
-    });
+    console.error('Google authorization initiation failed');
+    res.status(503).json({ error: 'Google authentication service unavailable' });
   }
 });
 
-// Google OAuth - Handle callback
+// Google OAuth - Handle callback. A server-signed state must match a pending
+// browser nonce on the app's return; session tokens are fragments, never URL queries.
+function googleRedirect(values: Record<string,string>): string {
+  const url = new URL(APP_URL);
+  url.search = '';
+  url.hash = new URLSearchParams(values).toString();
+  return url.toString();
+}
+
 router.get('/google/callback', async (req, res) => {
+  let nonce: string | null = null;
   try {
     const { code, state, error } = req.query;
-
-    if (error) {
-      console.error('Google OAuth error:', error);
-      return res.redirect(`${APP_URL}?auth_error=${encodeURIComponent(String(error))}`);
-    }
-
-    if (!code || !state) {
-      return res.redirect(`${APP_URL}?auth_error=Missing+auth+parameters`);
-    }
-
-    // Exchange code for tokens
+    nonce = await verifyGoogleState(state);
+    if (!nonce) return res.redirect(googleRedirect({ auth_error: 'invalid_state' }));
+    if (error || typeof code !== 'string' || !code) return res.redirect(googleRedirect({ auth_error: error === 'access_denied' ? 'access_denied' : 'auth_failed', auth_state: nonce }));
     const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded'
-      },
-      body: new URLSearchParams({
-        client_id: GOOGLE_CLIENT_ID,
-        client_secret: GOOGLE_CLIENT_SECRET,
-        code: String(code),
-        grant_type: 'authorization_code',
-        redirect_uri: GOOGLE_REDIRECT_URI
-      })
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: GOOGLE_CLIENT_ID, client_secret: GOOGLE_CLIENT_SECRET, code, grant_type: 'authorization_code', redirect_uri: GOOGLE_REDIRECT_URI })
     });
-
-    if (!tokenResponse.ok) {
-      const errText = await tokenResponse.text();
-      console.error('Google token exchange error:', errText);
-      return res.redirect(`${APP_URL}?auth_error=Token+exchange+failed`);
-    }
-
+    if (!tokenResponse.ok) throw new Error('Google code exchange failed');
     const tokens = await tokenResponse.json();
-
-    // Get user info from Google
-    const userInfoResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
-      headers: {
-        Authorization: `Bearer ${tokens.access_token}`
-      }
-    });
-
-    if (!userInfoResponse.ok) {
-      return res.redirect(`${APP_URL}?auth_error=Failed+to+get+user+info`);
-    }
-
-    const googleUser = await userInfoResponse.json();
-
-    // Find or create user in our database
-    const user = await findOrCreateGoogleUser({
-      googleId: googleUser.id,
-      email: googleUser.email,
-      name: googleUser.name,
-      picture: googleUser.picture
-    });
-
-    // Create session token
-    const sessionToken = await createGenericSessionToken({
-      id: user.id,
-      email: user.email,
-      name: user.name
-    });
-
-    // For a better UX, redirect with token that the frontend will handle
-    // Also store in localStorage for the popup to pick up
-    res.send(`
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>Signing you in...</title>
-        </head>
-        <body>
-          <script>
-            try {
-              localStorage.setItem('google_auth_token', '${sessionToken}');
-              localStorage.setItem('google_auth_user', JSON.stringify({
-                id: '${user.id}',
-                email: '${user.email}',
-                name: '${user.name || ''}'
-              }));
-              window.opener.postMessage({ type: 'google_auth_success', token: '${sessionToken}' }, '*');
-            } catch(e) {}
-            // Also redirect the main window if opened in popup
-            if (window.opener && window.opener.location) {
-              window.opener.location.href = '${APP_URL}?auth_token=${sessionToken}&auth_name=${encodeURIComponent(user.name || '')}&auth_email=${encodeURIComponent(user.email || '')}';
-            } else {
-              window.location.href = '${APP_URL}?auth_token=${sessionToken}&auth_name=${encodeURIComponent(user.name || '')}&auth_email=${encodeURIComponent(user.email || '')}';
-            }
-          </script>
-          <p>Signing you in...</p>
-        </body>
-      </html>
-    `);
-  } catch (err: any) {
-    console.error('Google callback error:', err);
-    res.redirect(`${APP_URL}?auth_error=${encodeURIComponent(err.message || 'Auth+failed')}`);
+    if (typeof tokens.access_token !== 'string') throw new Error('Invalid provider response');
+    const response = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', { headers: { Authorization: `Bearer ${tokens.access_token}` } });
+    if (!response.ok) throw new Error('Google user lookup failed');
+    const provider = await response.json();
+    if (typeof provider.id !== 'string' || !provider.id || typeof provider.email !== 'string' || !provider.email || provider.verified_email !== true) throw new Error('Unverified Google identity');
+    const user = await findOrCreateGoogleUser({ googleId: provider.id, email: provider.email, name: typeof provider.name === 'string' ? provider.name : undefined, picture: typeof provider.picture === 'string' ? provider.picture : undefined });
+    const sessionToken = await createGenericSessionToken({ id: user.id, email: user.email, name: user.name });
+    return res.redirect(googleRedirect({ auth_token: sessionToken, auth_state: nonce }));
+  } catch (error) {
+    console.error('Google callback failed');
+    const code = error instanceof Error && error.message === 'google_link_required' ? 'link_required' : 'auth_failed';
+    return res.redirect(googleRedirect({ auth_error: code, ...(nonce ? { auth_state: nonce } : {}) }));
   }
 });
 
-// Google OAuth - Finish auth (called by frontend after redirect)
+// Verify an existing bearer without putting credentials in request URLs or echoing the token.
 router.get('/google/verify', async (req, res) => {
-  const { token, name, email } = req.query;
-
-  if (!token) {
-    return res.status(401).json({ error: 'No token provided' });
-  }
-
-  try {
-    // Verify the session token
-    const payload = await verifySessionToken(String(token));
-
-    if (!payload) {
-      return res.status(401).json({ error: 'Invalid token' });
-    }
-
-    res.json({
-      token: String(token),
-      user: {
-        id: payload.sub,
-        email: payload.email,
-        name: payload.name
-      }
-    });
-  } catch (err: any) {
-    console.error('Google verify error:', err);
-    res.status(401).json({ error: 'Token verification failed' });
-  }
+  const match = req.headers.authorization?.match(/^Bearer ([^\s]+)$/i);
+  if (!match) return res.status(401).json({ error: 'Please sign in again' });
+  const payload = await verifySessionToken(match[1]);
+  if (!payload) return res.status(401).json({ error: 'Please sign in again' });
+  res.json({ user: { id: payload.sub, email: payload.email, name: payload.name } });
 });
 
 router.get('/me', async (req, res) => {
@@ -248,6 +165,7 @@ const emailRegisterSchema = z.object({
 
 router.post('/register', async (req, res) => {
   try {
+    getJwtSigningSecret();
     const body = emailRegisterSchema.parse(req.body);
     const { email, password, name, rememberMe } = body;
 

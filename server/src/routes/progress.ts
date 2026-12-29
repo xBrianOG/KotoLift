@@ -1,25 +1,17 @@
 import { Router } from 'express';
-import { createClient } from '@supabase/supabase-js';
+import { getAccountStore } from '../services/accountStore.js';
+import { requireSession, authenticatedUserId } from '../services/sessionAuth.js';
 
 const router = Router();
-
-const supabaseUrl = process.env.SUPABASE_URL || '';
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
-
-const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: { persistSession: false }
-});
+router.use(requireSession);
 
 // Get user progress
 router.get('/', async (req, res) => {
   try {
-    const { user_id } = req.query;
+    const user_id = authenticatedUserId(req);
 
-    if (!user_id) {
-      return res.status(400).json({ error: 'user_id is required' });
-    }
 
-    const { data, error } = await supabase
+    const { data, error } = await getAccountStore()
       .from('user_progress')
       .select('*')
       .eq('user_id', user_id);
@@ -27,22 +19,19 @@ router.get('/', async (req, res) => {
     if (error) throw error;
     res.json({ progress: data || [] });
   } catch (err: any) {
-    console.error('Progress fetch error:', err);
-    res.status(500).json({ error: err.message || 'Failed to fetch progress' });
+    console.error('Progress fetch error');
+    res.status(500).json({ error: 'Failed to fetch progress' });
   }
 });
 
 // Get progress for specific lesson
 router.get('/lesson/:lessonId', async (req, res) => {
   try {
-    const { user_id } = req.query;
+    const user_id = authenticatedUserId(req);
     const { lessonId } = req.params;
 
-    if (!user_id) {
-      return res.status(400).json({ error: 'user_id is required' });
-    }
 
-    const { data, error } = await supabase
+    const { data, error } = await getAccountStore()
       .from('user_progress')
       .select('*')
       .eq('user_id', user_id)
@@ -52,120 +41,40 @@ router.get('/lesson/:lessonId', async (req, res) => {
     if (error && error.code !== 'PGRST116') throw error;
     res.json({ progress: data });
   } catch (err: any) {
-    console.error('Progress fetch error:', err);
-    res.status(500).json({ error: err.message || 'Failed to fetch progress' });
+    console.error('Progress fetch error');
+    res.status(500).json({ error: 'Failed to fetch progress' });
   }
 });
 
-// Update progress for lesson
-router.post('/lesson/:lessonId', async (req, res) => {
-  try {
-    const { user_id, status, xp_earned } = req.body;
-    const { lessonId } = req.params;
-
-    if (!user_id) {
-      return res.status(400).json({ error: 'user_id is required' });
-    }
-
-    const id = `progress-${user_id}-${lessonId}`;
-    const completed_at = status === 'completed' ? new Date().toISOString() : null;
-
-    const { data, error } = await supabase
-      .from('user_progress')
-      .upsert({ 
-        id, 
-        user_id, 
-        lesson_id: lessonId, 
-        status: status || 'in_progress',
-        xp_earned: xp_earned || 0,
-        completed_at,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'id' })
-      .select()
-      .single();
-
-    if (error) throw error;
-    res.json({ progress: data });
-  } catch (err: any) {
-    console.error('Progress update error:', err);
-    res.status(500).json({ error: err.message || 'Failed to update progress' });
-  }
+// These legacy write routes were never compatible with the installed SQL schema.
+// Keep them fail-closed until lesson/vocabulary progress has a dedicated migration.
+router.post('/lesson/:lessonId', (_req, res) => {
+  res.status(503).json({ error: 'Lesson progress updates are temporarily unavailable' });
 });
-
-// Mark vocabulary as learned
-router.post('/vocabulary/:vocabId', async (req, res) => {
-  try {
-    const { user_id, learned } = req.body;
-    const { vocabId } = req.params;
-
-    if (!user_id) {
-      return res.status(400).json({ error: 'user_id is required' });
-    }
-
-    const id = `vocab-${user_id}-${vocabId}`;
-    
-    const { data, error } = await supabase
-      .from('user_progress')
-      .upsert({ 
-        id, 
-        user_id, 
-        vocabulary_id: vocabId, 
-        status: learned ? 'learned' : 'not_started',
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'id' })
-      .select()
-      .single();
-
-    if (error) throw error;
-    res.json({ progress: data });
-  } catch (err: any) {
-    console.error('Vocabulary progress error:', err);
-    res.status(500).json({ error: err.message || 'Failed to update vocabulary progress' });
-  }
+router.post('/vocabulary/:vocabId', (_req, res) => {
+  res.status(503).json({ error: 'Vocabulary progress updates are temporarily unavailable' });
 });
-
-// Get all learned vocabulary
-router.get('/vocabulary/learned', async (req, res) => {
-  try {
-    const { user_id } = req.query;
-
-    if (!user_id) {
-      return res.status(400).json({ error: 'user_id is required' });
-    }
-
-    const { data, error } = await supabase
-      .from('user_progress')
-      .select('vocabulary_id, status')
-      .eq('user_id', user_id)
-      .eq('status', 'learned');
-
-    if (error) throw error;
-    res.json({ vocabulary: data || [] });
-  } catch (err: any) {
-    console.error('Learned vocabulary fetch error:', err);
-    res.status(500).json({ error: err.message || 'Failed to fetch learned vocabulary' });
-  }
+router.get('/vocabulary/learned', (_req, res) => {
+  res.status(503).json({ error: 'Vocabulary progress is temporarily unavailable' });
 });
 
 // Get user stats
 router.get('/stats', async (req, res) => {
   try {
-    const { user_id } = req.query;
+    const user_id = authenticatedUserId(req);
 
-    if (!user_id) {
-      return res.status(400).json({ error: 'user_id is required' });
-    }
 
-    const { data, error } = await supabase
+    const { data, error } = await getAccountStore()
       .from('user_progress')
-      .select('status, xp_earned')
+      .select('completed_at, xp_earned')
       .eq('user_id', user_id);
 
     if (error) throw error;
 
-    const lessonsCompleted = data.filter(p => p.status === 'completed').length;
+    const lessonsCompleted = data.filter(p => p.completed_at !== null && p.completed_at !== undefined).length;
     const totalXp = data.reduce((sum: number, p: any) => sum + (p.xp_earned || 0), 0);
-    const vocabularyLearned = data.filter((p: any) => p.vocabulary_id && p.status === 'learned').length;
+    // The installed table holds lesson progress only.
+    const vocabularyLearned = 0;
 
     res.json({ 
       stats: {
@@ -175,8 +84,8 @@ router.get('/stats', async (req, res) => {
       }
     });
   } catch (err: any) {
-    console.error('Stats fetch error:', err);
-    res.status(500).json({ error: err.message || 'Failed to fetch stats' });
+    console.error('Stats fetch error');
+    res.status(500).json({ error: 'Failed to fetch stats' });
   }
 });
 

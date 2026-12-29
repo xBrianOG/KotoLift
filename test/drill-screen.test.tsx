@@ -5,6 +5,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { Card } from '../src/types';
 const mocks = vi.hoisted(() => ({ getAllCards: vi.fn(), getFrontBack: vi.fn() }));
 vi.mock('../src/services/cards', () => ({ getAllCards: mocks.getAllCards, isCardAuthError: () => false }));
+vi.mock('../src/services/studyLibrary',()=>({loadStudyLibrary:async()=>({cards:await mocks.getAllCards()})}));
 vi.mock('../src/services/learningDirection', () => ({ getFrontBack: mocks.getFrontBack }));
 vi.mock('../src/services/auth', () => ({ clearAuth: vi.fn() }));
 vi.mock('../src/components/AudioControls', () => ({ AudioControls: () => <button>Audio</button> }));

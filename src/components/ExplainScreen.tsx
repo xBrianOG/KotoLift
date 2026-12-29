@@ -3,9 +3,10 @@ import type { FormEvent } from "react";
 import type { ExplainResponse, TatoebaExample } from "../types";
 import { normalizeExplainResponse } from "../utils/explainAdapter";
 import { Accordion } from "./Accordion";
+import {getAuthHeaders} from "../services/auth";
 
-const API_URL = import.meta.env.VITE_EXPLAIN_API_URL || "/api/explain";
-const API_BASE = (import.meta as any).env?.VITE_API_BASE || "https://kotolift.onrender.com";
+const API_BASE = import.meta.env.VITE_API_BASE || "https://kotolift.onrender.com";
+const API_URL = `${API_BASE}/api/explain`;
 const REGENERATE_URL = `${API_BASE}/api/regenerate-examples`;
 
 const log = (...args: unknown[]) => {
@@ -88,7 +89,7 @@ export function ExplainScreen({ initialSentence }: { initialSentence?: string } 
       const requestBody = { sentence: sentence.trim() };
       const response = await fetch(API_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...getAuthHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify(requestBody),
       });
 
@@ -214,7 +215,7 @@ export function ExplainScreen({ initialSentence }: { initialSentence?: string } 
     try {
       const response = await fetch(REGENERATE_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify({
           sentence: sentence.trim(),
           detected_language: result.detected_language,

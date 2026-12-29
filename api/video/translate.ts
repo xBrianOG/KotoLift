@@ -1,4 +1,11 @@
+// The product's Video feature is disabled. Preserve legacy implementation for
+// future review, but do not expose its unauthenticated provider calls.
+function videoEnabled(): boolean { return false; }
 export default async function handler(req: any, res: any) {
+  if (!videoEnabled()) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(503).json({ error: 'Video features are temporarily unavailable' });
+  }
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');

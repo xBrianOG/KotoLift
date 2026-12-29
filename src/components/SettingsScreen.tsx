@@ -15,6 +15,7 @@ import {
   type LearningSettings,
 } from '../services/settings'
 import { getAllCards, createCard } from '../services/cards'
+import { legacyDeviceAvailable, restoreLegacyDeviceProgress } from '../services/legacyStudy'
 
 const PRESET_BACKGROUNDS = [
   { id: 'preset-1', name: 'Purple Dream', class: 'bg-preset-1' },
@@ -334,6 +335,7 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings, u
 
       {/* Data Section */}
       <DataSection />
+      <LegacyDeviceSection />
 
       {/* Sign Out */}
       <div className="mt-xl">
@@ -438,4 +440,11 @@ function DataSection() {
       </div>
     </div>
   )
+}
+
+function LegacyDeviceSection(){
+  const [available,setAvailable]=useState(false);const [message,setMessage]=useState('');const [busy,setBusy]=useState(false);
+  useEffect(()=>{void legacyDeviceAvailable().then(setAvailable).catch(()=>undefined)},[]);
+  if(!available&&!message)return null;
+  return <section className="card mb-xl"><h2 className="font-semibold mb-sm">Previous device progress</h2>{available&&<><p className="text-secondary text-sm mb-md">This device has older locally saved streak, stars or learning preferences that were not assigned to an account. Restore only if they belong to the account you are signed into. The original archive is retained.</p><button className="btn btn-secondary btn-full" disabled={busy} onClick={async()=>{if(!window.confirm('Are these older device settings and study statistics yours? Restore them to this account?'))return;setBusy(true);try{await restoreLegacyDeviceProgress();setAvailable(false);setMessage('Saved for sync. Your original device archive is preserved.');}catch(e){setMessage(e instanceof Error?e.message:'Could not restore the archive.');}finally{setBusy(false);}}}>{busy?'Restoring…':'Restore my previous progress'}</button></>}{message&&<p role="status" className="text-secondary text-sm mt-sm">{message}</p>}</section>
 }

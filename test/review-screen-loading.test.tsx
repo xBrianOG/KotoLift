@@ -14,10 +14,8 @@ const reviewMocks = vi.hoisted(() => { const load = vi.fn(); return {
 }; });
 
 vi.mock('../src/services/review', () => reviewMocks);
-vi.mock('../src/services/stats', () => ({
-  addStars: vi.fn(),
-  updateStreak: vi.fn(),
-}));
+vi.mock('../src/services/settings', () => ({getLearningSettings:()=>({quizSize:10})}));
+vi.mock('../src/services/studySync',()=>({currentStudyOwner:()=> 'test-user'}));
 vi.mock('../src/services/cards', () => ({
   isCardAuthError: (error: unknown) => Boolean(error && typeof error === 'object' && (error as { status?: number }).status === 401),
 }));
@@ -211,6 +209,27 @@ describe('ReviewScreen loading behavior', () => {
     expect(document.body.textContent).toContain('Unable to save your answer');
     expect(button('Good')?.disabled).toBe(false);
     expect(button('Hide answer')).toBeTruthy();
+  });
+
+
+  it('repeats missed cards within the session and honors quiz size', async () => {
+    reviewMocks.getDueReviewStates.mockResolvedValueOnce([makeReviewCard()]);
+    reviewMocks.rateReview.mockResolvedValue(undefined);
+    root = await renderReview();
+    expect(reviewMocks.getDueReviewStates).toHaveBeenCalledWith('ja','en',10);
+    const button = (text:string) => [...document.querySelectorAll('button')].find(b=>b.textContent===text);
+    await act(async()=>button('Tap to reveal')?.click()); await act(async()=>button('Again')?.click());
+    expect(document.body.textContent).toContain('2 / 2'); expect(button('Tap to reveal')).toBeTruthy();
+    await act(async()=>button('Tap to reveal')?.click()); await act(async()=>button('Good')?.click());
+    expect(document.body.textContent).toContain('Session Complete'); expect(reviewMocks.rateReview).toHaveBeenCalledTimes(2);
+  });
+
+  it('casual practice never writes spaced repetition ratings', async () => {
+    reviewMocks.getDueReviewStates.mockResolvedValueOnce([]);
+    reviewMocks.getPracticeReviewStates.mockResolvedValueOnce([makeReviewCard()]);
+    root=await renderReview();const button=(text:string)=>[...document.querySelectorAll('button')].find(b=>b.textContent===text);
+    await act(async()=>button('Practice Mode')?.click());await act(async()=>button('Tap to reveal')?.click());await act(async()=>button('Good')?.click());
+    expect(reviewMocks.rateReview).not.toHaveBeenCalled();expect(document.body.textContent).toContain('Session Complete');
   });
 
 });

@@ -1,5 +1,5 @@
 import type { Card } from '../types';
-import { getStoredUser } from './auth';
+import { getStoredUser, getAuthHeaders } from './auth';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'https://kotolift.onrender.com';
 const READ_TIMEOUT_MS = 75_000;
@@ -95,13 +95,15 @@ async function requestJson(url: string, options: RequestInit, isRead: boolean) {
 
 async function apiCall(endpoint: string, options: RequestInit = {}) {
   const userId = getUserId();
+  // Capture the bearer and account together; never adopt a new login during retries.
+  const headers = { ...getAuthHeaders(), ...options.headers };
   const isGet = !options.method || options.method === 'GET';
   const isDelete = options.method === 'DELETE';
   
   // For GET and DELETE requests, pass user_id as query param
   // For POST/PUT, pass user_id in body
   const url = (isGet || isDelete) 
-    ? `${API_BASE}${endpoint}${endpoint.includes('?') ? '&' : '?'}user_id=${userId}`
+    ? `${API_BASE}${endpoint}${endpoint.includes('?') ? '&' : '?'}user_id=${encodeURIComponent(userId)}`
     : `${API_BASE}${endpoint}`;
   
   const body = options.body ? JSON.parse(options.body as string) : undefined;
@@ -111,6 +113,7 @@ async function apiCall(endpoint: string, options: RequestInit = {}) {
   
   const requestOptions = {
     ...options,
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   };
 
@@ -119,7 +122,9 @@ async function apiCall(endpoint: string, options: RequestInit = {}) {
 
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
-      return await requestJson(url, requestOptions, isGet);
+      const result = await requestJson(url, requestOptions, isGet);
+      if (getStoredUser()?.id !== userId) throw new CardApiError('Session changed', 401);
+      return result;
     } catch (error) {
       lastError = error;
       if (!isGet || attempt === attempts || !isTimeoutOrNetworkError(error)) {
@@ -246,7 +251,9 @@ export async function deleteCard(id: string): Promise<void> {
 }
 
 export async function getAllCards(): Promise<Card[]> {
+  const ownerId = getUserId();
   const result = await apiCall('/api/flashcards');
+  if (result.userId !== undefined && result.userId !== ownerId) throw new CardApiError('Account does not match your session', 403);
   
   return (result.flashcards || []).map(mapFlashcard);
 }

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/services/auth', () => ({
   getStoredUser: () => ({ id: 'real-user' }),
+  getAuthHeaders: () => ({ Authorization: 'Bearer fixture-token' }),
 }));
 
 import { createCard, getAllCards } from '../src/services/cards';
@@ -71,4 +72,14 @@ describe('cards service read retries', () => {
     await expect(createCard('hello', 'hello', 'hola', [])).rejects.toThrow('network down');
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+  it('sends a bearer but preserves the legacy account parameter during staged rollout', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse({ userId: 'real-user', flashcards: [] }));
+    await expect(getAllCards()).resolves.toEqual([]);
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('user_id=real-user'), expect.objectContaining({headers: expect.objectContaining({Authorization:'Bearer fixture-token'})}));
+  });
+  it('rejects a card collection labeled for another account', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse({ userId: 'another-user', flashcards: [{ id:'private-fixture' }] }));
+    await expect(getAllCards()).rejects.toThrow('Account does not match your session');
+  });
+
 });

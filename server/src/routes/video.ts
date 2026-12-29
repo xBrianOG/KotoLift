@@ -10,6 +10,12 @@ import type { Request, Response, NextFunction } from 'express';
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || '';
 
 const router = Router();
+// Video is explicitly disabled in the product. Block all hidden routes, including
+// shared cookie uploads/deletion and cache administration, before any handler runs.
+router.use((_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.status(503).json({ error: 'Video features are temporarily unavailable' });
+});
 
 const analyzeSchema = z.object({
   url: z.string().min(1, { message: 'URL is required' }),

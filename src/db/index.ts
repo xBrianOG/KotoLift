@@ -1,5 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { Card, ReviewState, Deck } from "../types";
+import type { StoredStudyState, StoredStudyEvent, StoredStudyPreference, CachedStudyCard, StudyMeta, LegacyStudyClaim } from "../types/study";
 
 export interface StoredUserStats {
   id: 'singleton';
@@ -10,7 +11,7 @@ export interface StoredUserStats {
 }
 
 export interface StoredUserSettings {
-  id: 'singleton';
+  id: string;
   quizSize: number;
   nativeLang: string;
   learningMode: string;
@@ -20,6 +21,8 @@ export interface StoredUserSettings {
   customBackground: string | null;
   glassEnabled: boolean;
   avatar: string | null;
+  secondaryLang?: string;
+  preferredTTSLang?: string;
 }
 
 export class SumitomoBenkyoDB extends Dexie {
@@ -28,6 +31,12 @@ export class SumitomoBenkyoDB extends Dexie {
   reviewStates!: Table<ReviewState>;
   userStats!: Table<StoredUserStats>;
   userSettings!: Table<StoredUserSettings>;
+  studyReviews!: Table<StoredStudyState, [string,string,string,string]>;
+  studyEvents!: Table<StoredStudyEvent, [string,string]>;
+  studyCards!: Table<CachedStudyCard, [string,string]>;
+  studyPreferences!: Table<StoredStudyPreference, [string,string]>;
+  studyMeta!: Table<StudyMeta, string>;
+  studyLegacyClaims!: Table<LegacyStudyClaim,string>;
 
   constructor() {
     super("SumitomoBenkyoDB");
@@ -59,6 +68,15 @@ export class SumitomoBenkyoDB extends Dexie {
       userStats: "id",
       userSettings: "id",
     });
+    // Existing unscoped stores are left unchanged as a legacy recovery archive.
+    this.version(5).stores({
+      studyReviews: '[ownerId+cardId+promptLang+answerLang], ownerId, [ownerId+cardId]',
+      studyEvents: '[ownerId+id], ownerId, [ownerId+reviewedAt]',
+      studyCards: '[ownerId+id], ownerId',
+      studyPreferences: '[ownerId+key], ownerId',
+      studyMeta: 'ownerId',
+    });
+    this.version(6).stores({studyLegacyClaims:'id,ownerId'});
   }
 }
 

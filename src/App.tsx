@@ -17,7 +17,8 @@ import { DeckListScreen } from "./components/DeckListScreen";
 import { DeckCardsScreen } from "./components/DeckCardsScreen";
 import { ImportScreen } from "./components/ImportScreen";
 import { isLoggedIn, clearAuth, devLogin, isDevMode, getStoredUser } from "./services/auth";
-import { initSettings, type LearningSettings } from "./services/settings";
+import { initSettings, clearSettingsCache, type LearningSettings } from "./services/settings";
+import { currentStudyOwner, scheduleStudySync } from "./services/studySync";
 import type { Card, Deck } from "./types";
 import "./types";
 
@@ -40,17 +41,25 @@ function App() {
   const screen = isDisabledVideoScreen(rawScreen) ? "home" : rawScreen;
 
   useEffect(() => {
-    // Prime Dexie settings cache on startup
-    initSettings().then(s => {
-      setSettings(s);
-    }).catch(console.error);
-    // Auth check
-    if (isDevMode() && !isLoggedIn()) {
+    // Auth check; initialize account-scoped data only after authentication.
+    if (isDevMode() && !getStoredUser()) {
       devLogin().then(() => setAuthenticated(true)).catch(console.error);
     } else {
       setAuthenticated(isLoggedIn());
     }
   }, []);
+
+  useEffect(() => {
+    if (!authenticated) { clearSettingsCache(); setSettings(null); return; }
+    let active = true;
+    const refresh = () => { const ownerId = currentStudyOwner(); void initSettings().then(value => { if (active && ownerId === currentStudyOwner()) setSettings(value); }).catch(console.error); };
+    const reconnect = () => { scheduleStudySync(); refresh(); };
+    refresh(); scheduleStudySync();
+    window.addEventListener('study-sync-changed', refresh);
+    window.addEventListener('online', reconnect);
+    window.addEventListener('focus', reconnect);
+    return () => { active = false; window.removeEventListener('study-sync-changed', refresh); window.removeEventListener('online', reconnect); window.removeEventListener('focus', reconnect); };
+  }, [authenticated]);
 
   useEffect(() => {
     if (isDisabledVideoScreen(rawScreen)) {
@@ -80,6 +89,8 @@ function App() {
 
   const handleLogout = () => {
     clearAuth();
+    clearSettingsCache();
+    setSettings(null);
     setAuthenticated(false);
     setHistory([{ screen: "home" }]);
   };

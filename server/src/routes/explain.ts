@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import OpenAI from 'openai';
+import { requireSession } from '../services/sessionAuth.js';
+import { limitStudyAI } from '../services/aiRateLimit.js';
 
 const router = Router();
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || '' });
+router.use(requireSession, limitStudyAI);
 
 const explainSchema = {
   type: 'object' as const,
@@ -15,13 +17,14 @@ const explainSchema = {
 router.post('/', async (req, res) => {
   const { sentence } = req.body;
 
-  if (!sentence || typeof sentence !== 'string' || sentence.trim().length === 0) {
+  if (!sentence || typeof sentence !== 'string' || sentence.trim().length === 0 || sentence.length > 500) {
     return res.status(400).json({ error: 'Sentence is required' });
   }
 
   if (!process.env.OPENAI_API_KEY) {
-    return res.status(500).json({ error: 'OpenAI API key not configured' });
+    return res.status(503).json({ error: 'Explanation service temporarily unavailable' });
   }
+  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
   const systemPrompt = `You are an expert language teacher. Analyze the given sentence and provide a comprehensive explanation.
 

@@ -1,93 +1,61 @@
 import { Router } from 'express';
-import { createClient } from '@supabase/supabase-js';
+import { randomUUID } from 'node:crypto';
+import { getAccountStore } from '../services/accountStore.js';
+import { requireSession, authenticatedUserId } from '../services/sessionAuth.js';
 
 const router = Router();
+router.use(requireSession);
+const columns = 'id, name, description, color';
+function categoryName(name: unknown): string | null {
+  return typeof name === 'string' && name.trim().length > 0 && name.trim().length <= 100 && name.trim().toLowerCase() !== 'all' ? name.trim() : null;
+}
+function validDetails(description: unknown, color: unknown): boolean {
+  return (description === undefined || description === null || typeof description === 'string' && description.length <= 1000)
+    && (color === undefined || typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color));
+}
 
-const supabaseUrl = process.env.SUPABASE_URL || '';
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
-
-const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: { persistSession: false }
-});
-
-// Get all categories
 router.get('/', async (req, res) => {
   try {
-    const { data, error } = await supabase
-      .from('categories')
-      .select('*')
-      .order('name', { ascending: true });
-
+    const { data, error } = await getAccountStore().from('study_categories').select(columns).eq('owner_id', authenticatedUserId(req)).order('name');
     if (error) throw error;
     res.json({ categories: data || [] });
-  } catch (err: any) {
-    console.error('Categories fetch error:', err);
-    res.status(500).json({ error: err.message || 'Failed to fetch categories' });
-  }
+  } catch { res.status(500).json({ error: 'Failed to fetch categories' }); }
 });
-
-// Create a category
 router.post('/', async (req, res) => {
   try {
-    const { name, description, color } = req.body;
-    
-    if (!name) {
-      return res.status(400).json({ error: 'Name is required' });
-    }
-
-    const id = `cat-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-    
-    const { data, error } = await supabase
-      .from('categories')
-      .insert({ id, name, description, color: color || '#6366f1' })
-      .select()
-      .single();
-
+    const { name, description, color } = req.body || {};
+    const cleaned = categoryName(name);
+    if (!cleaned || !validDetails(description, color)) return res.status(400).json({ error: 'Invalid category' });
+    const { data, error } = await getAccountStore().from('study_categories').insert({ id: `cat-${randomUUID()}`, owner_id: authenticatedUserId(req), name: cleaned, description: description ?? null, color: color ?? '#6366f1' }).select(columns).single();
+    if (error?.code === '23505') return res.status(409).json({ error: 'This category already exists' });
     if (error) throw error;
     res.json({ category: data });
-  } catch (err: any) {
-    console.error('Category create error:', err);
-    res.status(500).json({ error: err.message || 'Failed to create category' });
-  }
+  } catch { res.status(500).json({ error: 'Failed to create category' }); }
 });
-
-// Update a category
 router.put('/:id', async (req, res) => {
   try {
-    const { id } = req.params;
-    const { name, description, color } = req.body;
-
-    const { data, error } = await supabase
-      .from('categories')
-      .update({ name, description, color })
-      .eq('id', id)
-      .select()
-      .single();
-
+    const { name, description, color } = req.body || {};
+    const cleaned = name === undefined ? undefined : categoryName(name);
+    if (cleaned === null || !validDetails(description, color)) return res.status(400).json({ error: 'Invalid category' });
+    const changes: Record<string, unknown> = {};
+    if (cleaned !== undefined) changes.name = cleaned;
+    if (description !== undefined) changes.description = description;
+    if (color !== undefined) changes.color = color;
+    if (!Object.keys(changes).length) return res.status(400).json({ error: 'No changes provided' });
+    const { data, error } = await getAccountStore().from('study_categories').update(changes)
+      .eq('owner_id', authenticatedUserId(req)).eq('id', req.params.id).select(columns).maybeSingle();
+    if (error?.code === '23505') return res.status(409).json({ error: 'This category already exists' });
     if (error) throw error;
+    if (!data) return res.status(404).json({ error: 'Category not found' });
     res.json({ category: data });
-  } catch (err: any) {
-    console.error('Category update error:', err);
-    res.status(500).json({ error: err.message || 'Failed to update category' });
-  }
+  } catch { res.status(500).json({ error: 'Failed to update category' }); }
 });
-
-// Delete a category
 router.delete('/:id', async (req, res) => {
   try {
-    const { id } = req.params;
-
-    const { error } = await supabase
-      .from('categories')
-      .delete()
-      .eq('id', id);
-
+    const { data, error } = await getAccountStore().from('study_categories').delete().eq('owner_id', authenticatedUserId(req)).eq('id', req.params.id).select('id').maybeSingle();
     if (error) throw error;
+    if (!data) return res.status(404).json({ error: 'Category not found' });
     res.json({ success: true });
-  } catch (err: any) {
-    console.error('Category delete error:', err);
-    res.status(500).json({ error: err.message || 'Failed to delete category' });
-  }
+  } catch { res.status(500).json({ error: 'Failed to delete category' }); }
 });
-
 export default router;

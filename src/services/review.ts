@@ -1,207 +1,47 @@
 import { db } from '../db';
-import { getAllCards } from './cards';
 import type { Card, ReviewState, Rating, Language } from '../types';
+import type { StudyLanguage, StoredStudyState } from '../types/study';
 import { v4 as uuidv4 } from 'uuid';
-
-// Expose ease factor on ReviewState in DB (stored as extra field)
-interface ReviewStateWithEF extends ReviewState {
-  easeFactor?: number;
-}
-
-const MILLIS_PER_DAY = 24 * 60 * 60 * 1_000;
-const TEN_MINUTES = 10 * 60 * 1_000;
-const DEFAULT_EF = 2.5;
-
-async function attachCardsToStates<T extends ReviewState>(states: T[]): Promise<Array<T & { card: Card }>> {
-  const cardIds = [...new Set(states.map(s => s.cardId))];
-  if (cardIds.length === 0) return [];
-
-  const allCards = await getAllCards();
-  const cards = allCards.filter(c => cardIds.includes(c.id));
-  const cardMap = new Map(cards.map(c => [c.id, c]));
-
-  return states
-    .map(state => ({ ...state, card: cardMap.get(state.cardId)! }))
-    .filter(item => item.card);
-}
-
-/** SM-2 rating mapping: again=0, good=3, easy=5 */
-function ratingToQuality(rating: Rating): number {
-  switch (rating) {
-    case 'again': return 0;
-    case 'good':  return 3;
-    case 'easy':  return 5;
-  }
-}
-
-/** SM-2 ease factor update. EF must stay >= 1.3 */
-function updateEF(ef: number, q: number): number {
-  const next = ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
-  return Math.max(1.3, next);
-}
-
-export async function getDueReviewStates(
-  promptLang: Language,
-  answerLang: Language,
-  limit = 1000
-): Promise<Array<ReviewState & { card: Card }>> {
-  const now = Date.now();
-
-  const dueStates = await db.reviewStates
-    .where('nextReviewAt')
-    .belowOrEqual(now)
-    .and(rs => rs.promptLang === promptLang && rs.answerLang === answerLang)
-    .toArray();
-
-  const sortedStates = dueStates
-    .sort((a, b) => a.nextReviewAt - b.nextReviewAt)
-    .slice(0, limit);
-
-  return attachCardsToStates(sortedStates);
-}
-
-export async function getMixedReviewStates(
-  directions: Array<{ promptLang: Language; answerLang: Language }>,
-  limit = 1000
-): Promise<Array<ReviewState & { card: Card }>> {
-  const now = Date.now();
-  const allDue: ReviewState[] = [];
-
-  for (const dir of directions) {
-    const due = await db.reviewStates
-      .where('nextReviewAt')
-      .belowOrEqual(now)
-      .and(rs => rs.promptLang === dir.promptLang && rs.answerLang === dir.answerLang)
-      .toArray();
-
-    allDue.push(...due);
-  }
-
-  const withCards = await attachCardsToStates(allDue);
-
-  return withCards
-    .sort(() => Math.random() - 0.5)
-    .slice(0, limit);
-}
-
-export async function getPracticeReviewStates(
-  promptLang: Language,
-  answerLang: Language,
-  limit = 100
-): Promise<Array<ReviewState & { card: Card }>> {
-  const allStates = await db.reviewStates
-    .where('promptLang').equals(promptLang)
-    .and(rs => rs.answerLang === answerLang)
-    .toArray();
-
-  const shuffled = allStates.sort(() => Math.random() - 0.5).slice(0, limit);
-
-  return attachCardsToStates(shuffled);
-}
-
-export async function getMixedPracticeReviewStates(
-  directions: Array<{ promptLang: Language; answerLang: Language }>,
-  limit = 100
-): Promise<Array<ReviewState & { card: Card }>> {
-  const allStates = await db.reviewStates.toArray();
-  const filtered = allStates.filter(rs =>
-    directions.some(d => d.promptLang === rs.promptLang && d.answerLang === rs.answerLang)
-  );
-
-  const shuffled = filtered.sort(() => Math.random() - 0.5).slice(0, limit);
-
-  return attachCardsToStates(shuffled);
-}
-
-/** SM-2 spaced repetition rating */
-export async function rateReview(rating: Rating, reviewState: ReviewState): Promise<void> {
-  const now = Date.now();
-  const q = ratingToQuality(rating);
-  const ef = updateEF((reviewState as ReviewStateWithEF).easeFactor ?? DEFAULT_EF, q);
-
-  let intervalDays: number;
-  let nextReviewAt: number;
-
-  if (rating === 'again') {
-    // Lapse: reset interval, review again in 10 minutes
-    intervalDays = 0;
-    nextReviewAt = now + TEN_MINUTES;
-  } else {
-    if (reviewState.intervalDays === 0) {
-      intervalDays = 1;
-    } else if (reviewState.intervalDays === 1) {
-      intervalDays = 6;
-    } else {
-      intervalDays = Math.round(reviewState.intervalDays * ef);
-    }
-    // Add a small fuzz factor (±5%) to prevent cards all reviewing on same day
-    const fuzz = 1 + (Math.random() * 0.1 - 0.05);
-    intervalDays = Math.max(1, Math.round(intervalDays * fuzz));
-    nextReviewAt = now + intervalDays * MILLIS_PER_DAY;
-  }
-
-  await db.reviewStates.update(reviewState.id, {
-    intervalDays,
-    nextReviewAt,
-    updatedAt: now,
-    // Store ease factor (Dexie allows extra fields not in the index)
-    easeFactor: ef,
-  } as Partial<ReviewState>);
-}
-
-export async function createReviewState(
-  cardId: string,
-  promptLang: Language,
-  answerLang: Language
-): Promise<ReviewState> {
-  const now = Date.now();
-  const reviewState: ReviewState = {
-    id: uuidv4(),
-    cardId,
-    promptLang,
-    answerLang,
-    nextReviewAt: now,
-    intervalDays: 0,
-    updatedAt: now,
-  };
-  await db.reviewStates.add(reviewState);
-  return reviewState;
-}
-
-/** Creates review states for ALL relevant language directions based on the card's sourceLang */
-export async function ensureReviewStates(card: Card): Promise<void> {
-  const source = (card.sourceLang || 'ja') as Language;
-
-  // Determine which target languages this card has translations for
-  const translations = card.translations || {};
-  const legacyTargets: Language[] = [];
-  if (card.enText) legacyTargets.push('en');
-  if (card.esText) legacyTargets.push('es');
-  if (card.jaText && source !== 'ja') legacyTargets.push('ja');
-
-  const allLangs = new Set<Language>([
-    ...Object.keys(translations).filter(l => !!translations[l]) as Language[],
-    ...legacyTargets,
-  ]);
-  allLangs.delete(source); // remove source itself
-
-  const directions: Array<{ promptLang: Language; answerLang: Language }> = [];
-  allLangs.forEach(target => {
-    directions.push({ promptLang: source, answerLang: target }); // source → target
-    directions.push({ promptLang: target, answerLang: source }); // target → source
+import { loadStudyLibrary } from './studyLibrary';
+import { currentStudyOwner, requireStudyOwner, scheduleStudySync, syncStudy, notifyStudyChange } from './studySync';
+import { newStudyState, scheduleRating, studyDay, studyId } from './studyScheduling';
+const supported:StudyLanguage[]=['ja','en','es'];
+const isSupported=(lang:string):lang is StudyLanguage=>supported.includes(lang as StudyLanguage);
+function available(card:Card,lang:StudyLanguage){return Boolean((card.translations?.[lang]||(lang==='ja'?card.jaText:lang==='en'?card.enText:card.esText)||(card.sourceLang===lang?card.sourceText:undefined))?.trim());}
+export function cardDirections(card:Card){const langs=supported.filter(l=>available(card,l));return langs.flatMap(promptLang=>langs.filter(answerLang=>answerLang!==promptLang).map(answerLang=>({promptLang,answerLang})));}
+async function reconcile(ownerId:string,cards:Card[]){
+  if(currentStudyOwner()!==ownerId)throw new Error('Account changed');
+  const owned=new Set(cards.map(c=>c.id));
+  await db.transaction('rw',db.studyReviews,db.reviewStates,async()=>{
+    const existing=await db.studyReviews.where('ownerId').equals(ownerId).toArray();const byId=new Map(existing.map(s=>[s.id,s]));
+    // Legacy state IDs are global; only import rows whose card IDs the authenticated library confirms it owns.
+    const legacy=(await db.reviewStates.toArray()).filter(s=>owned.has(s.cardId)&&isSupported(s.promptLang)&&isSupported(s.answerLang));
+    const oldById=new Map<string,ReviewState>();for(const row of legacy){const key=studyId(row.cardId,row.promptLang as StudyLanguage,row.answerLang as StudyLanguage);const prior=oldById.get(key);if(!prior||prior.updatedAt<row.updatedAt)oldById.set(key,row);}
+    const additions:StoredStudyState[]=[];
+    for(const card of cards)for(const d of cardDirections(card)){const seed=newStudyState(card.id,d.promptLang,d.answerLang);if(byId.has(seed.id))continue;const old=oldById.get(seed.id);const reviewed=old&&Number.isFinite(old.nextReviewAt)&&old.nextReviewAt>=0&&Number.isInteger(old.intervalDays)&&old.intervalDays>=0&&old.intervalDays<=36500&&Number.isFinite(old.updatedAt)&&old.updatedAt>=0&&(old.intervalDays>0||old.nextReviewAt>old.updatedAt+1000);
+      if(reviewed&&old){const ef=(old as ReviewState & {easeFactor?:number}).easeFactor;const imported={...seed,nextReviewAt:old.nextReviewAt,intervalDays:old.intervalDays,updatedAt:old.updatedAt,easeFactor:Math.max(1.3,Math.min(10,Number.isFinite(ef)?ef!:2.5))};additions.push({...imported,ownerId,needsImport:true,legacyImport:imported});}
+      else additions.push({...seed,ownerId});}
+    await db.studyReviews.bulkPut(additions);
   });
-
-  const existing = await db.reviewStates
-    .where('cardId')
-    .equals(card.id)
-    .toArray();
-
-  const existingKeys = new Set(existing.map(e => `${e.promptLang}-${e.answerLang}`));
-
-  for (const dir of directions) {
-    const key = `${dir.promptLang}-${dir.answerLang}`;
-    if (!existingKeys.has(key)) {
-      await createReviewState(card.id, dir.promptLang, dir.answerLang);
-    }
-  }
+}
+export async function ensureReviewStates(card:Card):Promise<void>{const ownerId=requireStudyOwner();await reconcile(ownerId,[card]);}
+export async function createReviewState(cardId:string,promptLang:Language,answerLang:Language):Promise<ReviewState>{const ownerId=requireStudyOwner();if(!isSupported(promptLang)||!isSupported(answerLang)||promptLang===answerLang)throw new Error('Invalid review direction');const state={...newStudyState(cardId,promptLang,answerLang),ownerId};const existing=await db.studyReviews.get([ownerId,cardId,promptLang,answerLang]);if(existing)return existing;await db.studyReviews.put(state);return state;}
+async function getQueue(directions:Array<{promptLang:Language;answerLang:Language}>,limit:number,practice:boolean):Promise<Array<StoredStudyState&{card:Card}>>{
+  const ownerId=requireStudyOwner();const library=await loadStudyLibrary(ownerId);await reconcile(ownerId,library.cards);
+  // Allow the learner to start from verified cache if the server is slow; eventual sync is durable.
+  if(!library.offline){let timer:ReturnType<typeof setTimeout>|undefined;try{await Promise.race([syncStudy(ownerId),new Promise(r=>{timer=setTimeout(r,4500);})]);}finally{if(timer)clearTimeout(timer);}}
+  if(currentStudyOwner()!==ownerId)throw new Error('Account changed');
+  const cardMap=new Map(library.cards.map(c=>[c.id,c]));const eligible=(await db.studyReviews.where('ownerId').equals(ownerId).toArray()).filter(s=>(practice||s.nextReviewAt<=Date.now())&&directions.some(d=>d.promptLang===s.promptLang&&d.answerLang===s.answerLang)&&cardMap.has(s.cardId)&&available(cardMap.get(s.cardId)!,s.promptLang)&&available(cardMap.get(s.cardId)!,s.answerLang));
+  if(practice){for(let i=eligible.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[eligible[i],eligible[j]]=[eligible[j],eligible[i]];}}
+  else eligible.sort((a,b)=>a.nextReviewAt-b.nextReviewAt||a.cardId.localeCompare(b.cardId));
+  return eligible.slice(0,limit).map(s=>({...s,card:cardMap.get(s.cardId)!}));
+}
+export function getDueReviewStates(promptLang:Language,answerLang:Language,limit=1000){return getQueue([{promptLang,answerLang}],limit,false);}
+export function getMixedReviewStates(directions:Array<{promptLang:Language;answerLang:Language}>,limit=1000){return getQueue(directions,limit,false);}
+export function getPracticeReviewStates(promptLang:Language,answerLang:Language,limit=100){return getQueue([{promptLang,answerLang}],limit,true);}
+export function getMixedPracticeReviewStates(directions:Array<{promptLang:Language;answerLang:Language}>,limit=100){return getQueue(directions,limit,true);}
+export async function rateReview(rating:Rating,reviewState:ReviewState):Promise<void>{
+  const ownerId=requireStudyOwner();const scoped=reviewState as Partial<StoredStudyState>;if(scoped.ownerId!==ownerId||!isSupported(reviewState.promptLang)||!isSupported(reviewState.answerLang))throw new Error('Review account or direction changed.');const reviewedAt=Date.now();
+  await db.transaction('rw',db.studyReviews,db.studyEvents,async()=>{const current=await db.studyReviews.get([ownerId,reviewState.cardId,reviewState.promptLang,reviewState.answerLang]);if(!current)throw new Error('Review card unavailable');if(currentStudyOwner()!==ownerId)throw new Error('Account changed');const event={ownerId,id:uuidv4(),cardId:current.cardId,promptLang:current.promptLang,answerLang:current.answerLang,rating,reviewedAt,studyDay:studyDay(reviewedAt)};await db.studyEvents.add(event);await db.studyReviews.put({...scheduleRating(current,rating,reviewedAt),ownerId,needsImport:current.needsImport,legacyImport:current.legacyImport});});
+  notifyStudyChange();scheduleStudySync(ownerId);
 }

@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import OpenAI from 'openai';
+import { requireSession } from '../services/sessionAuth.js';
+import { limitStudyAI } from '../services/aiRateLimit.js';
 
 const router = Router();
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || '' });
+router.use(requireSession, limitStudyAI);
 
 interface ExampleOut {
   ja: string;
@@ -13,7 +15,7 @@ interface ExampleOut {
 router.post('/', async (req, res) => {
   const { sentence, detected_language, translations, current_examples } = req.body || {};
 
-  if (!sentence || typeof sentence !== 'string' || !sentence.trim()) {
+  if (!sentence || typeof sentence !== 'string' || !sentence.trim() || sentence.length > 500) {
     return res.status(400).json({ error: 'sentence required' });
   }
   if (!detected_language || !['ja', 'en', 'es'].includes(detected_language)) {
@@ -21,19 +23,20 @@ router.post('/', async (req, res) => {
   }
 
   if (!process.env.OPENAI_API_KEY) {
-    return res.status(500).json({ error: 'OpenAI API key not configured' });
+    return res.status(503).json({ error: 'Explanation service temporarily unavailable' });
   }
+  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
   const avoidClause = Array.isArray(current_examples) && current_examples.length > 0
     ? `\n\nFor variety, do NOT repeat or closely paraphrase any of these existing examples:\n${current_examples
-        .map((ex: any, i: number) => `${i + 1}. ${ex?.[detected_language] ?? ''}`)
+        .slice(0,10).map((ex: any, i: number) => `${i + 1}. ${String(ex?.[detected_language] ?? '').slice(0,500)}`)
         .filter(Boolean)
         .join('\n')}`
     : '';
 
   const contextTranslations =
     translations && typeof translations === 'object'
-      ? `Context translations of the input: ja="${translations.ja ?? ''}", en="${translations.en ?? ''}", es="${translations.es ?? ''}".`
+      ? `Context translations of the input: ja="${String(translations.ja ?? '').slice(0,500)}", en="${String(translations.en ?? '').slice(0,500)}", es="${String(translations.es ?? '').slice(0,500)}".`
       : '';
 
   const systemPrompt = `You are a language-learning assistant. The user is studying a word or phrase in a flashcard app. Generate 3 NEW example sentences (different from anything you've given before) that show this word/phrase being used in real context, in the user's intended meaning.${avoidClause}

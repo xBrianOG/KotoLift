@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
-import { getAllCards, isCardAuthError } from '../services/cards';
+import { isCardAuthError } from '../services/cards';
+import { loadStudyLibrary } from '../services/studyLibrary';
 import { clearAuth } from '../services/auth';
 import { getFrontBack } from '../services/learningDirection';
 import type { Card } from '../types';
@@ -38,7 +39,7 @@ export function DrillScreen({ cards: initialCards, onAddCard, onBack }: DrillScr
     setCurrentIndex(0);
     const load = async () => {
       try {
-        const source = initialCards ?? await getAllCards();
+        const source = initialCards ?? (await loadStudyLibrary()).cards;
         if (active) setCards(shuffled(source));
       } catch (error) {
         if (active) setFailure(isCardAuthError(error) ? 'auth' : 'network');

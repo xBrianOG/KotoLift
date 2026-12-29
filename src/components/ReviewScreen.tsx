@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { getDueReviewStates, rateReview, getMixedReviewStates, getPracticeReviewStates, getMixedPracticeReviewStates } from '../services/review';
-import { addStars, updateStreak } from '../services/stats';
+import { getLearningSettings } from '../services/settings';
 import { isCardAuthError } from '../services/cards';
+import { currentStudyOwner } from '../services/studySync';
 import { clearAuth } from '../services/auth';
 import { Stars } from './Stars';
 import type { Card, ReviewState, Rating, Language, ReviewDirection } from '../types';
@@ -18,7 +19,7 @@ const DIRECTIONS: { value: ReviewDirection; label: string; from: Language; to: L
 ];
 
 export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNavigateHome?: ()=>void }>= ({ onExplain, onNavigateHome }) => {
-  const [direction, setDirection] = useState<ReviewDirection>(DIRECTIONS.find(d=>d.value===localStorage.getItem('review.direction'))?.value || 'ja-en');
+  const [direction, setDirection] = useState<ReviewDirection>(DIRECTIONS.find(d=>d.value===localStorage.getItem(`review.direction:${currentStudyOwner() || 'guest'}`))?.value || 'ja-en');
   const [practiceMode, setPracticeMode] = useState(false);
   const [cards, setCards] = useState<Array<ReviewState & { card: Card }>>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -36,6 +37,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
   const swipeCooldown = useRef(false);
   const requestIdRef = useRef(0);
   const ratingRef = useRef(false);
+  const repeatCounts = useRef(new Map<string,number>());
   const [ratingBusy, setRatingBusy] = useState(false);
   const [ratingError, setRatingError] = useState<string | null>(null);
 
@@ -45,11 +47,13 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
     setLoading(true);
     setLoadError(null);
     setRatingError(null);
+    repeatCounts.current.clear();
     setSessionExpired(false);
 
     try {
       const dir = DIRECTIONS.find(d => d.value === direction)!;
       let dueCards: Array<ReviewState & { card: Card }>;
+      const limit=getLearningSettings().quizSize;
 
       if (direction === 'mixed') {
         dueCards = practiceMode
@@ -58,17 +62,17 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
               { promptLang: 'ja', answerLang: 'es' },
               { promptLang: 'en', answerLang: 'ja' },
               { promptLang: 'es', answerLang: 'ja' },
-            ])
+            ], limit)
           : await getMixedReviewStates([
               { promptLang: 'ja', answerLang: 'en' },
               { promptLang: 'ja', answerLang: 'es' },
               { promptLang: 'en', answerLang: 'ja' },
               { promptLang: 'es', answerLang: 'ja' },
-            ]);
+            ], limit);
       } else {
         dueCards = practiceMode
-          ? await getPracticeReviewStates(dir.from, dir.to)
-          : await getDueReviewStates(dir.from, dir.to);
+          ? await getPracticeReviewStates(dir.from, dir.to, limit)
+          : await getDueReviewStates(dir.from, dir.to, limit);
       }
 
       if (requestId !== requestIdRef.current) return;
@@ -105,21 +109,19 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
     setRatingBusy(true);
     setRatingError(null);
     try {
-      await rateReview(rating, current);
+      if (!practiceMode) await rateReview(rating, current);
       setShowAnswer(false);
       const delta = rating === 'easy' ? 2 : rating === 'good' ? 1 : 0;
       const newScore = score + delta;
       setScore(newScore);
-      if (currentIndex < cards.length - 1) {
+      const repeats = repeatCounts.current.get(current.id) || 0;
+      if (rating === 'again' && repeats < 2) {
+        repeatCounts.current.set(current.id, repeats + 1);
+        setCards(previous => [...previous, current]);
         setCurrentIndex(currentIndex + 1);
-      } else {
-        setCompleted(true);
-        // Stats must not trap a learner after the review itself was saved.
-        try {
-          await updateStreak();
-          await addStars(Math.floor(newScore / 2));
-        } catch (error) { console.error('Unable to save review statistics:', error); }
-      }
+      } else if (currentIndex < cards.length - 1) {
+        setCurrentIndex(currentIndex + 1);
+      } else setCompleted(true);
     } catch (error) {
       console.error('Unable to save review:', error);
       setRatingError('Unable to save your answer. Please try again.');
@@ -310,7 +312,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
             onChange={(e) => { 
               const val = e.target.value as ReviewDirection; 
               setDirection(val); 
-              localStorage.setItem('review.direction', val); 
+              localStorage.setItem(`review.direction:${currentStudyOwner() || 'guest'}`, val);
             }}
             style={{ 
               padding: 'var(--space-sm) var(--space-md)',
@@ -369,7 +371,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
                   fontSize: 'var(--font-sm)',
                   marginBottom: 'var(--space-lg)'
                 }}>
-                  No cards due for review right now.
+                  No cards due for this direction right now.
                 </p>
                 <button
                   className="btn btn-secondary"
@@ -464,7 +466,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
             onChange={(e) => { 
               const val = e.target.value as ReviewDirection; 
               setDirection(val); 
-              localStorage.setItem('review.direction', val); 
+              localStorage.setItem(`review.direction:${currentStudyOwner() || 'guest'}`, val);
             }}
             style={{ 
               padding: 'var(--space-xs) var(--space-sm)',

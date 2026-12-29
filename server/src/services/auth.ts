@@ -1,43 +1,27 @@
 import * as jose from 'jose';
 import bcrypt from 'bcryptjs';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { getAccountStore } from './accountStore.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { getJwtSigningSecret, verifyAuthenticatedSession } from './sessionAuth.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const APPLE_JWKS_URI = 'https://appleid.apple.com/auth/keys';
-const JWT_SECRET = process.env.JWT_SECRET || 'kotolift-dev-secret-change-in-prod';
+// Session signing and verification share one explicit server secret.
 const APPLE_CLIENT_ID = process.env.APPLE_CLIENT_ID || 'com.kotolift.app';
 
 const JWKS = jose.createRemoteJWKSet(new URL(APPLE_JWKS_URI));
 
-const SUPABASE_URL = process.env.SUPABASE_URL || '';
-// Prefer service role key for server-side operations (bypasses RLS safely)
-const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
-
-// File-based storage fallback (used when Supabase is not configured)
+const allowLocalFileStore = process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test';
 const DATA_DIR = path.join(__dirname, '../../data');
 const USERS_FILE = path.join(DATA_DIR, 'email-users.json');
-
-let supabase: SupabaseClient | null = null;
-
 function isSupabaseConfigured(): boolean {
-  return !!(SUPABASE_URL && SUPABASE_SERVICE_KEY);
+  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
-
-function getSupabaseClient(): SupabaseClient {
-  if (!supabase && isSupabaseConfigured()) {
-    supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
-    console.log('[Auth] Connected to Supabase');
-  }
-  if (!supabase) {
-    throw new Error('Supabase not configured');
-  }
-  return supabase;
-}
+function getSupabaseClient() { return getAccountStore(); }
 
 // --- File-based fallback storage ---
 
@@ -116,7 +100,7 @@ export async function verifyAppleToken(identityToken: string): Promise<AppleUser
 }
 
 export async function createSessionToken(user: AppleUser): Promise<string> {
-  const secret = new TextEncoder().encode(JWT_SECRET);
+  const secret = getJwtSigningSecret();
   return new jose.SignJWT({ sub: user.id, email: user.email, name: user.name })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -131,7 +115,7 @@ interface AnyUser {
 }
 
 export async function createGenericSessionToken(user: AnyUser): Promise<string> {
-  const secret = new TextEncoder().encode(JWT_SECRET);
+  const secret = getJwtSigningSecret();
   return new jose.SignJWT({ sub: user.id, email: user.email, name: user.name })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -141,9 +125,7 @@ export async function createGenericSessionToken(user: AnyUser): Promise<string> 
 
 export async function verifySessionToken(token: string): Promise<{ sub: string; email?: string; name?: string } | null> {
   try {
-    const secret = new TextEncoder().encode(JWT_SECRET);
-    const { payload } = await jose.jwtVerify(token, secret);
-    return payload as any;
+    return await verifyAuthenticatedSession(token);
   } catch {
     return null;
   }
@@ -155,7 +137,6 @@ export async function registerEmailUser(email: string, password: string, name?: 
   const cleanEmail = email.trim().toLowerCase();
   const cleanName = name?.trim() || undefined;
 
-  console.log(`[Auth] Registering user: ${cleanEmail} (via ${isSupabaseConfigured() ? 'Supabase' : 'file'})`);
 
   const passwordHash = await bcrypt.hash(password.trim(), 8);
 
@@ -180,11 +161,10 @@ export async function registerEmailUser(email: string, password: string, name?: 
         .single();
 
       if (error) {
-        console.error('[Auth] Supabase insert error:', error);
-        throw new Error(`Database error: ${error.message}`);
+        if (error.code === '23505') throw new Error('Email already registered');
+        throw new Error('Account service unavailable');
       }
 
-      console.log(`[Auth] Registered via Supabase: ${cleanEmail}`);
       return {
         id: data.id,
         email: data.email,
@@ -194,13 +174,13 @@ export async function registerEmailUser(email: string, password: string, name?: 
       };
     } catch (err: any) {
       if (err.message === 'Email already registered') throw err;
-      console.error('[Auth] Supabase registration error:', err);
-      // Fall through to file-based on Supabase failure
-      console.warn('[Auth] Falling back to file-based storage');
+      console.error('[Auth] Account registration failed');
+      throw new Error('Account service unavailable');
     }
   }
 
-  // File-based storage
+  // File-based local development storage is never a competing production identity store.
+  if (!allowLocalFileStore) throw new Error('Account service unavailable');
   const users = readUsersFile();
   if (users[cleanEmail]) {
     throw new Error('Email already registered');
@@ -216,20 +196,16 @@ export async function registerEmailUser(email: string, password: string, name?: 
   users[cleanEmail] = user;
   writeUsersFile(users);
 
-  console.log(`[Auth] Registered via file: ${cleanEmail}`);
   return user;
 }
 
 export async function verifyEmailUser(email: string, password: string): Promise<EmailUser> {
   const cleanEmail = email.trim().toLowerCase();
 
-  console.log(`[Auth] Verifying user: ${cleanEmail} (via ${isSupabaseConfigured() ? 'Supabase' : 'file'})`);
-  console.log(`[Auth] Supabase URL set: ${!!SUPABASE_URL}, Service key set: ${!!SUPABASE_SERVICE_KEY}`);
 
   if (isSupabaseConfigured()) {
     try {
       const client = getSupabaseClient();
-      console.log('[Auth] Querying Supabase for:', cleanEmail);
 
       const { data, error } = await client
         .from('email_users')
@@ -237,17 +213,14 @@ export async function verifyEmailUser(email: string, password: string): Promise<
         .eq('email', cleanEmail)
         .single();
 
-      console.log('[Auth] Supabase result:', { error, data: data ? 'has data' : 'no data', cleanEmail });
 
       // Handle case where .single() returns "no rows" error vs actual error
-      const isNotFoundError = error?.message?.includes('No rows');
       
       if (!error && data) {
         const valid = await bcrypt.compare(password.trim(), data.password_hash);
         if (!valid) {
           throw new Error('Invalid email or password');
         }
-        console.log(`[Auth] Verified via Supabase: ${cleanEmail}`);
         return {
           id: data.id,
           email: data.email,
@@ -257,16 +230,17 @@ export async function verifyEmailUser(email: string, password: string): Promise<
         };
       }
 
-      // User not found in Supabase — fall through to check file store
-      console.warn(`[Auth] User not in Supabase, checking file store: ${cleanEmail}`);
+      if (error?.code === 'PGRST116' || !data && !error) throw new Error('Invalid email or password');
+      throw new Error('Account service unavailable');
     } catch (err: any) {
       if (err.message === 'Invalid email or password') throw err;
-      console.error('[Auth] Supabase login error:', err);
-      // Fall through to file-based
+      console.error('[Auth] Account verification failed');
+      throw new Error('Account service unavailable');
     }
   }
 
-  // File-based storage
+  // File-based local development storage is never a competing production identity store.
+  if (!allowLocalFileStore) throw new Error('Account service unavailable');
   const users = readUsersFile();
   const user = users[cleanEmail];
   if (!user) {
@@ -278,12 +252,11 @@ export async function verifyEmailUser(email: string, password: string): Promise<
     throw new Error('Invalid email or password');
   }
 
-  console.log(`[Auth] Verified via file: ${cleanEmail}`);
   return user;
 }
 
 export async function createEmailSessionToken(user: EmailUser, rememberMe?: boolean): Promise<string> {
-  const secret = new TextEncoder().encode(JWT_SECRET);
+  const secret = getJwtSigningSecret();
   const expirationTime = rememberMe ? '30d' : '1d';
   
   return new jose.SignJWT({ sub: user.id, email: user.email, name: user.name, type: 'email' })
@@ -306,45 +279,19 @@ export async function findOrCreateGoogleUser(googleData: GoogleUserData) {
   const cleanEmail = googleData.email.trim().toLowerCase();
   const cleanName = googleData.name?.trim() || undefined;
 
-  console.log(`[Auth] Google user: ${cleanEmail}`);
 
   if (isSupabaseConfigured()) {
     try {
       const client = getSupabaseClient();
 
-      // Try to find existing user by email (Google users can also login via email)
-      const { data: existing } = await client
-        .from('email_users')
-        .select('*')
-        .eq('email', cleanEmail)
-        .single();
-
-      if (existing) {
-        // Update with Google info if not already set
-        const { data, error } = await client
-          .from('email_users')
-          .update({ 
-            name: existing.name || cleanName || null,
-            google_id: googleData.googleId,
-            google_picture: googleData.picture || null,
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', existing.id)
-          .select()
-          .single();
-
-        if (error) {
-          console.error('[Auth] Google user update error:', error);
-        }
-
-        return {
-          id: existing.id,
-          email: existing.email,
-          name: existing.name || cleanName,
-          googleId: googleData.googleId,
-          picture: googleData.picture
-        };
-      }
+      // Maintain the established provider subject/ID, even if an email has changed.
+      // A matching email alone is not consent to link two sign-in identities.
+      const { data: linked, error: linkedError } = await client.from('email_users').select('id,email,name,google_id').eq('google_id', googleData.googleId).maybeSingle();
+      if (linkedError) throw new Error('Google identity lookup failed');
+      if (linked) return { id: linked.id, email: linked.email, name: linked.name || cleanName, googleId: googleData.googleId, picture: googleData.picture };
+      const { data: existing, error: existingError } = await client.from('email_users').select('id').eq('email', cleanEmail).maybeSingle();
+      if (existingError) throw new Error('Google identity lookup failed');
+      if (existing) throw new Error('google_link_required');
 
       // Create new user
       const { data, error } = await client
@@ -360,11 +307,9 @@ export async function findOrCreateGoogleUser(googleData: GoogleUserData) {
         .single();
 
       if (error) {
-        console.error('[Auth] Google user insert error:', error);
-        throw new Error(`Failed to create Google user: ${error.message}`);
+        throw new Error('Google identity service unavailable');
       }
 
-      console.log(`[Auth] Created Google user via Supabase: ${cleanEmail}`);
       return {
         id: data.id,
         email: data.email,
@@ -373,29 +318,12 @@ export async function findOrCreateGoogleUser(googleData: GoogleUserData) {
         picture: googleData.picture
       };
     } catch (err) {
-      console.error('[Auth] Google auth error:', err);
+      console.error('[Auth] Google identity resolution failed');
       throw err;
     }
   }
 
-  // File-based fallback (not recommended for Google OAuth in production)
-  const users = readUsersFile();
-  let user = users[cleanEmail];
-
-  if (!user) {
-    user = {
-      id: `google-${Date.now()}`,
-      email: cleanEmail,
-      passwordHash: 'google-oauth',
-      name: cleanName,
-      createdAt: Date.now()
-    };
-    users[cleanEmail] = user;
-    writeUsersFile(users);
-    console.log(`[Auth] Created Google user via file: ${cleanEmail}`);
-  }
-
-  return user;
+  throw new Error('Google identity service requires the account database');
 }
 
 export async function createGoogleUser(googleData: GoogleUserData) {

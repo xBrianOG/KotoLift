@@ -156,7 +156,9 @@ describe('video navigation guard', () => {
     }));
     vi.doMock('../src/services/settings', () => ({
       initSettings: vi.fn().mockResolvedValue(null),
+      clearSettingsCache: vi.fn(),
     }));
+    vi.doMock('../src/services/studySync',()=>({currentStudyOwner:()=> 'user-1', scheduleStudySync:vi.fn()}));
     vi.doMock('../src/components/AppShell', () => ({
       AppShell: ({ children, onNavigate }: { children: React.ReactNode; onNavigate: (to: string) => void }) => (
         <div>

@@ -10,6 +10,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
   const [streak, setStreak] = useState(0);
   const [totalCards, setTotalCards] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+  const [syncStatus, setSyncStatus] = useState<string|null>(null);
   const [greeting, setGreeting] = useState('Good morning');
 
   useEffect(() => {
@@ -22,6 +23,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
       .then(stats => {
         setStreak(stats.streak);
         setTotalCards(stats.totalCards);
+        setSyncStatus(stats.discardedEvents ? `${stats.discardedEvents} review(s) archived locally because the card is no longer available` : stats.syncPending ? `${stats.syncPending} review${stats.syncPending===1?"":"s"} saved on this device, waiting to sync` : stats.offline ? "Offline study available from your downloaded cards" : null);
       })
       .catch(err => {
         console.error('Failed to load stats:', err);
@@ -58,6 +60,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         </h1>
       </div>
 
+      {syncStatus && <p role="status" style={{fontSize:"var(--font-sm)",color:"var(--text-secondary)",marginBottom:"var(--space-md)"}}>{syncStatus}</p>}
       {/* Primary Action */}
       <button
         onClick={() => onNavigate(totalCards === 0 ? 'add' : 'review')}
