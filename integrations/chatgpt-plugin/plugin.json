@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sumitomo-benkyou",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Save vocabulary and check study progress in your connected Sumitomo Benkyō account, using your own learning languages.",
   "author": {
     "name": "SumiDev",
@@ -21,7 +21,7 @@
         "shortDescription": "Save words. Study your way.",
         "longDescription": "Learn English, Japanese or Spanish with explanations and practice suited to your account’s learning languages. Save requested words and phrases to My Cards, or check your synced study totals and due reviews. You decide when to save; the integration cannot read individual saved cards or edit or delete them.",
         "developerName": "SumiDev",
-        "category": "Education",
+        "category": "Education & Research",
         "capabilities": [
           "Write flashcards",
           "Read learning preferences and aggregate study progress"
