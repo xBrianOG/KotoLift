@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { signInWithEmail, registerWithEmail, isDevMode, devLogin, signInWithGoogle } from '../services/auth';
-import { Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { signInWithEmail, registerWithEmail, isDevMode, devLogin, signInWithGoogle, hasGoogleAuthCallback, warmSignInService } from '../services/auth';
+import { ArrowRight, Loader2 } from 'lucide-react';
 
 interface LoginScreenProps {
   onLogin: () => void;
@@ -8,6 +8,10 @@ interface LoginScreenProps {
 
 export function LoginScreen({ onLogin }: LoginScreenProps) {
   const [loading, setLoading] = useState(false);
+  const [googlePhase, setGooglePhase] = useState<"connecting" | "finishing" | "redirecting" | null>(null);
+  const [slow, setSlow] = useState(false);
+  const callbackStarted = useRef(false);
+  const busy = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [showEmailForm, setShowEmailForm] = useState<'login' | 'register' | null>(null);
   const [email, setEmail] = useState('');
@@ -15,26 +19,50 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
   const [name, setName] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
 
-  useEffect(() => {
-    if (isDevMode()) {
-      devLogin().then(onLogin).catch(console.error);
-    }
-  }, [onLogin]);
-
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = useCallback(async () => {
+    if (busy.current) return;
+    busy.current = true;
     setLoading(true);
+    setSlow(false);
     setError(null);
-
+    setGooglePhase(hasGoogleAuthCallback() ? 'finishing' : 'connecting');
+    let redirecting = false;
     try {
-      await signInWithGoogle();
-      onLogin();
+      const result = await signInWithGoogle();
+      if (result) onLogin();
+      else { redirecting = true; setGooglePhase('redirecting'); }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Google sign in failed';
       setError(message);
     } finally {
-      setLoading(false);
+      if (!redirecting) { busy.current = false; setLoading(false); setGooglePhase(null); }
     }
-  };
+  }, [onLogin]);
+
+  useEffect(() => {
+    if (isDevMode()) {
+      devLogin().then(onLogin).catch(console.error);
+      return;
+    }
+    if (hasGoogleAuthCallback() && !callbackStarted.current) {
+      callbackStarted.current = true;
+      void handleGoogleSignIn();
+    } else if (!callbackStarted.current) warmSignInService();
+  }, [onLogin, handleGoogleSignIn]);
+
+  useEffect(() => {
+    if (!googlePhase) return;
+    const timer = window.setTimeout(() => setSlow(true), 3000);
+    return () => window.clearTimeout(timer);
+  }, [googlePhase]);
+
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) { busy.current = false; setLoading(false); setGooglePhase(null); setSlow(false); }
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,6 +132,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
               {/* Google Sign In */}
               <button
                 onClick={handleGoogleSignIn}
+                aria-busy={loading}
                 disabled={loading}
                 className="btn btn-secondary btn-full"
                 style={{
@@ -127,8 +156,10 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                     <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                   </svg>
                 )}
-                Continue with Google
+                {googlePhase === "finishing" ? "Signing you in…" : googlePhase === "redirecting" ? "Opening Google…" : googlePhase ? "Connecting to Google…" : "Continue with Google"}
               </button>
+
+              {googlePhase && slow && <p className="login-progress" role="status">The sign-in service may be waking up. Please wait a moment.</p>}
 
               {/* Divider */}
               <div style={{ 
@@ -145,6 +176,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
               {/* Email/Password Link */}
               <button
                 onClick={() => setShowEmailForm('login')}
+                disabled={loading}
                 className="btn btn-primary btn-full"
                 style={{
                   padding: '14px 24px',
@@ -271,7 +303,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
 
           {error && (
             <div 
-              className="mt-md"
+              className="mt-md" role="alert"
               style={{ 
                 padding: 'var(--space-sm) var(--space-md)',
                 background: 'var(--danger-light)',

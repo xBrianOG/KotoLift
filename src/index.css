@@ -1039,3 +1039,29 @@ button:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2
 .review-rating-buttons .btn-success:not(:hover) { color: #1D4ED8; }
 .review-rating-error { text-align: center; margin-bottom: var(--space-sm); font-size: var(--font-sm); }
 .review-session .btn:disabled { opacity: .6; cursor: not-allowed; }
+
+/* Practice is a bounded session; only exceptionally long card content can scroll. */
+.main-scroll--practice { display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none; }
+.drill-screen { height: 100%; min-height: 0; max-height: 740px; padding: clamp(12px, 2.2dvh, 24px); gap: clamp(8px, 1.6dvh, 16px); overflow: hidden; }
+.drill-heading, .drill-screen > .progress, .drill-screen > .btn-group { flex-shrink: 0; }
+.drill-heading h1 { font-size: clamp(22px, 3.2dvh, 28px); }
+.drill-card { flex: 1 1 0; min-height: 0; padding: clamp(10px, 2dvh, 24px); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior-y: contain; }
+.drill-flip-button { flex: 1 0 auto; min-height: 0; padding: var(--space-sm); gap: clamp(8px, 1.8dvh, 20px); }
+.drill-front, .drill-answer { font-size: clamp(17px, 3dvh, 23px); line-height: 1.4; }
+.drill-answer-panel { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding-top: clamp(8px, 1.6dvh, 20px); padding-bottom: var(--space-sm); }
+.drill-screen .empty-state { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-lg); }
+@media (max-width: 768px) {
+  .main-scroll--practice { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .drill-screen { max-height: none; padding-bottom: var(--space-md); }
+}
+@keyframes loading-spin { to { transform: rotate(360deg); } }
+.animate-spin { display: inline-block; flex-shrink: 0; transform-origin: center; animation: loading-spin .8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .animate-spin { animation-duration: 2s; } }
+.login-progress { color: var(--text-secondary); font-size: var(--font-sm); text-align: center; margin-top: var(--space-md); }
+
+@media (max-width: 768px) and (max-height: 580px) {
+  .drill-screen { gap: 6px; padding: 8px 12px 10px; }
+  .drill-card { padding: 10px; }
+  .drill-flip-button { padding: 5px; gap: 6px; }
+  .drill-answer-panel { padding: 8px 0; }
+}

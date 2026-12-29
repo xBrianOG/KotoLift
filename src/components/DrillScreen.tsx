@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { getAllCards, isCardAuthError } from '../services/cards';
 import { clearAuth } from '../services/auth';
 import { getFrontBack } from '../services/learningDirection';
@@ -28,6 +28,7 @@ export function DrillScreen({ cards: initialCards, onAddCard, onBack }: DrillScr
   const [failure, setFailure] = useState<'network' | 'auth' | null>(null);
   const [attempt, setAttempt] = useState(0);
   const flipRef = useRef<HTMLButtonElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -51,7 +52,7 @@ export function DrillScreen({ cards: initialCards, onAddCard, onBack }: DrillScr
 
   const handleResult = () => {
     setShowAnswer(false);
-    requestAnimationFrame(() => flipRef.current?.focus());
+    requestAnimationFrame(() => flipRef.current?.focus({ preventScroll: true }));
     if (currentIndex < cards.length - 1) {
       setCurrentIndex(currentIndex + 1);
     } else {
@@ -63,6 +64,7 @@ export function DrillScreen({ cards: initialCards, onAddCard, onBack }: DrillScr
   const currentCard = cards[currentIndex];
   // Mixed learning direction must remain fixed from prompt to revealed answer.
   const face = useMemo(() => currentCard ? getFrontBack(currentCard) : null, [currentCard]);
+  useLayoutEffect(() => { if (cardRef.current) cardRef.current.scrollTop = 0; }, [currentCard]);
   const heading = <div className="drill-heading"><h1>Practice</h1>{onBack && <button className="btn btn-secondary" onClick={onBack}>Back to deck</button>}</div>;
 
   if (loading || failure || !currentCard || !face) {
@@ -84,7 +86,11 @@ export function DrillScreen({ cards: initialCards, onAddCard, onBack }: DrillScr
     'es': 'es',
   };
   const ttsLang = langMap[backLang || frontLang || 'en'] || 'en';
-  const backFirst = back.split('\n\n').find(line => line && !line.startsWith('(no ')) || '';
+  // Do not show the question itself again when other answer translations exist.
+  const uniqueBack = [...new Set(back.split('\n\n'))];
+  const otherTranslations = uniqueBack.filter(line => line.trim() !== front.trim());
+  const displayedBack = (otherTranslations.length ? otherTranslations : uniqueBack).join('\n\n');
+  const backFirst = displayedBack.split('\n\n').find(line => line && !line.startsWith('(no ')) || '';
   const ttsText = backFirst || front.split('\n\n').find(line => line && !line.startsWith('(no ')) || '';
 
   return (
@@ -94,7 +100,7 @@ export function DrillScreen({ cards: initialCards, onAddCard, onBack }: DrillScr
         {currentIndex + 1} / {cards.length}
       </div>
 
-      <div className="card drill-card">
+      <div ref={cardRef} className={`card drill-card ${showAnswer ? "drill-card--revealed" : ""}`}>
         <button ref={flipRef} type="button" className="drill-flip-button" aria-expanded={showAnswer} aria-controls={showAnswer ? "drill-answer" : undefined} onClick={() => setShowAnswer(value => !value)}>
           <span className="drill-front" lang={frontLang}>{front}</span>
           <span className="drill-hint">{showAnswer ? 'Hide answer' : 'Tap to reveal'}</span>
@@ -103,7 +109,7 @@ export function DrillScreen({ cards: initialCards, onAddCard, onBack }: DrillScr
         {showAnswer && (
           <div className="drill-answer-panel" id="drill-answer">
             <p className="drill-answer" lang={backLang}>
-              {back}
+              {displayedBack}
             </p>
             <div style={{ display: 'flex', justifyContent: 'center', marginTop: 'var(--space-md)' }}>
               <AudioControls

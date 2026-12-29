@@ -57,4 +57,11 @@ describe('Practice screen', () => {
     expect(document.querySelector('.progress')?.textContent).toContain('2 / 2');
     expect(document.querySelector('.drill-answer')).toBeNull();
   });
+  it('does not repeat the question among answer translations', async () => {
+    mocks.getFrontBack.mockReturnValue({front:'猫',back:'cat\n\n猫\n\ngato',frontLang:'ja',backLang:'en'});
+    await render([card]);
+    await click('Tap to reveal');
+    expect(document.querySelector('.drill-answer')?.textContent).toBe('cat\n\ngato');
+  });
+
 });

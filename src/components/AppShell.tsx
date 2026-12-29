@@ -269,7 +269,7 @@ onClick={() => {
           <div style={{ width: 40 }} />
         </header>
 
-        <main ref={mainRef} className={`main-scroll ${settings?.glassEnabled && settings?.customBackground ? 'glass' : ''}`}>
+        <main ref={mainRef} className={`main-scroll ${current === "drill" ? "main-scroll--practice" : ""} ${settings?.glassEnabled && settings?.customBackground ? 'glass' : ''}`}>
           {children}
         </main>
       </div>

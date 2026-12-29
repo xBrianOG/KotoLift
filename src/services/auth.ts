@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+
 const TOKEN_KEY = 'auth.token';
 const USER_KEY = 'auth.user';
 
@@ -63,8 +65,38 @@ export function storeAuth(result: AuthResult): void {
   localStorage.setItem(USER_KEY, JSON.stringify(result.user));
 }
 
+async function fetchForSignIn(url: string, options: RequestInit = {}): Promise<Response> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 75_000);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error('The sign-in service is taking too long. Please try again.');
+    throw error;
+  } finally { window.clearTimeout(timer); }
+}
+
+export function hasGoogleAuthCallback(): boolean {
+  const params = new URLSearchParams(window.location.search);
+  return params.has('auth_token') || params.has('auth_error');
+}
+
+function clearGoogleCallback(): void {
+  const url = new URL(window.location.href);
+  ['auth_token', 'auth_error', 'auth_name', 'auth_email'].forEach(key => url.searchParams.delete(key));
+  window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+}
+
+let warmupStarted = false;
+export function warmSignInService(): void {
+  if (DEV_AUTH || warmupStarted || hasGoogleAuthCallback()) return;
+  warmupStarted = true;
+  // Wake the existing API while the person decides how to sign in.
+  void fetchForSignIn(`${API_BASE}/api/health`, { cache: 'no-store' }).catch(() => undefined);
+}
+
 export async function verifyGoogleAuthToken(token: string): Promise<AuthResult> {
-  const response = await fetch(`${API_BASE}/api/auth/google/verify?token=${encodeURIComponent(token)}`);
+  const response = await fetchForSignIn(`${API_BASE}/api/auth/google/verify?token=${encodeURIComponent(token)}`);
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Google sign in verification failed' }));
@@ -174,7 +206,7 @@ export async function registerWithEmail(email: string, password: string, name?: 
   return authResult;
 }
 
-export async function signInWithGoogle(): Promise<AuthResult> {
+export async function signInWithGoogle(): Promise<AuthResult | null> {
   if (DEV_AUTH) {
     return devLogin();
   }
@@ -185,18 +217,19 @@ export async function signInWithGoogle(): Promise<AuthResult> {
     const redirectError = urlParams.get('auth_error');
 
     if (redirectError) {
-      throw new Error(decodeURIComponent(redirectError));
+      clearGoogleCallback();
+      throw new Error(redirectError === "access_denied" ? "Google sign in was cancelled. You can try again." : "Google sign in could not be completed. Please try again.");
     }
 
     if (redirectToken) {
       const authResult = await verifyGoogleAuthToken(redirectToken);
-      window.history.replaceState({}, document.title, window.location.pathname);
+      clearGoogleCallback();
       storeAuth(authResult);
       return authResult;
     }
 
     // Get OAuth URL from backend
-    const response = await fetch(`${API_BASE}/api/auth/google`, {
+    const response = await fetchForSignIn(`${API_BASE}/api/auth/google`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -209,6 +242,18 @@ export async function signInWithGoogle(): Promise<AuthResult> {
     }
 
     const { authUrl } = await response.json();
+    const destination = new URL(authUrl);
+    if (destination.protocol !== 'https:' || destination.hostname !== 'accounts.google.com') {
+      throw new Error('The sign-in service returned an invalid Google address. Please try again.');
+    }
+
+    // Safari can block a popup opened after an awaited network request. The web
+    // callback already supports returning to this same tab, so avoid popups there.
+    if (!Capacitor.isNativePlatform()) {
+      window.location.assign(destination.href);
+      return null;
+    }
+
 
     // Return a promise that resolves when the user completes auth
     // The frontend should open authUrl in a browser and handle the redirect

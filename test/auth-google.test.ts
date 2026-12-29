@@ -42,8 +42,8 @@ describe('Google auth verification', () => {
 
     const result = await verifyGoogleAuthToken('session-token');
 
-    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/api/auth/google/verify?token=session-token'));
-    expect(result.user.id).toBe('real-google-user-id');
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/api/auth/google/verify?token=session-token'), expect.objectContaining({signal: expect.anything()}));
+    expect(result?.user.id).toBe('real-google-user-id');
   });
 
   it('stores the verified user id for redirect fallback instead of generating a google timestamp id', async () => {
@@ -55,10 +55,36 @@ describe('Google auth verification', () => {
 
     const result = await signInWithGoogle();
 
-    expect(result.user.id).toBe('real-google-user-id');
+    expect(result?.user.id).toBe('real-google-user-id');
     expect(getStoredUser()?.id).toBe('real-google-user-id');
     expect(getStoredUser()?.id).not.toMatch(/^google-\d+$/);
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/api/auth/google/verify?token=session-token'));
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/api/auth/google/verify?token=session-token'), expect.objectContaining({signal: expect.anything()}));
   });
+
+  it('clears a cancelled Google callback without making a verification request', async () => {
+    window.history.replaceState({}, document.title, '/?auth_error=access_denied&other=keep#top');
+    await expect(signInWithGoogle()).rejects.toThrow('Google sign in was cancelled');
+    expect(fetch).not.toHaveBeenCalled();
+    expect(window.location.search).toBe('?other=keep');
+    expect(window.location.hash).toBe('#top');
+  });
+
+  it('rejects a response pointing to anything other than the secure Google login origin', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse({authUrl:'https://example.com/not-google'}));
+    await expect(signInWithGoogle()).rejects.toThrow('invalid Google address');
+  });
+
+  it('times out a stalled verification rather than leaving the spinner running indefinitely', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.mocked(fetch).mockImplementationOnce((_url, options) => new Promise((_resolve, reject) => {
+        options?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+      }));
+      const assertion = expect(verifyGoogleAuthToken('session-token')).rejects.toThrow('taking too long');
+      await vi.advanceTimersByTimeAsync(75_000);
+      await assertion;
+    } finally { vi.useRealTimers(); }
+  });
+
 });
