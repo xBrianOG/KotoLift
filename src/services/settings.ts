@@ -23,7 +23,7 @@ async function patchSettings(patch:Partial<LearningSettings>){const ownerId=curr
   if(Object.keys(patch).some(k=>!syncKeys.includes(k as StudyPreferenceKey)))await db.userSettings.put({id:`account:${ownerId}`,...next});
   for(const key of syncKeys){if(patch[key]!==undefined)await saveStudyPreference({key,value:patch[key]!,updatedAt:Date.now()},ownerId);}
   if(currentStudyOwner()===ownerId)cache={ownerId,settings:next};notifyStudyChange();}
-export const setNativeLang=(nativeLang:NativeLanguage)=>patchSettings({nativeLang});
+export const setNativeLang=(nativeLang:NativeLanguage)=>{const current=getLearningSettings();return patchSettings({nativeLang,...(current.secondaryLang===nativeLang?{secondaryLang:nativeLang==='en'?'ja':'en'}:{})});};
 export const setLearningMode=(learningMode:LearningMode)=>patchSettings({learningMode});
 export const setPreferWhisper=(preferWhisper:boolean)=>patchSettings({preferWhisper});
 export const setQuizSize=(quizSize:number)=>patchSettings({quizSize});

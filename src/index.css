@@ -935,13 +935,6 @@ input[type="checkbox"], input[type="radio"] {
   box-shadow: var(--glass-shadow) !important;
 }
 
-/* When custom background is active, cards get glass effect */
-.custom-bg .card {
-  background: rgba(255, 255, 255, 0.15) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
-}
-
 .glass-dark {
   background: var(--glass-bg-dark) !important;
   backdrop-filter: blur(var(--glass-blur)) !important;
@@ -963,28 +956,12 @@ input[type="checkbox"], input[type="radio"] {
   background-repeat: no-repeat !important;
 }
 
-/* Make main scroll area fully transparent */
-.custom-bg .main-scroll {
-  background: transparent !important;
-}
-
-/* Cards very transparent to show background - no blur */
-.custom-bg .card {
-  background: rgba(255, 255, 255, 0.15) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
-}
-
-/* Other surfaces too */
-.custom-bg .bg-surface,
-.custom-bg .surface {
-  background: rgba(255, 255, 255, 0.1) !important;
-}
-
-/* Bottom nav */
-.custom-bg .bottom-tab {
-  background: rgba(255, 255, 255, 0.3) !important;
-}
+/* Keep custom photos/presets visible without losing legibility. The toggle controls actual surfaces. */
+.custom-bg--glass .main-scroll { background:rgba(248,249,251,.58); }
+.custom-bg--opaque .main-scroll { background:rgba(248,249,251,.84); }
+.custom-bg--glass .card { background:rgba(255,255,255,.88); border:1px solid rgba(255,255,255,.85); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+.custom-bg--opaque .card { background:var(--surface); border:1px solid var(--border); backdrop-filter:none; }
+.custom-bg .bg-surface, .custom-bg .surface { background:var(--surface); }
 
 /* Preset Backgrounds */
 .bg-preset-1 {

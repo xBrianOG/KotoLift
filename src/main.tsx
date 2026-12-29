@@ -3,11 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 
-// Initialize local notifications on startup (optional feature)
-if (typeof window !== 'undefined') {
-  // Lazy-load to avoid affecting startup render on desktop
-  import('./services/notifications').then((m) => m?.initNotifications?.()).catch(() => undefined);
-}
+// Notifications are requested only after an explicit learner action in Settings.
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

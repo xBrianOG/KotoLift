@@ -92,7 +92,7 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
   const userInitial = userName.charAt(0).toUpperCase()
   const hasBg = settings?.customBackground
   const isPreset = hasBg && hasBg.startsWith('bg-')
-  const mainClass = hasBg ? `main-content-minimal custom-bg ${isPreset ? hasBg : ''}`.trim() : 'main-content-minimal'
+  const mainClass = hasBg ? `main-content-minimal custom-bg ${settings?.glassEnabled?'custom-bg--glass':'custom-bg--opaque'} ${isPreset ? hasBg : ''}`.trim() : 'main-content-minimal'
   const bgStyle = hasBg && !isPreset ? { backgroundImage: `url(${hasBg})` } : undefined
   const avatar = settings?.avatar
 
@@ -269,7 +269,7 @@ onClick={() => {
           <div style={{ width: 40 }} />
         </header>
 
-        <main ref={mainRef} className={`main-scroll ${current === "drill" ? "main-scroll--practice" : ""} ${settings?.glassEnabled && settings?.customBackground ? 'glass' : ''}`}>
+        <main ref={mainRef} className={`main-scroll ${current === "drill" ? "main-scroll--practice" : ""}`}>
           {children}
         </main>
       </div>

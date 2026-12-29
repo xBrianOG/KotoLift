@@ -22,3 +22,5 @@
 /* The mobile bottom tab is fixed, so the scrollable screen must reserve it. */
 @media (max-width:768px){.english-study{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}.english-study-session{padding-top:8px;gap:8px}.english-study-session .english-prompt,.english-study-session .english-feedback{padding:12px;gap:7px}.english-study-session .english-options{gap:6px}.english-study-session .english-option{min-height:44px;padding:8px 12px}.english-study-session .english-back{min-height:36px}}
 @media (max-height:580px) and (max-width:768px){.english-study-session .english-feedback{padding:9px;gap:5px;font-size:13px}.english-study-session .english-example{padding:7px}.english-study-session .english-prompt{padding:10px;gap:4px}.english-study-session .english-prompt h2{font-size:18px}.english-study-session .english-back{min-height:32px}.english-study-session .english-feedback .btn{min-height:40px}}
+.english-save{min-height:40px;color:var(--accent-hover);border:1px solid var(--border)}
+@media (max-height:580px) and (max-width:768px){.english-save{min-height:34px;padding:5px;font-size:12px}.english-study-session .english-feedback{gap:4px}}

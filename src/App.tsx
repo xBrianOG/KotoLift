@@ -20,6 +20,7 @@ import { ImportScreen } from "./components/ImportScreen";
 import { isLoggedIn, clearAuth, devLogin, isDevMode, getStoredUser } from "./services/auth";
 import { initSettings, clearSettingsCache, type LearningSettings } from "./services/settings";
 import { currentStudyOwner, scheduleStudySync } from "./services/studySync";
+import { cancelDailyNotification } from "./services/notifications";
 import type { Card, Deck } from "./types";
 import "./types";
 
@@ -89,6 +90,7 @@ function App() {
   };
 
   const handleLogout = () => {
+    void cancelDailyNotification();
     clearAuth();
     clearSettingsCache();
     setSettings(null);

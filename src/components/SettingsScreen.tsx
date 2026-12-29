@@ -3,6 +3,7 @@ import {
   initSettings,
   getLearningSettings,
   setNativeLang,
+  setSecondaryLang,
   setLearningMode,
   setQuizSize,
   setDailyReminder,
@@ -15,6 +16,8 @@ import {
   type LearningSettings,
 } from '../services/settings'
 import { getAllCards, createCard } from '../services/cards'
+import { remindersSupported,requestNotificationPermission,scheduleDailyNotification,cancelDailyNotification } from '../services/notifications'
+import './settings-controls.css'
 import { legacyDeviceAvailable, restoreLegacyDeviceProgress } from '../services/legacyStudy'
 
 const PRESET_BACKGROUNDS = [
@@ -26,9 +29,12 @@ const PRESET_BACKGROUNDS = [
   { id: 'preset-6', name: 'Peach', class: 'bg-preset-6' },
 ]
 
-export function SettingsScreen({ onBack, onSignOut, settings: initialSettings, userName }: { onBack?: () => void; onSignOut?: () => void; settings?: LearningSettings | null; userName?: string } = {}) {
+export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }: { onBack?: () => void; onSignOut?: () => void; settings?: LearningSettings | null; userName?: string } = {}) {
   const [settings, setSettings] = useState<LearningSettings | null>(initialSettings ?? getLearningSettings())
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [reminderMessage,setReminderMessage]=useState('')
+  const [reminderBusy,setReminderBusy]=useState(false)
+  const nativeReminders=remindersSupported()
 
   useEffect(() => {
     if (initialSettings) {
@@ -49,7 +55,7 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings, u
 
   const handleNativeLangChange = async (lang: NativeLanguage) => {
     await setNativeLang(lang)
-    setSettings(s => s ? { ...s, nativeLang: lang } : s)
+    setSettings(getLearningSettings())
   }
 
   const handleLearningModeChange = async (mode: LearningMode) => {
@@ -63,14 +69,14 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings, u
   }
 
   const handleReminderToggle = async () => {
-    const next = !settings.dailyReminderEnabled
-    await setDailyReminder(next, settings.dailyReminderTime)
-    setSettings(s => s ? { ...s, dailyReminderEnabled: next } : s)
+    if(!nativeReminders||reminderBusy)return;setReminderBusy(true);setReminderMessage('');
+    const next=!settings.dailyReminderEnabled;const [h,m]=settings.dailyReminderTime.split(':').map(Number);
+    try{const ok=next?(await requestNotificationPermission())&&(await scheduleDailyNotification(h,m)):await cancelDailyNotification();if(!ok){setReminderMessage('Could not update the reminder. Check notification permissions and try again.');return;}await setDailyReminder(next,settings.dailyReminderTime);setSettings(s=>s?{...s,dailyReminderEnabled:next}:s);}finally{setReminderBusy(false);}
   }
 
   const handleReminderTimeChange = async (time: string) => {
-    await setDailyReminder(settings.dailyReminderEnabled, time)
-    setSettings(s => s ? { ...s, dailyReminderTime: time } : s)
+    if(!nativeReminders||reminderBusy||!/^\d{2}:\d{2}$/.test(time))return;setReminderBusy(true);setReminderMessage('');const [h,m]=time.split(':').map(Number);
+    try{if(settings.dailyReminderEnabled&&!(await scheduleDailyNotification(h,m))){setReminderMessage('Could not change the reminder time.');return;}await setDailyReminder(settings.dailyReminderEnabled,time);setSettings(s=>s?{...s,dailyReminderTime:time}:s);}finally{setReminderBusy(false);}
   }
 
   const handleBackgroundSelect = async (background: string | null) => {
@@ -99,7 +105,7 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings, u
   }
 
   return (
-    <div className="screen animate-fade-in" style={{ paddingBottom: '120px' }}>
+    <div className="screen settings-screen animate-fade-in" style={{ paddingBottom: '120px' }}>
       {/* Header */}
       <div className="flex-center mb-xl" style={{ justifyContent: 'flex-start' }}>
         {onBack && (
@@ -124,21 +130,15 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings, u
         <div className="flex-col divide-y divide-border">
           <div className="flex-between p-md">
             <span className="font-medium">Daily Reminder</span>
-            <button
-              onClick={handleReminderToggle}
-              className={`relative w-12 h-6 rounded-full transition-fast cursor-pointer border-none ${settings.dailyReminderEnabled ? 'bg-accent' : 'bg-border'}`}
-            >
-              <span
-                className="absolute top-[2px] w-[20px] h-[20px] rounded-full bg-white transition-fast shadow-sm"
-                style={{ left: settings.dailyReminderEnabled ? '26px' : '2px' }}
-              />
-            </button>
+            <button type="button" role="switch" aria-label="Daily reminder" aria-checked={nativeReminders&&settings.dailyReminderEnabled} onClick={handleReminderToggle} className="settings-toggle" disabled={!nativeReminders||reminderBusy}><span/></button>
           </div>
-          {settings.dailyReminderEnabled && (
+          {!nativeReminders&&<p className="settings-note">Daily notifications require the installed native app. Web reminders are not available.</p>}
+          {reminderMessage&&<p role="alert" className="settings-note">{reminderMessage}</p>}
+          {nativeReminders&&settings.dailyReminderEnabled && (
             <div className="flex-between p-md animate-slide-down">
               <span className="font-medium text-secondary">Reminder Time</span>
               <input
-                type="time"
+                type="time" aria-label="Reminder time" disabled={reminderBusy}
                 value={settings.dailyReminderTime}
                 onChange={(e) => handleReminderTimeChange(e.target.value)}
                 className="bg-transparent border-none text-secondary font-medium cursor-pointer outline-none text-right"
@@ -159,7 +159,7 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings, u
                 <button
                   key={size}
                   onClick={() => handleQuizSizeChange(size)}
-                  className={`px-sm py-xs rounded-full text-sm font-semibold transition-fast ${settings.quizSize === size ? 'bg-accent text-white' : 'bg-surface text-secondary hover:bg-border'}`}
+                  className="settings-choice" aria-pressed={settings.quizSize===size}
                 >
                   {size}
                 </button>
@@ -174,17 +174,18 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings, u
         <div className="px-md py-sm bg-surface font-semibold text-sm text-secondary border-b border-border">Learning</div>
         <div className="flex-col divide-y divide-border">
           <div className="flex-between p-md">
-            <span className="font-medium">My Language</span>
-            <select
+            <label htmlFor="native-language" className="font-medium">My Language / 母語</label>
+            <select id="native-language"
               value={settings.nativeLang}
               onChange={(e) => handleNativeLangChange(e.target.value as NativeLanguage)}
               className="bg-transparent border-none text-secondary text-right font-medium cursor-pointer outline-none"
             >
               <option value="en">English</option>
-              <option value="es">Spanish</option>
-              <option value="ja">Japanese</option>
+              <option value="es">Español</option>
+              <option value="ja">日本語</option>
             </select>
           </div>
+          <div className="flex-between p-md"><label htmlFor="target-language" className="font-medium">Learning language / 学習する言語</label><select id="target-language" value={settings.secondaryLang===settings.nativeLang?(settings.nativeLang==='en'?'ja':'en'):settings.secondaryLang} onChange={async e=>{await setSecondaryLang(e.target.value as NativeLanguage);setSettings(getLearningSettings());}}>{(['en','ja','es'] as const).filter(l=>l!==settings.nativeLang).map(l=><option key={l} value={l}>{l==='en'?'English':l==='ja'?'日本語':'Español'}</option>)}</select></div>
           <div className="flex-between p-md">
             <span className="font-medium">Learning Mode</span>
             <select
@@ -238,7 +239,7 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings, u
         <div className="p-md flex-col gap-md">
           {/* Preview */}
           <div 
-            className={`rounded-xl p-lg flex-center ${settings.customBackground ? (settings.glassEnabled ? 'glass' : 'bg-surface') : 'bg-surface'}`}
+            className={`rounded-xl p-lg flex-center ${settings.customBackground?.startsWith('bg-')?settings.customBackground:''} ${settings.customBackground ? (settings.glassEnabled ? 'glass' : 'bg-surface') : 'bg-surface'}`}
             style={{ 
               minHeight: '100px',
               background: settings.customBackground 
@@ -264,34 +265,20 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings, u
               <span className="font-medium">Glass Effect</span>
               <p className="text-xs text-secondary mt-xs">Frosted glass on cards</p>
             </div>
-            <button
-              onClick={handleGlassToggle}
-              className={`w-12 h-6 rounded-full transition-fast ${settings.glassEnabled ? 'bg-accent' : 'bg-border'}`}
-              style={{ position: 'relative' }}
-            >
-              <div 
-                className="absolute top-1 w-4 h-4 bg-white rounded-full transition-fast"
-                style={{ 
-                  left: settings.glassEnabled ? '26px' : '4px',
-                  boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
-                }}
-              />
-            </button>
+            <button type="button" role="switch" aria-label="Glass effect" aria-checked={settings.glassEnabled} onClick={handleGlassToggle} className="settings-toggle"><span/></button>
           </div>
 
           {/* Preset Backgrounds */}
           <div>
             <span className="font-medium block mb-sm">Presets</span>
-            <div className="flex gap-sm flex-wrap">
+            <div className="settings-preset-grid">
               {PRESET_BACKGROUNDS.map(preset => (
                 <button
                   key={preset.id}
                   onClick={() => handleBackgroundSelect(preset.class)}
-                  className={`w-14 h-10 rounded-lg transition-fast border-2 ${settings.customBackground === preset.class ? 'border-accent scale-110' : 'border-transparent hover:scale-105'}`}
-                  style={{ background: 'none' }}
-                  title={preset.name}
+                  className={`settings-preset ${preset.class}`} aria-label={preset.name} aria-pressed={settings.customBackground===preset.class} title={preset.name}
                 >
-                  <div className={`w-full h-full rounded-md ${preset.class}`} />
+
                 </button>
               ))}
             </div>
@@ -305,7 +292,7 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings, u
               ref={fileInputRef}
               accept="image/*"
               onChange={handleFileUpload}
-              className="hidden"
+              style={{display:'none'}}
             />
             <button
               onClick={() => fileInputRef.current?.click()}
