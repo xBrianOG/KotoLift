@@ -9,10 +9,10 @@ const [intro, travel, plans, clarification] = englishLearningPath;
 beforeEach(() => localStorage.clear());
 
 describe('authored guided learning path', () => {
-  it('has two selectable levels, 20 distinct original phrases and bilingual contextual explanations', () => {
-    expect(englishLearningPath.map(l => l.level)).toEqual(['A1', 'A1', 'A2', 'A2']);
+  it('has two selectable levels, 40 distinct original phrases and bilingual contextual explanations', () => {
+    expect(englishLearningPath.map(l => l.level)).toEqual(['A1', 'A1', 'A2', 'A2', 'A1', 'A1', 'A2', 'A2']);
     const all = englishLearningPath.flatMap(l => l.phrases);
-    expect(all.length).toBe(20);
+    expect(all.length).toBe(40);
     const ids = [...all, ...dailyPacks.flatMap(l => l.phrases)].map(p => p.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const lesson of englishLearningPath) {
@@ -63,6 +63,8 @@ describe('authored guided learning path', () => {
     expect(recalledCount(progress, intro)).toBe(4);
     progress = recordPathAnswer(progress, intro.phrases[0].id, 'recall', true);
     for (const phrase of travel.phrases) progress = recordPathAnswer(progress, phrase.id, 'recall', true);
+    expect(recommendPathLesson(progress, 'A1')?.lesson.id).toBe('daily-routine');
+    for (const lesson of englishLearningPath.filter(l=>l.level==='A1'&&l!==intro&&l!==travel)) for(const phrase of lesson.phrases) progress=recordPathAnswer(progress,phrase.id,'recall',true);
     expect(recommendPathLesson(progress, 'A1')).toBeNull();
     expect(recommendPathLesson(progress, 'A2')).toEqual({ lesson: plans, review: false });
   });
