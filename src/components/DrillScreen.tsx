@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from '../services/interfaceLanguage';
 import { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { isCardAuthError } from '../services/cards';
 import { loadStudyLibrary } from '../services/studyLibrary';
@@ -22,6 +23,7 @@ function shuffled(source: Card[]) {
 }
 
 export function DrillScreen({ cards: initialCards, onAddCard, onBack }: DrillScreenProps) {
+  const { t } = useInterfaceLanguage();
   const [cards, setCards] = useState<Card[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
@@ -66,16 +68,16 @@ export function DrillScreen({ cards: initialCards, onAddCard, onBack }: DrillScr
   // Mixed learning direction must remain fixed from prompt to revealed answer.
   const face = useMemo(() => currentCard ? getFrontBack(currentCard) : null, [currentCard]);
   useLayoutEffect(() => { if (cardRef.current) cardRef.current.scrollTop = 0; }, [currentCard]);
-  const heading = <div className="drill-heading"><h1>Practice</h1>{onBack && <button className="btn btn-secondary" onClick={onBack}>Back to deck</button>}</div>;
+  const heading = <div className="drill-heading"><h1>{t('Practice')}</h1>{onBack && <button className="btn btn-secondary" onClick={onBack}>{t('Back to deck')}</button>}</div>;
 
   if (loading || failure || !currentCard || !face) {
     return <div className="screen drill-screen">
       {heading}
       <div className="empty-state card">
-        {loading ? <p role="status">Loading your cards…</p> : failure ? <>
-          <p role="alert">{failure === 'auth' ? 'Your session expired. Please sign in again.' : 'Unable to load practice cards. Check your connection and try again.'}</p>
-          {failure === 'auth' ? <button className="btn btn-primary" onClick={() => { clearAuth(); window.location.reload(); }}>Sign in again</button> : <button className="btn btn-primary" onClick={() => setAttempt(n => n + 1)}>Try again</button>}
-        </> : <><p>No cards to practice yet.</p>{onAddCard && <button className="btn btn-primary" onClick={onAddCard}>Add a card</button>}</>}
+        {loading ? <p role="status">{t('Loading your cards…')}</p> : failure ? <>
+          <p role="alert">{t(failure === 'auth' ? 'Your session expired. Please sign in again.' : 'Unable to load practice cards. Check your connection and try again.')}</p>
+          {failure === 'auth' ? <button className="btn btn-primary" onClick={() => { clearAuth(); window.location.reload(); }}>{t('Sign in again')}</button> : <button className="btn btn-primary" onClick={() => setAttempt(n => n + 1)}>{t('Try again')}</button>}
+        </> : <><p>{t('No cards to practice yet.')}</p>{onAddCard && <button className="btn btn-primary" onClick={onAddCard}>{t('Add a card')}</button>}</>}
       </div>
     </div>;
   }
@@ -104,7 +106,7 @@ export function DrillScreen({ cards: initialCards, onAddCard, onBack }: DrillScr
       <div ref={cardRef} className={`card drill-card ${showAnswer ? "drill-card--revealed" : ""}`}>
         <button ref={flipRef} type="button" className="drill-flip-button" aria-expanded={showAnswer} aria-controls={showAnswer ? "drill-answer" : undefined} onClick={() => setShowAnswer(value => !value)}>
           <span className="drill-front" lang={frontLang}>{front}</span>
-          <span className="drill-hint">{showAnswer ? 'Hide answer' : 'Tap to reveal'}</span>
+          <span className="drill-hint">{t(showAnswer ? 'Hide answer' : 'Tap to reveal')}</span>
         </button>
         
         {showAnswer && (
@@ -129,10 +131,10 @@ export function DrillScreen({ cards: initialCards, onAddCard, onBack }: DrillScr
       {showAnswer && (
         <div className="btn-group">
           <button className="btn btn-danger" onClick={handleResult}>
-            Missed it
+            {t('Missed it')}
           </button>
           <button className="btn btn-success" onClick={handleResult}>
-            Got it
+            {t('Got it')}
           </button>
         </div>
       )}

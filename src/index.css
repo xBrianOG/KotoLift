@@ -1042,3 +1042,12 @@ button:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2
   .drill-flip-button { padding: 5px; gap: 6px; }
   .drill-answer-panel { padding: 8px 0; }
 }
+
+/* A visible, compact display-language switch. It does not change study languages. */
+.interface-language-toggle { min-width: 48px; min-height: 44px; padding: 6px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--accent-hover); background: var(--bg); }
+html[lang="ja"] .review-rating-buttons .btn { padding-inline: 5px; font-size: 13px; gap: 5px; white-space: nowrap; }
+html[lang="ja"] .tab-btn span { white-space: nowrap; }
+html[lang="ja"] .home-screen h1 { font-size: clamp(24px, 7.5vw, 32px) !important; }
+.review-header-controls select { width: auto; min-width: 76px; }
+.review-header-controls .btn { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 360px) { .review-header-controls { gap: 7px !important; } .review-header-controls select { min-width: 70px; } }

@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from '../services/interfaceLanguage';
 import { useState, useEffect } from 'react';
 import { getStats } from '../services/stats';
 import { BookOpen, Plus, Video, ArrowRight, Lightbulb } from 'lucide-react';
@@ -7,10 +8,11 @@ type HomeScreenProps = {
 }
 
 export function HomeScreen({ onNavigate }: HomeScreenProps) {
+  const { t } = useInterfaceLanguage();
   const [streak, setStreak] = useState(0);
   const [totalCards, setTotalCards] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
-  const [syncStatus, setSyncStatus] = useState<string|null>(null);
+  const [syncStatus, setSyncStatus] = useState<{message:string;count?:number}|null>(null);
   const [greeting, setGreeting] = useState('Good morning');
 
   useEffect(() => {
@@ -23,7 +25,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
       .then(stats => {
         setStreak(stats.streak);
         setTotalCards(stats.totalCards);
-        setSyncStatus(stats.discardedEvents ? `${stats.discardedEvents} review(s) archived locally because the card is no longer available` : stats.syncPending ? `${stats.syncPending} review${stats.syncPending===1?"":"s"} saved on this device, waiting to sync` : stats.offline ? "Offline study available from your downloaded cards" : null);
+        setSyncStatus(stats.discardedEvents ? {message:'{count} review(s) archived locally because the card is no longer available',count:stats.discardedEvents} : stats.syncPending ? {message:stats.syncPending===1?'{count} review saved on this device, waiting to sync':'{count} reviews saved on this device, waiting to sync',count:stats.syncPending} : stats.offline ? {message:'Offline study available from your downloaded cards'} : null);
       })
       .catch(err => {
         console.error('Failed to load stats:', err);
@@ -33,7 +35,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
   }, []);
 
   return (
-    <div className="screen animate-fade-in" style={{ 
+    <div className="screen home-screen animate-fade-in" style={{
       display: 'flex', 
       flexDirection: 'column',
       paddingTop: 'var(--space-3xl)',
@@ -47,7 +49,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
           marginBottom: 'var(--space-sm)',
           fontWeight: 500
         }}>
-          {greeting}
+          {t(greeting)}
         </p>
         <h1 style={{ 
           fontSize: 'var(--font-3xl)', 
@@ -56,11 +58,11 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
           lineHeight: 1.2,
           letterSpacing: '-0.5px'
         }}>
-          Ready to learn?
+          {t('Ready to learn?')}
         </h1>
       </div>
 
-      {syncStatus && <p role="status" style={{fontSize:"var(--font-sm)",color:"var(--text-secondary)",marginBottom:"var(--space-md)"}}>{syncStatus}</p>}
+      {syncStatus && <p role="status" style={{fontSize:"var(--font-sm)",color:"var(--text-secondary)",marginBottom:"var(--space-md)"}}>{t(syncStatus.message, syncStatus.count !== undefined ? {count:syncStatus.count} : undefined)}</p>}
       {/* Primary Action */}
       <button
         onClick={() => onNavigate(totalCards === 0 ? 'add' : 'review')}
@@ -104,13 +106,13 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
               fontWeight: 500, 
               color: 'var(--text)'
             }}>
-              {totalCards === 0 ? 'Add your first card' : 'Start Review'}
+              {t(totalCards === 0 ? 'Add your first card' : 'Start Review')}
             </div>
             <div style={{ 
               fontSize: 'var(--font-sm)', 
               color: 'var(--text-secondary)'
             }}>
-              {totalCards === 0 ? 'Add cards to get started' : 'Review your flashcards'}
+              {t(totalCards === 0 ? 'Add cards to get started' : 'Review your flashcards')}
             </div>
           </div>
         </div>
@@ -118,7 +120,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
       </button>
 
       <button type="button" onClick={() => onNavigate('english')} style={{display:'flex',alignItems:'center',gap:12,justifyContent:'space-between',textAlign:'left',padding:16,background:'var(--accent-light)',border:'1px solid var(--border)',borderRadius:'var(--radius-lg)',marginBottom:'var(--space-lg)',minHeight:70}}>
-        <div><p style={{fontWeight:600,color:'var(--text)'}}>今日の英語 · Daily English</p><p style={{fontSize:'var(--font-sm)',color:'var(--text-secondary)'}}>10 useful phrases • Japanese &amp; English</p></div><ArrowRight size={20} style={{color:'var(--accent-hover)',flexShrink:0}}/>
+        <div><p style={{fontWeight:600,color:'var(--text)'}}>{t('今日の英語 · Daily English')}</p><p style={{fontSize:'var(--font-sm)',color:'var(--text-secondary)'}}>{t('10 useful phrases • Japanese & English')}</p></div><ArrowRight size={20} style={{color:'var(--accent-hover)',flexShrink:0}}/>
       </button>
       {/* Stats */}
       <div style={{ 
@@ -138,14 +140,14 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             color: 'var(--text-secondary)',
             marginBottom: 'var(--space-xs)'
           }}>
-            Total Cards
+            {t('Total Cards')}
           </div>
           <div style={{ 
             fontSize: 'var(--font-2xl)', 
             fontWeight: 600, 
             color: 'var(--text)'
           }}>
-            {loading ? '—' : totalCards ?? 'Unavailable'}
+            {loading ? '—' : totalCards ?? t('Unavailable')}
           </div>
         </div>
         
@@ -161,7 +163,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             color: 'var(--text-secondary)',
             marginBottom: 'var(--space-xs)'
           }}>
-            Day Streak
+            {t('Day Streak')}
           </div>
           <div style={{ 
             fontSize: 'var(--font-2xl)', 
@@ -183,7 +185,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
           textTransform: 'uppercase',
           letterSpacing: '0.5px'
         }}>
-          Quick Actions
+          {t('Quick Actions')}
         </h2>
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
@@ -210,7 +212,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             }}
           >
             <Plus size={18} style={{ color: 'var(--text-secondary)' }} />
-            <span style={{ fontWeight: 500, color: 'var(--text)', fontSize: 'var(--font-sm)' }}>Add New Card</span>
+            <span style={{ fontWeight: 500, color: 'var(--text)', fontSize: 'var(--font-sm)' }}>{t('Add New Card')}</span>
           </button>
 
           <button
@@ -236,7 +238,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             }}
           >
             <Lightbulb size={18} style={{ color: 'var(--text-secondary)' }} />
-            <span style={{ fontWeight: 500, color: 'var(--text)', fontSize: 'var(--font-sm)' }}>Explain a Sentence</span>
+            <span style={{ fontWeight: 500, color: 'var(--text)', fontSize: 'var(--font-sm)' }}>{t('Explain a Sentence')}</span>
           </button>
 
           <button
@@ -260,9 +262,9 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             }}
           >
             <Video size={18} style={{ color: 'var(--text-secondary)' }} />
-            <span style={{ fontWeight: 500, color: 'var(--text)', fontSize: 'var(--font-sm)' }}>Video learning — Coming soon</span>
+            <span style={{ fontWeight: 500, color: 'var(--text)', fontSize: 'var(--font-sm)' }}>{t('Video learning — Coming soon')}</span>
             <span id="video-learning-unavailable" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}>
-              Video learning is temporarily unavailable.
+              {t('Video learning is temporarily unavailable.')}
             </span>
           </button>
         </div>

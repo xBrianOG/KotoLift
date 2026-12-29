@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from '../services/interfaceLanguage';
 import { useState, useEffect, useRef } from 'react'
 import {
   initSettings,
@@ -30,6 +31,7 @@ const PRESET_BACKGROUNDS = [
 ]
 
 export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }: { onBack?: () => void; onSignOut?: () => void; settings?: LearningSettings | null; userName?: string } = {}) {
+  const { language, setLanguage, t } = useInterfaceLanguage();
   const [settings, setSettings] = useState<LearningSettings | null>(initialSettings ?? getLearningSettings())
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [reminderMessage,setReminderMessage]=useState('')
@@ -45,7 +47,7 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }:
   }, [initialSettings])
 
   if (!settings) {
-    return <div className="screen flex-center" style={{ minHeight: '60vh' }}><p className="text-secondary">Loading settings…</p></div>
+    return <div className="screen flex-center" style={{ minHeight: '60vh' }}><p className="text-secondary">{t('Loading settings…')}</p></div>
   }
 
   const handleQuizSizeChange = async (size: number) => {
@@ -118,27 +120,32 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }:
               borderRadius: 'var(--radius-round)'
             }}
           >
-            ← Back
+            {t('← Back')}
           </button>
         )}
-        <h1 className="text-2xl font-bold">Settings</h1>
+        <h1 className="text-2xl font-bold">{t('Settings')}</h1>
       </div>
+
+      <section className="card mb-xl" aria-label={t('Interface language')}>
+        <div className="flex-between"><label htmlFor="interface-language" className="font-medium">{t('Interface language / 表示言語')}</label><select id="interface-language" aria-label={t('Interface language')} value={language} onChange={event=>setLanguage(event.target.value==='ja'?'ja':'en')}><option value="en" lang="en">English</option><option value="ja" lang="ja">日本語</option></select></div>
+        <p className="settings-note">{t('The interface language is saved on this device. Your learning languages stay unchanged.')}</p>
+      </section>
 
       {/* Reminders Section */}
       <div className="card mb-xl p-0 overflow-hidden">
-        <div className="px-md py-sm bg-surface font-semibold text-sm text-secondary border-b border-border">Reminders</div>
+        <div className="px-md py-sm bg-surface font-semibold text-sm text-secondary border-b border-border">{t('Reminders')}</div>
         <div className="flex-col divide-y divide-border">
           <div className="flex-between p-md">
-            <span className="font-medium">Daily Reminder</span>
-            <button type="button" role="switch" aria-label="Daily reminder" aria-checked={nativeReminders&&settings.dailyReminderEnabled} onClick={handleReminderToggle} className="settings-toggle" disabled={!nativeReminders||reminderBusy}><span/></button>
+            <span className="font-medium">{t('Daily Reminder')}</span>
+            <button type="button" role="switch" aria-label={t('Daily reminder')} aria-checked={nativeReminders&&settings.dailyReminderEnabled} onClick={handleReminderToggle} className="settings-toggle" disabled={!nativeReminders||reminderBusy}><span/></button>
           </div>
-          {!nativeReminders&&<p className="settings-note">Daily notifications require the installed native app. Web reminders are not available.</p>}
-          {reminderMessage&&<p role="alert" className="settings-note">{reminderMessage}</p>}
+          {!nativeReminders&&<p className="settings-note">{t('Daily notifications require the installed native app. Web reminders are not available.')}</p>}
+          {reminderMessage&&<p role="alert" className="settings-note">{t(reminderMessage)}</p>}
           {nativeReminders&&settings.dailyReminderEnabled && (
             <div className="flex-between p-md animate-slide-down">
-              <span className="font-medium text-secondary">Reminder Time</span>
+              <span className="font-medium text-secondary">{t('Reminder Time')}</span>
               <input
-                type="time" aria-label="Reminder time" disabled={reminderBusy}
+                type="time" aria-label={t('Reminder time')} disabled={reminderBusy}
                 value={settings.dailyReminderTime}
                 onChange={(e) => handleReminderTimeChange(e.target.value)}
                 className="bg-transparent border-none text-secondary font-medium cursor-pointer outline-none text-right"
@@ -150,10 +157,10 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }:
 
       {/* Quiz Section */}
       <div className="card mb-xl p-0 overflow-hidden">
-        <div className="px-md py-sm bg-surface font-semibold text-sm text-secondary border-b border-border">Quiz</div>
+        <div className="px-md py-sm bg-surface font-semibold text-sm text-secondary border-b border-border">{t('Quiz')}</div>
         <div className="flex-col divide-y divide-border">
           <div className="flex-between p-md">
-            <span className="font-medium">Questions per session</span>
+            <span className="font-medium">{t('Questions per session')}</span>
             <div className="flex-center gap-xs">
               {[5, 10, 15].map(size => (
                 <button
@@ -171,37 +178,37 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }:
 
       {/* Learning Section */}
       <div className="card mb-xl p-0 overflow-hidden">
-        <div className="px-md py-sm bg-surface font-semibold text-sm text-secondary border-b border-border">Learning</div>
+        <div className="px-md py-sm bg-surface font-semibold text-sm text-secondary border-b border-border">{t('Learning')}</div>
         <div className="flex-col divide-y divide-border">
           <div className="flex-between p-md">
-            <label htmlFor="native-language" className="font-medium">My Language / 母語</label>
+            <label htmlFor="native-language" className="font-medium">{t('My Language / 母語')}</label>
             <select id="native-language"
               value={settings.nativeLang}
               onChange={(e) => handleNativeLangChange(e.target.value as NativeLanguage)}
               className="bg-transparent border-none text-secondary text-right font-medium cursor-pointer outline-none"
             >
-              <option value="en">English</option>
+              <option value="en">{t('English')}</option>
               <option value="es">Español</option>
               <option value="ja">日本語</option>
             </select>
           </div>
-          <div className="flex-between p-md"><label htmlFor="target-language" className="font-medium">Learning language / 学習する言語</label><select id="target-language" value={settings.secondaryLang===settings.nativeLang?(settings.nativeLang==='en'?'ja':'en'):settings.secondaryLang} onChange={async e=>{await setSecondaryLang(e.target.value as NativeLanguage);setSettings(getLearningSettings());}}>{(['en','ja','es'] as const).filter(l=>l!==settings.nativeLang).map(l=><option key={l} value={l}>{l==='en'?'English':l==='ja'?'日本語':'Español'}</option>)}</select></div>
+          <div className="flex-between p-md"><label htmlFor="target-language" className="font-medium">{t('Learning language / 学習する言語')}</label><select id="target-language" value={settings.secondaryLang===settings.nativeLang?(settings.nativeLang==='en'?'ja':'en'):settings.secondaryLang} onChange={async e=>{await setSecondaryLang(e.target.value as NativeLanguage);setSettings(getLearningSettings());}}>{(['en','ja','es'] as const).filter(l=>l!==settings.nativeLang).map(l=><option key={l} value={l}>{l==='en'?'English':l==='ja'?'日本語':'Español'}</option>)}</select></div>
           <div className="flex-between p-md">
-            <span className="font-medium">Learning Mode</span>
+            <span className="font-medium">{t('Learning Mode')}</span>
             <select
               value={settings.learningMode}
               onChange={(e) => handleLearningModeChange(e.target.value as LearningMode)}
               className="bg-transparent border-none text-secondary text-right font-medium cursor-pointer outline-none"
             >
-              <option value="passive">Source → Native</option>
-              <option value="active">Native → Source</option>
-              <option value="mixed">Mixed</option>
+              <option value="passive">{t('Source → Native')}</option>
+              <option value="active">{t('Native → Source')}</option>
+              <option value="mixed">{t('Mixed')}</option>
             </select>
           </div>
           <div className="flex-between p-md" style={{ opacity: 0.65 }}>
             <div>
-              <span className="font-medium">Video transcription — Coming soon</span>
-              <p className="text-xs text-secondary mt-xs">Video learning is temporarily unavailable.</p>
+              <span className="font-medium">{t('Video transcription — Coming soon')}</span>
+              <p className="text-xs text-secondary mt-xs">{t('Video learning is temporarily unavailable.')}</p>
             </div>
             <select
               value={settings.preferWhisper ? 'whisper' : 'captions'}
@@ -210,24 +217,24 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }:
               className="bg-transparent border-none text-secondary text-right font-medium outline-none"
               style={{ cursor: 'not-allowed' }}
             >
-              <option value="captions">Prefer YouTube Captions</option>
-              <option value="whisper">Always use Whisper</option>
+              <option value="captions">{t('Prefer YouTube Captions')}</option>
+              <option value="whisper">{t('Always use Whisper')}</option>
             </select>
           </div>
           <div className="flex-between p-md">
             <div>
-              <span className="font-medium">TTS Voice</span>
-              <p className="text-xs text-secondary mt-xs">Auto speaks the card's target language</p>
+              <span className="font-medium">{t('TTS Voice')}</span>
+              <p className="text-xs text-secondary mt-xs">{t("Auto speaks the card's target language")}</p>
             </div>
             <select
               value={settings.preferredTTSLang}
               onChange={(e) => handlePreferredTTSLangChange(e.target.value as TTSLanguage)}
               className="bg-transparent border-none text-secondary text-right font-medium cursor-pointer outline-none"
             >
-              <option value="auto">Auto</option>
-              <option value="en">English</option>
-              <option value="ja">Japanese</option>
-              <option value="es">Spanish</option>
+              <option value="auto">{t('Auto')}</option>
+              <option value="en">{t('English')}</option>
+              <option value="ja">{t('Japanese')}</option>
+              <option value="es">{t('Spanish')}</option>
             </select>
           </div>
         </div>
@@ -235,7 +242,7 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }:
 
       {/* Background Section */}
       <div className="card mb-xl p-0 overflow-hidden">
-        <div className="px-md py-sm bg-surface font-semibold text-sm text-secondary border-b border-border">Custom Background</div>
+        <div className="px-md py-sm bg-surface font-semibold text-sm text-secondary border-b border-border">{t('Custom Background')}</div>
         <div className="p-md flex-col gap-md">
           {/* Preview */}
           <div 
@@ -252,31 +259,31 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }:
           >
             {settings.customBackground ? (
               <span className="font-semibold" style={{ color: settings.glassEnabled ? 'var(--text)' : 'var(--text)' }}>
-                Background Active
+                {t('Background Active')}
               </span>
             ) : (
-              <span className="text-secondary">No background selected</span>
+              <span className="text-secondary">{t('No background selected')}</span>
             )}
           </div>
 
           {/* Glass Toggle */}
           <div className="flex-between items-center">
             <div>
-              <span className="font-medium">Glass Effect</span>
-              <p className="text-xs text-secondary mt-xs">Frosted glass on cards</p>
+              <span className="font-medium">{t('Glass Effect')}</span>
+              <p className="text-xs text-secondary mt-xs">{t('Frosted glass on cards')}</p>
             </div>
-            <button type="button" role="switch" aria-label="Glass effect" aria-checked={settings.glassEnabled} onClick={handleGlassToggle} className="settings-toggle"><span/></button>
+            <button type="button" role="switch" aria-label={t('Glass effect')} aria-checked={settings.glassEnabled} onClick={handleGlassToggle} className="settings-toggle"><span/></button>
           </div>
 
           {/* Preset Backgrounds */}
           <div>
-            <span className="font-medium block mb-sm">Presets</span>
+            <span className="font-medium block mb-sm">{t('Presets')}</span>
             <div className="settings-preset-grid">
               {PRESET_BACKGROUNDS.map(preset => (
                 <button
                   key={preset.id}
                   onClick={() => handleBackgroundSelect(preset.class)}
-                  className={`settings-preset ${preset.class}`} aria-label={preset.name} aria-pressed={settings.customBackground===preset.class} title={preset.name}
+                  className={`settings-preset ${preset.class}`} aria-label={t(preset.name)} aria-pressed={settings.customBackground===preset.class} title={t(preset.name)}
                 >
 
                 </button>
@@ -286,7 +293,7 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }:
 
           {/* Upload Custom Image */}
           <div>
-            <span className="font-medium block mb-sm">Custom</span>
+            <span className="font-medium block mb-sm">{t('Custom')}</span>
             <input
               type="file"
               ref={fileInputRef}
@@ -298,14 +305,14 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }:
               onClick={() => fileInputRef.current?.click()}
               className="btn btn-secondary btn-full"
             >
-              Choose from Device
+              {t('Choose from Device')}
             </button>
             {settings.customBackground && !settings.customBackground.startsWith('bg-') && (
               <button
                 onClick={() => handleBackgroundSelect(null)}
                 className="btn btn-subtle btn-full mt-sm"
               >
-                Remove
+                {t('Remove')}
               </button>
             )}
           </div>
@@ -315,7 +322,7 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }:
             onClick={() => handleBackgroundSelect(null)}
             className={`btn w-full ${!settings.customBackground ? 'bg-accent text-white' : 'bg-surface text-secondary'}`}
           >
-            No Background
+            {t('No Background')}
           </button>
         </div>
       </div>
@@ -331,7 +338,7 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }:
           className="btn btn-secondary btn-full"
           style={{ borderColor: 'var(--danger-hover)', color: 'var(--danger)' }}
         >
-          Sign Out
+          {t('Sign Out')}
         </button>
       </div>
     </div>
@@ -339,6 +346,7 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }:
 }
 
 function DataSection() {
+  const { t } = useInterfaceLanguage();
   const [exporting, setExporting] = useState(false)
   const [importing, setImporting] = useState(false)
   const [importMsg, setImportMsg] = useState<string | null>(null)
@@ -391,9 +399,9 @@ function DataSection() {
           console.error('Failed to import card:', err)
         }
       }
-      setImportMsg(`✓ Imported ${added} new cards`)
+      setImportMsg(t('✓ Imported {count} new cards',{count:added}))
     } catch (err) {
-      setImportMsg(`✗ ${err instanceof Error ? err.message : 'Import failed'}`)
+      setImportMsg(`✗ ${t(err instanceof Error ? err.message : 'Import failed')}`)
     } finally {
       setImporting(false)
       e.target.value = ''
@@ -402,23 +410,23 @@ function DataSection() {
 
   return (
     <div className="card mb-xl p-0 overflow-hidden">
-      <div className="px-md py-sm bg-surface font-semibold text-sm text-secondary border-b border-border">Data</div>
+      <div className="px-md py-sm bg-surface font-semibold text-sm text-secondary border-b border-border">{t('Data')}</div>
       <div className="flex-col divide-y divide-border">
         <div className="flex-between p-md">
-          <span className="font-medium">Export Cards</span>
+          <span className="font-medium">{t('Export Cards')}</span>
           <button
             onClick={handleExport}
             disabled={exporting}
             className="text-sm font-semibold text-accent cursor-pointer bg-transparent border-none"
           >
-            {exporting ? 'Exporting…' : 'Export JSON'}
+            {t(exporting ? 'Exporting…' : 'Export JSON')}
           </button>
         </div>
         <div className="flex-col p-md gap-xs">
           <div className="flex-between">
-            <span className="font-medium">Import Cards</span>
+            <span className="font-medium">{t('Import Cards')}</span>
             <label className="text-sm font-semibold text-accent cursor-pointer" style={{ opacity: importing ? 0.5 : 1 }}>
-              {importing ? 'Importing…' : 'Choose File'}
+              {t(importing ? 'Importing…' : 'Choose File')}
               <input type="file" accept=".json" style={{ display: 'none' }} onChange={handleImport} disabled={importing} />
             </label>
           </div>
@@ -430,8 +438,9 @@ function DataSection() {
 }
 
 function LegacyDeviceSection(){
+  const { t } = useInterfaceLanguage();
   const [available,setAvailable]=useState(false);const [message,setMessage]=useState('');const [busy,setBusy]=useState(false);
   useEffect(()=>{void legacyDeviceAvailable().then(setAvailable).catch(()=>undefined)},[]);
   if(!available&&!message)return null;
-  return <section className="card mb-xl"><h2 className="font-semibold mb-sm">Previous device progress</h2>{available&&<><p className="text-secondary text-sm mb-md">This device has older locally saved streak, stars or learning preferences that were not assigned to an account. Restore only if they belong to the account you are signed into. The original archive is retained.</p><button className="btn btn-secondary btn-full" disabled={busy} onClick={async()=>{if(!window.confirm('Are these older device settings and study statistics yours? Restore them to this account?'))return;setBusy(true);try{await restoreLegacyDeviceProgress();setAvailable(false);setMessage('Saved for sync. Your original device archive is preserved.');}catch(e){setMessage(e instanceof Error?e.message:'Could not restore the archive.');}finally{setBusy(false);}}}>{busy?'Restoring…':'Restore my previous progress'}</button></>}{message&&<p role="status" className="text-secondary text-sm mt-sm">{message}</p>}</section>
+  return <section className="card mb-xl"><h2 className="font-semibold mb-sm">{t('Previous device progress')}</h2>{available&&<><p className="text-secondary text-sm mb-md">{t('This device has older locally saved streak, stars or learning preferences that were not assigned to an account. Restore only if they belong to the account you are signed into. The original archive is retained.')}</p><button className="btn btn-secondary btn-full" disabled={busy} onClick={async()=>{if(!window.confirm(t('Are these older device settings and study statistics yours? Restore them to this account?')))return;setBusy(true);try{await restoreLegacyDeviceProgress();setAvailable(false);setMessage('Saved for sync. Your original device archive is preserved.');}catch(e){setMessage(e instanceof Error?e.message:'Could not restore the archive.');}finally{setBusy(false);}}}>{t(busy?'Restoring…':'Restore my previous progress')}</button></>}{message&&<p role="status" className="text-secondary text-sm mt-sm">{t(message)}</p>}</section>
 }

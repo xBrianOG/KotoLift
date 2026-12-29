@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from '../services/interfaceLanguage';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { getAllCards, deleteCard, updateCard, filterCards, deriveTags } from '../services/cards';
@@ -19,6 +20,7 @@ function Dropdown({
   onChange: (keys: string[]) => void;
   multiple?: boolean;
 }) {
+  const { t } = useInterfaceLanguage();
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -80,7 +82,7 @@ function Dropdown({
         }}
       >
         <span style={{ fontSize: 'var(--font-sm)' }}>
-          {label}: {selectedLabels || 'All'}
+          {label}: {selectedLabels || t('All')}
         </span>
         <ChevronDown size={14} />
       </button>
@@ -159,6 +161,7 @@ function Dropdown({
 }
 
 export function CardListScreen({ onExplain }: { onExplain?: (card: Card) => void } = {}) {
+  const { t } = useInterfaceLanguage();
   const [allCards, setAllCards] = useState<Card[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasLoaded, setHasLoaded] = useState(false);
@@ -240,13 +243,13 @@ export function CardListScreen({ onExplain }: { onExplain?: (card: Card) => void
           color: 'var(--text)',
           marginBottom: 'var(--space-xs)'
         }}>
-          My Cards
+          {t('My Cards')}
         </h1>
         <p style={{ 
           fontSize: 'var(--font-sm)', 
           color: 'var(--text-tertiary)' 
         }}>
-          {hasLoaded ? `${cards.length} cards` : 'Loading cards'}
+          {hasLoaded ? t('{count} cards',{count:cards.length}) : t('Loading cards')}
         </p>
       </div>
 
@@ -267,7 +270,7 @@ export function CardListScreen({ onExplain }: { onExplain?: (card: Card) => void
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search cards..."
+            placeholder={t('Search cards...')}
             style={{
               flex: 1,
               border: 'none',
@@ -282,9 +285,9 @@ export function CardListScreen({ onExplain }: { onExplain?: (card: Card) => void
         {tags.length > 0 && (
           <>
             <Dropdown
-              label="Category"
+              label={t('Category')}
               options={[
-                { key: 'all', label: 'All Categories' },
+                { key: 'all', label: t('All Categories') },
                 ...tags.map(t => ({ key: t, label: t }))
               ]}
               selected={selectedTags}
@@ -299,11 +302,11 @@ export function CardListScreen({ onExplain }: { onExplain?: (card: Card) => void
               multiple={true}
             />
             <Dropdown
-              label="Secondary"
+              label={t('Secondary')}
             options={[
-              { key: 'ja', label: 'Japanese' },
-              { key: 'en', label: 'English' },
-              { key: 'es', label: 'Spanish' },
+              { key: 'ja', label: t('Japanese') },
+              { key: 'en', label: t('English') },
+              { key: 'es', label: t('Spanish') },
             ]}
             selected={[secondaryLang]}
             onChange={(vals) => vals[0] && handleSecondaryLangChange(vals[0] as SecondaryLanguage)}
@@ -326,9 +329,9 @@ export function CardListScreen({ onExplain }: { onExplain?: (card: Card) => void
           color: 'var(--danger)',
           fontSize: 'var(--font-sm)'
         }}>
-          <span>{error}</span>
+          <span>{t(error)}</span>
           <button className="btn btn-secondary" onClick={loadCards} disabled={loading}>
-            Retry
+            {t('Retry')}
           </button>
         </div>
       )}
@@ -340,7 +343,7 @@ export function CardListScreen({ onExplain }: { onExplain?: (card: Card) => void
           padding: 'var(--space-3xl)',
           color: 'var(--text-tertiary)'
         }}>
-          <p style={{ fontSize: 'var(--font-base)' }}>Loading your cards...</p>
+          <p style={{ fontSize: 'var(--font-base)' }}>{t('Loading your cards...')}</p>
         </div>
       ) : error && !hasLoaded ? (
         <div style={{
@@ -348,9 +351,9 @@ export function CardListScreen({ onExplain }: { onExplain?: (card: Card) => void
           padding: 'var(--space-3xl)',
           color: 'var(--text-tertiary)'
         }}>
-          <p style={{ fontSize: 'var(--font-base)', color: 'var(--danger)', marginBottom: 'var(--space-md)' }}>{error}</p>
+          <p style={{ fontSize: 'var(--font-base)', color: 'var(--danger)', marginBottom: 'var(--space-md)' }}>{t(error)}</p>
           <button className="btn btn-secondary" onClick={loadCards} disabled={loading}>
-            Retry
+            {t('Retry')}
           </button>
         </div>
       ) : cards.length === 0 ? (
@@ -359,7 +362,7 @@ export function CardListScreen({ onExplain }: { onExplain?: (card: Card) => void
           padding: 'var(--space-3xl)',
           color: 'var(--text-tertiary)'
         }}>
-          <p style={{ fontSize: 'var(--font-base)' }}>No cards found</p>
+          <p style={{ fontSize: 'var(--font-base)' }}>{t('No cards found')}</p>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -435,7 +438,7 @@ export function CardListScreen({ onExplain }: { onExplain?: (card: Card) => void
                       onClick={() => onExplain(card)}
                       className="btn btn-subtle"
                       style={{ padding: 'var(--space-xs)' }}
-                      title="Explain"
+                      title={t('Explain')}
                     >
                       <Info size={16} />
                     </button>
@@ -444,7 +447,7 @@ export function CardListScreen({ onExplain }: { onExplain?: (card: Card) => void
                     onClick={() => setEditingCard(card)}
                     className="btn btn-subtle"
                     style={{ padding: 'var(--space-xs)' }}
-                    title="Edit"
+                    title={t('Edit')}
                   >
                     <Edit2 size={16} />
                   </button>
@@ -452,7 +455,7 @@ export function CardListScreen({ onExplain }: { onExplain?: (card: Card) => void
                     onClick={() => setDeleteTarget(card)}
                     className="btn btn-subtle"
                     style={{ padding: 'var(--space-xs)', color: 'var(--danger)' }}
-                    title="Delete"
+                    title={t('Delete')}
                   >
                     <Trash2 size={16} />
                   </button>
@@ -503,7 +506,7 @@ export function CardListScreen({ onExplain }: { onExplain?: (card: Card) => void
               marginBottom: 'var(--space-sm)',
               color: 'var(--text)'
             }}>
-              Delete card?
+              {t('Delete card?')}
             </h3>
             <p style={{ 
               color: 'var(--text-secondary)', 
@@ -517,13 +520,13 @@ export function CardListScreen({ onExplain }: { onExplain?: (card: Card) => void
                 className="btn btn-secondary btn-full"
                 onClick={() => setDeleteTarget(null)}
               >
-                Cancel
+                {t('Cancel')}
               </button>
               <button
                 className="btn btn-danger btn-full"
                 onClick={() => handleDelete(deleteTarget)}
               >
-                Delete
+                {t('Delete')}
               </button>
             </div>
           </div>
@@ -541,6 +544,7 @@ interface EditCardModalProps {
 }
 
 function EditCardModal({ card, onSave, onClose }: EditCardModalProps) {
+  const { t } = useInterfaceLanguage();
   const sourceLang = card.sourceLang || 'ja';
   const [sourceText, setSourceText] = useState(getCardSourceText(card));
   const [enText, setEnText] = useState(getCardTranslation(card, 'en') || '');
@@ -598,7 +602,7 @@ function EditCardModal({ card, onSave, onClose }: EditCardModalProps) {
           justifyContent: 'space-between',
           marginBottom: 'var(--space-xl)'
         }}>
-          <h2 style={{ fontWeight: 600, fontSize: 'var(--font-lg)' }}>Edit Card</h2>
+          <h2 style={{ fontWeight: 600, fontSize: 'var(--font-lg)' }}>{t('Edit Card')}</h2>
           <button className="btn btn-subtle" onClick={onClose} style={{ padding: 'var(--space-xs)' }}>
             <X size={20} />
           </button>
@@ -612,7 +616,7 @@ function EditCardModal({ card, onSave, onClose }: EditCardModalProps) {
               color: 'var(--text-secondary)',
               marginBottom: 'var(--space-xs)'
             }}>
-              {sourceLang.toUpperCase()} (Source)
+              {sourceLang.toUpperCase()}{t(' (Source)')}
             </label>
             <textarea
               value={sourceText}
@@ -686,13 +690,13 @@ function EditCardModal({ card, onSave, onClose }: EditCardModalProps) {
               color: 'var(--text-secondary)',
               marginBottom: 'var(--space-xs)'
             }}>
-              Tags
+              {t('Tags')}
             </label>
             <input
               type="text"
               value={tags}
               onChange={(e) => setTags(e.target.value)}
-              placeholder="grammar, n5, verbs..."
+              placeholder={t('grammar, n5, verbs...')}
               style={{ width: '100%' }}
             />
           </div>
@@ -704,7 +708,7 @@ function EditCardModal({ card, onSave, onClose }: EditCardModalProps) {
               color: 'var(--text-secondary)',
               marginBottom: 'var(--space-xs)'
             }}>
-              Notes
+              {t('Notes')}
             </label>
             <textarea
               value={notes}
@@ -721,10 +725,10 @@ function EditCardModal({ card, onSave, onClose }: EditCardModalProps) {
           marginTop: 'var(--space-xl)' 
         }}>
           <button className="btn btn-secondary btn-full" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </button>
           <button className="btn btn-primary btn-full" onClick={handleSave}>
-            Save
+            {t('Save')}
           </button>
         </div>
       </div>

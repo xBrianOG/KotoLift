@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from '../services/interfaceLanguage';
 import React, { useState, useEffect, useRef, useLayoutEffect } from 'react'
 import { motion, useReducedMotion, type Transition } from 'framer-motion'
 import {
@@ -55,6 +56,7 @@ const libraryItems = [
 ]
 
 export function AppShell({ current, onNavigate, children, userName = 'User', settings }: AppShellProps) {
+  const { language, setLanguage, t } = useInterfaceLanguage();
   const [isCollapsed, setIsCollapsed] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
   
@@ -132,7 +134,7 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
             >
               住友勉強
             </motion.span>
-            <button type="button" className="mobile-drawer-close" aria-label="Close navigation" ref={closeRef} onClick={closeNavigation}><X size={20} /></button>
+            <button type="button" className="mobile-drawer-close" aria-label={t('Close navigation')} ref={closeRef} onClick={closeNavigation}><X size={20} /></button>
           </div>
 
           {/* Divider */}
@@ -146,7 +148,7 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
               return (
                 <button
                   key={item.key}
-                  aria-label={item.label}
+                  aria-label={t(item.label)}
                   aria-current={isActive ? "page" : undefined}
                   className={`sidebar-item-minimal ${isActive ? 'active' : ''}`}
                   onClick={() => {
@@ -160,7 +162,7 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
                     variants={textVariants}
                     transition={transition}
                   >
-                    {item.label}
+                    {t(item.label)}
                   </motion.span>
                 </button>
               )
@@ -176,7 +178,7 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
               return (
                 <button
                   key={item.key}
-                  aria-label={item.label}
+                  aria-label={t(item.label)}
                   aria-current={isActive ? "page" : undefined}
                   className={`sidebar-item-minimal ${isActive ? 'active' : ''}`}
                   onClick={() => {
@@ -190,7 +192,7 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
                     variants={textVariants}
                     transition={transition}
                   >
-                    {item.label}
+                    {t(item.label)}
                   </motion.span>
                 </button>
               )
@@ -202,7 +204,7 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
             <div className="sidebar-divider" />
             
             <button
-              aria-label="Settings"
+              aria-label={t('Settings')}
               aria-current={current === "settings" ? "page" : undefined}
               className={`sidebar-item-minimal ${current === 'settings' ? 'active' : ''}`}
 onClick={() => {
@@ -216,16 +218,16 @@ onClick={() => {
                 variants={textVariants}
                 transition={transition}
               >
-                Settings
+                {t('Settings')}
               </motion.span>
             </button>
 
             {/* User */}
-            <button className="sidebar-user-minimal" type="button" aria-label="Profile" aria-current={current === "profile" ? "page" : undefined} onClick={() => { onNavigate('profile'); setMobileOpen(false) }}>
+            <button className="sidebar-user-minimal" type="button" aria-label={t('Profile')} aria-current={current === "profile" ? "page" : undefined} onClick={() => { onNavigate('profile'); setMobileOpen(false) }}>
               {avatar ? (
                 <img 
                   src={avatar} 
-                  alt="Avatar" 
+                  alt={t('Avatar')}
                   className="sidebar-avatar-minimal"
                   style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }}
                 />
@@ -258,7 +260,7 @@ onClick={() => {
             className="mobile-menu-trigger"
             aria-controls="app-navigation"
             aria-expanded={mobileOpen}
-            aria-label="Open navigation"
+            aria-label={t('Open navigation')}
             onClick={() => setMobileOpen(true)}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: 22, height: 22 }}>
@@ -266,7 +268,7 @@ onClick={() => {
             </svg>
           </button>
           <span className="mobile-header-logo">住友勉強</span>
-          <div style={{ width: 40 }} />
+          <button type="button" className="interface-language-toggle" aria-label={t(language === 'en' ? 'Switch to Japanese' : 'Switch to English')} onClick={() => setLanguage(language === 'en' ? 'ja' : 'en')} lang={language === 'en' ? 'ja' : 'en'}>{language === 'en' ? '日本語' : 'EN'}</button>
         </header>
 
         <main ref={mainRef} className={`main-scroll ${current === "drill" ? "main-scroll--practice" : ""}`}>
@@ -275,7 +277,7 @@ onClick={() => {
       </div>
 
       {/* Mobile Bottom Tab */}
-      <nav inert={mobileOpen} className="bottom-tab" aria-label="Main navigation">
+      <nav inert={mobileOpen} className="bottom-tab" aria-label={t('Main navigation')}>
         {navItems.slice(0, 5).map((item) => {
           const Icon = item.icon
           const isActive = current === item.key
@@ -284,11 +286,11 @@ onClick={() => {
               key={item.key}
               className={`tab-btn ${isActive ? 'active' : ''}`}
               onClick={() => onNavigate(item.key)}
-              aria-label={item.label}
+              aria-label={t(item.label)}
                   aria-current={isActive ? "page" : undefined}
             >
               <Icon size={20} strokeWidth={isActive ? 2 : 1.5} />
-              <span style={{ fontSize: 10, marginTop: 2, fontWeight: isActive ? 600 : 400 }}>{item.key === 'add' ? 'Add' : item.label}</span>
+              <span style={{ fontSize: 10, marginTop: 2, fontWeight: isActive ? 600 : 400 }}>{t(item.key === 'add' ? 'Add' : item.label)}</span>
             </button>
           )
         })}

@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from '../services/interfaceLanguage';
 import type { Card } from '../types';
 
 interface LanguageOption {
@@ -13,6 +14,7 @@ interface LanguagePickerProps {
 }
 
 export function LanguagePicker({ card, onSelect, onClose }: LanguagePickerProps) {
+  const { t } = useInterfaceLanguage();
   const options: LanguageOption[] = [];
 
   if (card.jaText) {
@@ -48,8 +50,8 @@ export function LanguagePicker({ card, onSelect, onClose }: LanguagePickerProps)
         className="card animate-slide-down"
         style={{ width: '100%', maxWidth: '420px', maxHeight: '80vh', overflow: 'auto' }}
       >
-        <h3 className="text-lg font-bold mb-md">Explain which language?</h3>
-        <p className="text-secondary text-sm mb-lg">Choose a sentence from this card to explain.</p>
+        <h3 className="text-lg font-bold mb-md">{t('Explain which language?')}</h3>
+        <p className="text-secondary text-sm mb-lg">{t('Choose a sentence from this card to explain.')}</p>
         <div className="flex-col gap-sm">
           {options.map(opt => (
             <button
@@ -59,7 +61,7 @@ export function LanguagePicker({ card, onSelect, onClose }: LanguagePickerProps)
               style={{ padding: 'var(--space-md)' }}
             >
               <span className="lang-badge mr-sm">{opt.lang.toUpperCase()}</span>
-              <span className="text-base">{opt.label}</span>
+              <span className="text-base">{t(opt.label)}</span>
             </button>
           ))}
         </div>
@@ -67,7 +69,7 @@ export function LanguagePicker({ card, onSelect, onClose }: LanguagePickerProps)
           onClick={onClose}
           className="btn btn-subtle btn-full mt-md"
         >
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </div>

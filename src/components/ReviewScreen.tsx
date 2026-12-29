@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from '../services/interfaceLanguage';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { getDueReviewStates, rateReview, getMixedReviewStates, getPracticeReviewStates, getMixedPracticeReviewStates } from '../services/review';
 import { getLearningSettings } from '../services/settings';
@@ -19,6 +20,7 @@ const DIRECTIONS: { value: ReviewDirection; label: string; from: Language; to: L
 ];
 
 export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNavigateHome?: ()=>void }>= ({ onExplain, onNavigateHome }) => {
+  const { t } = useInterfaceLanguage();
   const [direction, setDirection] = useState<ReviewDirection>(DIRECTIONS.find(d=>d.value===localStorage.getItem(`review.direction:${currentStudyOwner() || 'guest'}`))?.value || 'ja-en');
   const [practiceMode, setPracticeMode] = useState(false);
   const [cards, setCards] = useState<Array<ReviewState & { card: Card }>>([]);
@@ -196,7 +198,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
             marginBottom: 'var(--space-md)',
             color: 'var(--text)'
           }}>
-            Session Complete
+            {t('Session Complete')}
           </h2>
           <div style={{ marginBottom: 'var(--space-lg)' }}>
             <Stars count={stars} />
@@ -206,7 +208,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
             marginBottom: 'var(--space-xl)',
             fontSize: 'var(--font-sm)'
           }}>
-            {practiceMode ? 'Great practice session!' : 'You reviewed all due cards.'}
+            {t(practiceMode ? 'Great practice session!' : 'You reviewed all due cards.')}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
             <button 
@@ -219,13 +221,13 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
                 loadCards(); 
               }}
             >
-              Continue Learning
+              {t('Continue Learning')}
             </button>
             <button 
               className="btn btn-secondary btn-lg btn-full" 
               onClick={onNavigateHome ?? (() => {})}
             >
-              Back to Home
+              {t('Back to Home')}
             </button>
           </div>
         </div>
@@ -245,7 +247,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
         justifyContent: 'center',
         zIndex: 200
       }}>
-        <div className="review-wait-state"><p role="status" style={{ color: 'var(--text-secondary)' }}>Loading your cards...</p>{onNavigateHome && <button className="btn btn-secondary" onClick={onNavigateHome}>Back to home</button>}</div>
+        <div className="review-wait-state"><p role="status" style={{ color: 'var(--text-secondary)' }}>{t('Loading your cards...')}</p>{onNavigateHome && <button className="btn btn-secondary" onClick={onNavigateHome}>{t('Back to home')}</button>}</div>
       </div>
     );
   }
@@ -263,17 +265,17 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
         padding: 'var(--space-xl)'
       }}>
         <div style={{ textAlign: 'center', maxWidth: 320 }}>
-          <p role="alert" style={{ color: 'var(--danger)', marginBottom: 'var(--space-md)' }}>{loadError}</p>
+          <p role="alert" style={{ color: 'var(--danger)', marginBottom: 'var(--space-md)' }}>{t(loadError)}</p>
           {sessionExpired ? (
             <button className="btn btn-secondary" onClick={handleSignInAgain}>
-              Sign in again
+              {t('Sign in again')}
             </button>
           ) : (
             <button className="btn btn-secondary" onClick={loadCards} disabled={loading}>
-              Retry
+              {t('Retry')}
             </button>
           )}
-          {onNavigateHome && <div style={{ marginTop: 'var(--space-md)' }}><button className="btn btn-secondary" onClick={onNavigateHome}>Back to home</button></div>}
+          {onNavigateHome && <div style={{ marginTop: 'var(--space-md)' }}><button className="btn btn-secondary" onClick={onNavigateHome}>{t('Back to home')}</button></div>}
         </div>
       </div>
     );
@@ -300,14 +302,14 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
         }}>
           <button 
             className="btn btn-subtle"
-            aria-label="Close review"
+            aria-label={t('Close review')}
             onClick={onNavigateHome ?? (() => {})}
           >
             <X size={20} />
           </button>
           <select 
             value={direction} 
-            aria-label="Review language direction"
+            aria-label={t('Review language direction')}
             disabled={ratingBusy}
             onChange={(e) => { 
               const val = e.target.value as ReviewDirection; 
@@ -323,7 +325,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
             }}
           >
             {DIRECTIONS.map(d => (
-              <option key={d.value} value={d.value}>{d.label}</option>
+              <option key={d.value} value={d.value}>{t(d.label)}</option>
             ))}
           </select>
         </div>
@@ -340,21 +342,21 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
             {loadError ? (
               <>
                 <p style={{ color: 'var(--danger)', fontSize: 'var(--font-sm)', marginBottom: 'var(--space-lg)' }}>
-                  {loadError}
+                  {t(loadError)}
                 </p>
                 {sessionExpired ? (
                   <button className="btn btn-secondary" onClick={handleSignInAgain}>
-                    Sign in again
+                    {t('Sign in again')}
                   </button>
                 ) : (
                   <button className="btn btn-secondary" onClick={loadCards} disabled={loading}>
-                    Retry
+                    {t('Retry')}
                   </button>
                 )}
               </>
             ) : loading ? (
               <p style={{ color: 'var(--text-tertiary)', fontSize: 'var(--font-sm)' }}>
-                Loading your cards...
+                {t('Loading your cards...')}
               </p>
             ) : (
               <>
@@ -364,20 +366,20 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
                   color: 'var(--text)',
                   marginBottom: 'var(--space-sm)'
                 }}>
-                  All caught up!
+                  {t('All caught up!')}
                 </p>
                 <p style={{ 
                   color: 'var(--text-tertiary)', 
                   fontSize: 'var(--font-sm)',
                   marginBottom: 'var(--space-lg)'
                 }}>
-                  No cards due for this direction right now.
+                  {t('No cards due for this direction right now.')}
                 </p>
                 <button
                   className="btn btn-secondary"
                   onClick={() => setPracticeMode(true)}
                 >
-                  Practice Mode
+                  {t('Practice Mode')}
                 </button>
               </>
             )}
@@ -417,14 +419,14 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
           alignItems: 'center',
           gap: 'var(--space-md)'
         }}>
-          <span>{loadError}</span>
+          <span>{t(loadError)}</span>
           {sessionExpired ? (
             <button className="btn btn-secondary" onClick={handleSignInAgain}>
-              Sign in again
+              {t('Sign in again')}
             </button>
           ) : (
             <button className="btn btn-secondary" onClick={loadCards} disabled={loading}>
-              Retry
+              {t('Retry')}
             </button>
           )}
         </div>
@@ -439,14 +441,14 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
       }}>
         <button 
           className="btn btn-subtle"
-          aria-label="Close review"
+          aria-label={t('Close review')}
           onClick={onNavigateHome ?? (() => {})}
           style={{ padding: 'var(--space-sm)' }}
         >
           <X size={20} />
         </button>
         
-        <div style={{ 
+        <div className="review-header-controls" style={{
           display: 'flex', 
           alignItems: 'center', 
           gap: 'var(--space-md)' 
@@ -461,7 +463,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
           
           <select 
             value={direction} 
-            aria-label="Review language direction"
+            aria-label={t('Review language direction')}
             disabled={ratingBusy}
             onChange={(e) => { 
               const val = e.target.value as ReviewDirection; 
@@ -478,7 +480,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
             }}
           >
             {DIRECTIONS.map(d => (
-              <option key={d.value} value={d.value}>{d.label}</option>
+              <option key={d.value} value={d.value}>{t(d.label)}</option>
             ))}
           </select>
 
@@ -489,7 +491,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
             aria-pressed={practiceMode}
             style={{ padding: 'var(--space-xs) var(--space-sm)', fontSize: 'var(--font-xs)' }}
           >
-            Practice
+            {t('Practice')}
           </button>
         </div>
       </div>
@@ -544,7 +546,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
             <span className="lang-badge" style={{ marginBottom: 'var(--space-md)', display: 'inline-block' }}>
               {promptLang.toUpperCase()}
             </span>
-            <p style={{
+            <p lang={promptLang} style={{
               fontSize: 'clamp(1.5rem, 5vw, 2.5rem)',
               fontWeight: 500,
               color: 'var(--text)',
@@ -564,7 +566,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
               <span className="lang-badge" style={{ marginBottom: 'var(--space-md)', display: 'inline-block' }}>
                 {answerLang.toUpperCase()}
               </span>
-              <p style={{
+              <p lang={answerLang} style={{
                 fontSize: 'clamp(1.25rem, 4vw, 1.75rem)',
                 color: 'var(--text-secondary)',
                 lineHeight: 1.4,
@@ -608,13 +610,13 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
                   className="btn btn-subtle"
                   style={{ marginTop: 'var(--space-lg)' }}
                 >
-                  Explain
+                  {t('Explain')}
                 </button>
               )}
             </div>
           )}
 
-          <button type="button" className="btn btn-secondary" style={{ marginTop: 'var(--space-xl)' }} aria-expanded={showAnswer} disabled={ratingBusy || loading} onClick={() => setShowAnswer(value => !value)}>{showAnswer ? 'Hide answer' : 'Tap to reveal'}</button>
+          <button type="button" className="btn btn-secondary" style={{ marginTop: 'var(--space-xl)' }} aria-expanded={showAnswer} disabled={ratingBusy || loading} onClick={() => setShowAnswer(value => !value)}>{t(showAnswer ? 'Hide answer' : 'Tap to reveal')}</button>
         </div>
       </div>
 
@@ -628,7 +630,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
             background: 'var(--surface)'
           }}
         >
-          {ratingError && <p role="alert" className="review-rating-error">{ratingError}</p>}
+          {ratingError && <p role="alert" className="review-rating-error">{t(ratingError)}</p>}
           <div className="review-rating-buttons" style={{
             display: 'grid', 
             gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
@@ -642,7 +644,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
               onClick={(e) => { e.stopPropagation(); handleRate('again'); }}
             >
               <RotateCcw size={18} />
-              Again
+              {t('Again')}
             </button>
             <button 
               className="btn btn-warning btn-lg" 
@@ -650,7 +652,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
               onClick={(e) => { e.stopPropagation(); handleRate('good'); }}
             >
               <Check size={18} />
-              Good
+              {t('Good')}
             </button>
             <button 
               className="btn btn-success btn-lg" 
@@ -658,7 +660,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
               onClick={(e) => { e.stopPropagation(); handleRate('easy'); }}
             >
               <Zap size={18} />
-              Easy
+              {t('Easy')}
             </button>
           </div>
         </div>

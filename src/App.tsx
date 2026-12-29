@@ -21,6 +21,7 @@ import { isLoggedIn, clearAuth, devLogin, isDevMode, getStoredUser } from "./ser
 import { initSettings, clearSettingsCache, type LearningSettings } from "./services/settings";
 import { currentStudyOwner, scheduleStudySync } from "./services/studySync";
 import { cancelDailyNotification } from "./services/notifications";
+import { InterfaceLanguageProvider } from "./services/interfaceLanguage";
 import type { Card, Deck } from "./types";
 import "./types";
 
@@ -121,6 +122,7 @@ function App() {
   }
 
   return (
+    <InterfaceLanguageProvider ownerId={getStoredUser()?.id}>
     <AppShell 
         current={screen} 
         onNavigate={navigate} 
@@ -182,6 +184,7 @@ function App() {
         />
       )}
     </AppShell>
+    </InterfaceLanguageProvider>
   );
 }
 

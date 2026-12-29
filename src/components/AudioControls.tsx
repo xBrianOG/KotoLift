@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from '../services/interfaceLanguage';
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, Mic, MicOff, Loader2 } from 'lucide-react';
 import { getAuthHeaders, getStoredUser } from '../services/auth';
@@ -23,6 +24,7 @@ function localVoice(lang:string):SpeechSynthesisVoice|undefined {
 }
 
 export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,jaContent,enContent,esContent,onPracticeComplete}:AudioControlsProps){
+  const { t } = useInterfaceLanguage();
   const [speaking,setSpeaking]=useState(false),[loading,setLoading]=useState(false),[recording,setRecording]=useState(false);
   const [match,setMatch]=useState<number|null>(null),[transcript,setTranscript]=useState(''),[message,setMessage]=useState('');
   const [cloudAvailable,setCloudAvailable]=useState(false);
@@ -88,11 +90,11 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
   };
   return <div style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:'var(--space-xs)',maxWidth:'100%'}}>
     <div style={{display:'flex',gap:'var(--space-xs)',alignItems:'center',flexWrap:'wrap'}}>
-      <button type="button" title="Listen" aria-label="Listen" onClick={speak} disabled={speaking||loading} className="btn btn-subtle" style={{padding:8,minWidth:40,minHeight:40,borderRadius:'50%'}}>{loading?<Loader2 size={16} className="animate-spin"/>:<Volume2 size={16}/>}</button>
-      {showPractice&&<button type="button" title={recording?'Stop speaking practice':'Practise speaking'} aria-label={recording?'Stop speaking practice':'Practise speaking'} onClick={record} disabled={speaking||loading} className={`btn ${recording?'btn-danger':'btn-secondary'}`} style={{padding:8,minWidth:40,minHeight:40,borderRadius:'50%'}}>{recording?<MicOff size={16}/>:<Mic size={16}/>}</button>}
-      {cloudAvailable&&<button type="button" className="btn btn-subtle" onClick={cloudSpeak} disabled={speaking||loading} aria-label="Try cloud audio">{loading?'Loading…':'Cloud audio'}</button>}
+      <button type="button" title={t('Listen')} aria-label={t('Listen')} onClick={speak} disabled={speaking||loading} className="btn btn-subtle" style={{padding:8,minWidth:40,minHeight:40,borderRadius:'50%'}}>{loading?<Loader2 size={16} className="animate-spin"/>:<Volume2 size={16}/>}</button>
+      {showPractice&&<button type="button" title={t(recording?'Stop speaking practice':'Practise speaking')} aria-label={t(recording?'Stop speaking practice':'Practise speaking')} onClick={record} disabled={speaking||loading} className={`btn ${recording?'btn-danger':'btn-secondary'}`} style={{padding:8,minWidth:40,minHeight:40,borderRadius:'50%'}}>{recording?<MicOff size={16}/>:<Mic size={16}/>}</button>}
+      {cloudAvailable&&<button type="button" className="btn btn-subtle" onClick={cloudSpeak} disabled={speaking||loading} aria-label={t('Try cloud audio')}>{t(loading?'Loading…':'Cloud audio')}</button>}
     </div>
-    {message&&<p role="status" className="text-secondary text-sm" style={{textAlign:'left'}}>{message}</p>}
-    {match!==null&&<div role="status" className="text-sm" style={{textAlign:'left',overflowWrap:'anywhere'}}><strong>{match}% text match</strong><p className="text-secondary">Heard: {transcript||'(nothing)'}.</p><p className="text-secondary">This is speech recognition, not an accent grade.</p></div>}
+    {message&&<p role="status" className="text-secondary text-sm" style={{textAlign:'left'}}>{t(message)}</p>}
+    {match!==null&&<div role="status" className="text-sm" style={{textAlign:'left',overflowWrap:'anywhere'}}><strong>{t('{score}% text match',{score:match})}</strong><p className="text-secondary">{t('Heard: {transcript}.',{transcript:transcript||t('(nothing)')})}</p><p className="text-secondary">{t('This is speech recognition, not an accent grade.')}</p></div>}
   </div>;
 }
