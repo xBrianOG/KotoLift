@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { motion } from 'framer-motion'
+import React, { useState, useEffect, useRef, useLayoutEffect } from 'react'
+import { motion, useReducedMotion, type Transition } from 'framer-motion'
 import {
   LayoutDashboard,
   ClipboardCheck,
@@ -9,6 +9,7 @@ import {
   BookOpen,
   Settings,
   ChevronDown,
+  X,
 } from 'lucide-react'
 
 type AppShellProps = {
@@ -34,7 +35,7 @@ const textVariants = {
   closed: { opacity: 0, x: -10, display: 'none' },
 }
 
-const transitionProps = {
+const transitionProps: Transition = {
   type: 'tween',
   ease: 'easeOut',
   duration: 0.2,
@@ -57,6 +58,37 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
   const [isCollapsed, setIsCollapsed] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
   
+  const menuRef = useRef<HTMLButtonElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
+  const reduceMotion = useReducedMotion()
+  const transition = reduceMotion ? { duration: 0 } : transitionProps
+  const closeNavigation = () => {
+    setMobileOpen(false)
+    requestAnimationFrame(() => menuRef.current?.focus())
+  }
+  useLayoutEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0
+  }, [current])
+  useEffect(() => {
+    if (!mobileOpen) return
+    closeRef.current?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false)
+        requestAnimationFrame(() => menuRef.current?.focus())
+      }
+    }
+    const desktop = window.matchMedia('(min-width: 769px)')
+    const onResize = () => { if (desktop.matches) setMobileOpen(false) }
+    window.addEventListener('keydown', onKey)
+    desktop.addEventListener('change', onResize)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      desktop.removeEventListener('change', onResize)
+    }
+  }, [mobileOpen])
+
   const userInitial = userName.charAt(0).toUpperCase()
   const hasBg = settings?.customBackground
   const isPreset = hasBg && hasBg.startsWith('bg-')
@@ -69,18 +101,21 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
       {/* Mobile overlay */}
       <div 
         className={`sidebar-overlay ${mobileOpen ? 'open' : ''}`}
-        onClick={() => setMobileOpen(false)}
+        onClick={closeNavigation}
       />
       
       {/* Sidebar */}
       <motion.aside
+        id="app-navigation"
         className={`sidebar-wrapper ${mobileOpen ? 'mobile-open' : ''}`}
         initial={isCollapsed ? 'closed' : 'open'}
-        animate={isCollapsed ? 'closed' : 'open'}
+        animate={isCollapsed && !mobileOpen ? 'closed' : 'open'}
         variants={sidebarVariants}
-        transition={transitionProps}
+        transition={transition}
         onMouseEnter={() => setIsCollapsed(false)}
         onMouseLeave={() => setIsCollapsed(true)}
+        onFocus={() => setIsCollapsed(false)}
+        onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsCollapsed(true) }}
       >
         <div className="sidebar-inner">
           {/* Logo */}
@@ -93,10 +128,11 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
             <motion.span 
               className="sidebar-logo-text"
               variants={textVariants}
-              transition={transitionProps}
+              transition={transition}
             >
               住友勉強
             </motion.span>
+            <button type="button" className="mobile-drawer-close" aria-label="Close navigation" ref={closeRef} onClick={closeNavigation}><X size={20} /></button>
           </div>
 
           {/* Divider */}
@@ -110,6 +146,8 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
               return (
                 <button
                   key={item.key}
+                  aria-label={item.label}
+                  aria-current={isActive ? "page" : undefined}
                   className={`sidebar-item-minimal ${isActive ? 'active' : ''}`}
                   onClick={() => {
                     onNavigate(item.key)
@@ -120,7 +158,7 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
                   <motion.span
                     className="sidebar-item-text"
                     variants={textVariants}
-                    transition={transitionProps}
+                    transition={transition}
                   >
                     {item.label}
                   </motion.span>
@@ -138,6 +176,8 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
               return (
                 <button
                   key={item.key}
+                  aria-label={item.label}
+                  aria-current={isActive ? "page" : undefined}
                   className={`sidebar-item-minimal ${isActive ? 'active' : ''}`}
                   onClick={() => {
                     onNavigate(item.key)
@@ -148,7 +188,7 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
                   <motion.span
                     className="sidebar-item-text"
                     variants={textVariants}
-                    transition={transitionProps}
+                    transition={transition}
                   >
                     {item.label}
                   </motion.span>
@@ -162,6 +202,8 @@ export function AppShell({ current, onNavigate, children, userName = 'User', set
             <div className="sidebar-divider" />
             
             <button
+              aria-label="Settings"
+              aria-current={current === "settings" ? "page" : undefined}
               className={`sidebar-item-minimal ${current === 'settings' ? 'active' : ''}`}
 onClick={() => {
                     onNavigate('settings')
@@ -172,14 +214,14 @@ onClick={() => {
               <motion.span
                 className="sidebar-item-text"
                 variants={textVariants}
-                transition={transitionProps}
+                transition={transition}
               >
                 Settings
               </motion.span>
             </button>
 
             {/* User */}
-            <div className="sidebar-user-minimal" onClick={() => onNavigate('profile')}>
+            <button className="sidebar-user-minimal" type="button" aria-label="Profile" aria-current={current === "profile" ? "page" : undefined} onClick={() => { onNavigate('profile'); setMobileOpen(false) }}>
               {avatar ? (
                 <img 
                   src={avatar} 
@@ -193,42 +235,47 @@ onClick={() => {
               <motion.div
                 className="sidebar-user-info-minimal"
                 variants={textVariants}
-                transition={transitionProps}
+                transition={transition}
               >
                 <span className="sidebar-user-name-minimal">{userName}</span>
                 <ChevronDown size={14} style={{ opacity: 0.5 }} />
               </motion.div>
-            </div>
+            </button>
           </div>
         </div>
       </motion.aside>
 
       {/* Main Content */}
       <div 
+        inert={mobileOpen}
         className={mainClass}
         style={bgStyle}
       >
         {/* Mobile header */}
         <header className="mobile-header">
           <button
+            ref={menuRef}
             className="mobile-menu-trigger"
+            aria-controls="app-navigation"
+            aria-expanded={mobileOpen}
+            aria-label="Open navigation"
             onClick={() => setMobileOpen(true)}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: 22, height: 22 }}>
               <path d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <span className="mobile-header-logo">KotoLift</span>
+          <span className="mobile-header-logo">住友勉強</span>
           <div style={{ width: 40 }} />
         </header>
 
-        <main className={`main-scroll ${settings?.glassEnabled && settings?.customBackground ? 'glass' : ''}`}>
+        <main ref={mainRef} className={`main-scroll ${settings?.glassEnabled && settings?.customBackground ? 'glass' : ''}`}>
           {children}
         </main>
       </div>
 
       {/* Mobile Bottom Tab */}
-      <nav className="bottom-tab" aria-label="Main navigation">
+      <nav inert={mobileOpen} className="bottom-tab" aria-label="Main navigation">
         {navItems.slice(0, 5).map((item) => {
           const Icon = item.icon
           const isActive = current === item.key
@@ -238,9 +285,10 @@ onClick={() => {
               className={`tab-btn ${isActive ? 'active' : ''}`}
               onClick={() => onNavigate(item.key)}
               aria-label={item.label}
+                  aria-current={isActive ? "page" : undefined}
             >
               <Icon size={20} strokeWidth={isActive ? 2 : 1.5} />
-              <span style={{ fontSize: 10, marginTop: 2, fontWeight: isActive ? 600 : 400 }}>{item.label}</span>
+              <span style={{ fontSize: 10, marginTop: 2, fontWeight: isActive ? 600 : 400 }}>{item.key === 'add' ? 'Add' : item.label}</span>
             </button>
           )
         })}

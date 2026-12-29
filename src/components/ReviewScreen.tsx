@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { getDueReviewStates, rateReview, getMixedReviewStates, getPracticeReviewStates, getMixedPracticeReviewStates } from '../services/review';
 import { addStars, updateStreak } from '../services/stats';
+import { isCardAuthError } from '../services/cards';
+import { clearAuth } from '../services/auth';
 import { Stars } from './Stars';
 import type { Card, ReviewState, Rating, Language, ReviewDirection } from '../types';
 import { getCardSourceText, getCardTranslation } from '../types';
-import { X, ChevronDown, RotateCcw, Check, Zap } from 'lucide-react';
+import { X, RotateCcw, Check, Zap } from 'lucide-react';
 import { AudioControls } from './AudioControls';
 
 const DIRECTIONS: { value: ReviewDirection; label: string; from: Language; to: Language }[] = [
@@ -16,7 +18,7 @@ const DIRECTIONS: { value: ReviewDirection; label: string; from: Language; to: L
 ];
 
 export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNavigateHome?: ()=>void }>= ({ onExplain, onNavigateHome }) => {
-  const [direction, setDirection] = useState<ReviewDirection>((localStorage.getItem('review.direction') as ReviewDirection) || 'ja-en');
+  const [direction, setDirection] = useState<ReviewDirection>(DIRECTIONS.find(d=>d.value===localStorage.getItem('review.direction'))?.value || 'ja-en');
   const [practiceMode, setPracticeMode] = useState(false);
   const [cards, setCards] = useState<Array<ReviewState & { card: Card }>>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -24,18 +26,26 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
   const [loading, setLoading] = useState(true);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [score, setScore] = useState<number>(0);
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+  const touchEndY = useRef<number | null>(null);
   const swipeCooldown = useRef(false);
   const requestIdRef = useRef(0);
+  const ratingRef = useRef(false);
+  const [ratingBusy, setRatingBusy] = useState(false);
+  const [ratingError, setRatingError] = useState<string | null>(null);
 
   const loadCards = useCallback(async () => {
     const requestId = requestIdRef.current + 1;
     requestIdRef.current = requestId;
     setLoading(true);
     setLoadError(null);
+    setRatingError(null);
+    setSessionExpired(false);
 
     try {
       const dir = DIRECTIONS.find(d => d.value === direction)!;
@@ -66,10 +76,17 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
       setCurrentIndex(0);
       setShowAnswer(false);
       setHasLoaded(true);
+      setSessionExpired(false);
     } catch (err) {
       if (requestId !== requestIdRef.current) return;
       console.error('Failed to load review cards:', err);
-      setLoadError('Unable to load review cards. The server may still be waking up.');
+      if (isCardAuthError(err)) {
+        setSessionExpired(true);
+        setLoadError('Your session expired. Please sign in again.');
+      } else {
+        setSessionExpired(false);
+        setLoadError('Unable to load review cards. The server may still be waking up.');
+      }
     } finally {
       if (requestId === requestIdRef.current) {
         setLoading(false);
@@ -83,38 +100,60 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
 
   const handleRate = async (rating: Rating) => {
     const current = cards[currentIndex];
-    if (!current) return;
-
-    await rateReview(rating, current);
-    setShowAnswer(false);
-    const delta = rating === 'easy' ? 2 : rating === 'good' ? 1 : 0;
-    const newScore = score + delta;
-    setScore(newScore);
-    if (currentIndex < cards.length - 1) {
-      setCurrentIndex(currentIndex + 1);
-    } else {
-      await updateStreak();
-      const starsEarned = Math.floor(newScore / 2);
-      await addStars(starsEarned);
-      setCompleted(true);
+    if (!current || !showAnswer || loading || ratingRef.current) return;
+    ratingRef.current = true;
+    setRatingBusy(true);
+    setRatingError(null);
+    try {
+      await rateReview(rating, current);
+      setShowAnswer(false);
+      const delta = rating === 'easy' ? 2 : rating === 'good' ? 1 : 0;
+      const newScore = score + delta;
+      setScore(newScore);
+      if (currentIndex < cards.length - 1) {
+        setCurrentIndex(currentIndex + 1);
+      } else {
+        setCompleted(true);
+        // Stats must not trap a learner after the review itself was saved.
+        try {
+          await updateStreak();
+          await addStars(Math.floor(newScore / 2));
+        } catch (error) { console.error('Unable to save review statistics:', error); }
+      }
+    } catch (error) {
+      console.error('Unable to save review:', error);
+      setRatingError('Unable to save your answer. Please try again.');
+    } finally {
+      ratingRef.current = false;
+      setRatingBusy(false);
     }
+  };
+
+  const handleSignInAgain = () => {
+    clearAuth();
+    window.location.reload();
   };
 
   const onTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
     touchEndX.current = null;
+    touchStartY.current = e.touches[0].clientY;
+    touchEndY.current = null;
   };
 
   const onTouchMove = (e: React.TouchEvent) => {
     touchEndX.current = e.touches[0].clientX;
+    touchEndY.current = e.touches[0].clientY;
   };
 
   const onTouchEnd = () => {
-    if (swipeCooldown.current) return;
+    if (swipeCooldown.current || !showAnswer || ratingRef.current || loading) return;
     const start = touchStartX.current;
     const end = (typeof touchEndX.current === 'number' ? touchEndX.current : start);
     if (start == null) return;
     const dx = (end as number) - (start as number);
+    const dy = (touchEndY.current ?? touchStartY.current ?? 0) - (touchStartY.current ?? 0);
+    if (Math.abs(dx) <= Math.abs(dy) * 1.5) return;
     const SWIPE_THRESHOLD = 60;
     if (dx < -SWIPE_THRESHOLD) {
       swipeCooldown.current = true;
@@ -135,7 +174,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
   if (completed) {
     const stars = Math.min(5, Math.max(1, Math.floor(score / 2) + 1));
     return (
-      <div style={{
+      <div className="review-session" style={{
         position: 'fixed',
         inset: 0,
         background: 'var(--bg)',
@@ -195,7 +234,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
   // Loading state
   if (loading && !hasLoaded) {
     return (
-      <div style={{
+      <div className="review-session" style={{
         position: 'fixed',
         inset: 0,
         background: 'var(--bg)',
@@ -204,14 +243,14 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
         justifyContent: 'center',
         zIndex: 200
       }}>
-        <p style={{ color: 'var(--text-secondary)' }}>Loading your cards...</p>
+        <div className="review-wait-state"><p role="status" style={{ color: 'var(--text-secondary)' }}>Loading your cards...</p>{onNavigateHome && <button className="btn btn-secondary" onClick={onNavigateHome}>Back to home</button>}</div>
       </div>
     );
   }
 
   if (loadError && !hasLoaded) {
     return (
-      <div style={{
+      <div className="review-session" style={{
         position: 'fixed',
         inset: 0,
         background: 'var(--bg)',
@@ -222,10 +261,17 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
         padding: 'var(--space-xl)'
       }}>
         <div style={{ textAlign: 'center', maxWidth: 320 }}>
-          <p style={{ color: 'var(--danger)', marginBottom: 'var(--space-md)' }}>{loadError}</p>
-          <button className="btn btn-secondary" onClick={loadCards} disabled={loading}>
-            Retry
-          </button>
+          <p role="alert" style={{ color: 'var(--danger)', marginBottom: 'var(--space-md)' }}>{loadError}</p>
+          {sessionExpired ? (
+            <button className="btn btn-secondary" onClick={handleSignInAgain}>
+              Sign in again
+            </button>
+          ) : (
+            <button className="btn btn-secondary" onClick={loadCards} disabled={loading}>
+              Retry
+            </button>
+          )}
+          {onNavigateHome && <div style={{ marginTop: 'var(--space-md)' }}><button className="btn btn-secondary" onClick={onNavigateHome}>Back to home</button></div>}
         </div>
       </div>
     );
@@ -234,7 +280,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
   // No cards state
   if (!currentCard) {
     return (
-      <div style={{
+      <div className="review-session" style={{
         position: 'fixed',
         inset: 0,
         background: 'var(--bg)',
@@ -252,12 +298,15 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
         }}>
           <button 
             className="btn btn-subtle"
+            aria-label="Close review"
             onClick={onNavigateHome ?? (() => {})}
           >
             <X size={20} />
           </button>
           <select 
             value={direction} 
+            aria-label="Review language direction"
+            disabled={ratingBusy}
             onChange={(e) => { 
               const val = e.target.value as ReviewDirection; 
               setDirection(val); 
@@ -291,9 +340,15 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
                 <p style={{ color: 'var(--danger)', fontSize: 'var(--font-sm)', marginBottom: 'var(--space-lg)' }}>
                   {loadError}
                 </p>
-                <button className="btn btn-secondary" onClick={loadCards} disabled={loading}>
-                  Retry
-                </button>
+                {sessionExpired ? (
+                  <button className="btn btn-secondary" onClick={handleSignInAgain}>
+                    Sign in again
+                  </button>
+                ) : (
+                  <button className="btn btn-secondary" onClick={loadCards} disabled={loading}>
+                    Retry
+                  </button>
+                )}
               </>
             ) : loading ? (
               <p style={{ color: 'var(--text-tertiary)', fontSize: 'var(--font-sm)' }}>
@@ -340,7 +395,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
   const progress = ((currentIndex + 1) / cards.length) * 100;
 
   return (
-    <div style={{
+    <div className="review-session" style={{
       position: 'fixed',
       inset: 0,
       background: 'var(--bg)',
@@ -361,9 +416,15 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
           gap: 'var(--space-md)'
         }}>
           <span>{loadError}</span>
-          <button className="btn btn-secondary" onClick={loadCards} disabled={loading}>
-            Retry
-          </button>
+          {sessionExpired ? (
+            <button className="btn btn-secondary" onClick={handleSignInAgain}>
+              Sign in again
+            </button>
+          ) : (
+            <button className="btn btn-secondary" onClick={loadCards} disabled={loading}>
+              Retry
+            </button>
+          )}
         </div>
       )}
       <div style={{
@@ -376,6 +437,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
       }}>
         <button 
           className="btn btn-subtle"
+          aria-label="Close review"
           onClick={onNavigateHome ?? (() => {})}
           style={{ padding: 'var(--space-sm)' }}
         >
@@ -388,14 +450,17 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
           gap: 'var(--space-md)' 
         }}>
           <span style={{ 
-            fontSize: 'var(--font-sm)', 
+            fontSize: 'var(--font-sm)',
+            whiteSpace: 'nowrap',
             color: 'var(--text-secondary)' 
           }}>
-            {currentIndex + 1} / {cards.length}
+            <span style={{whiteSpace:'nowrap',fontVariantNumeric:'tabular-nums'}}>{currentIndex + 1} / {cards.length}</span>
           </span>
           
           <select 
             value={direction} 
+            aria-label="Review language direction"
+            disabled={ratingBusy}
             onChange={(e) => { 
               const val = e.target.value as ReviewDirection; 
               setDirection(val); 
@@ -418,6 +483,8 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
           <button
             className={`btn ${practiceMode ? 'btn-accent' : 'btn-subtle'}`}
             onClick={() => setPracticeMode(p => !p)}
+            disabled={ratingBusy}
+            aria-pressed={practiceMode}
             style={{ padding: 'var(--space-xs) var(--space-sm)', fontSize: 'var(--font-xs)' }}
           >
             Practice
@@ -436,15 +503,17 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
           left: 0,
           top: 0,
           height: '100%',
-          width: `${progress}%`,
+          width: '100%',
+          transformOrigin: 'left',
+          transform: `scaleX(${progress / 100})`,
           background: 'var(--accent)',
-          transition: 'width 0.3s ease'
+          transition: 'transform 0.3s ease'
         }} />
       </div>
 
       {/* Card area */}
       <div
-        onClick={() => setShowAnswer(!showAnswer)}
+        onClick={(event) => { if (!swipeCooldown.current && !ratingBusy && !loading && !(event.target as HTMLElement).closest('button, input, select, textarea, a')) setShowAnswer(value => !value); }}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
@@ -453,15 +522,18 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          justifyContent: 'center',
+          justifyContent: 'flex-start',
+          minHeight: 0,
           padding: 'var(--space-xl)',
           cursor: 'pointer',
           touchAction: 'pan-y',
-          overflow: 'hidden'
+          overflowY: 'auto'
         }}
       >
         <div style={{ 
-          maxWidth: 480, 
+          maxWidth: 480,
+          marginBlock: 'auto',
+          flexShrink: 0,
           width: '100%',
           textAlign: 'center'
         }}>
@@ -505,7 +577,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
                 justifyContent: 'center'
               }}>
                 <AudioControls
-                  text={answerLang === 'en' ? answerText : promptText}
+                  text={answerText}
                   lang={answerLang === 'en' ? 'en' : answerLang === 'es' ? 'es' : 'ja'}
                   showPractice={practiceMode}
                   jaContent={jaContent}
@@ -540,15 +612,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
             </div>
           )}
 
-          {!showAnswer && (
-            <p style={{ 
-              marginTop: 'var(--space-xl)',
-              color: 'var(--text-tertiary)',
-              fontSize: 'var(--font-sm)'
-            }}>
-              Tap to reveal
-            </p>
-          )}
+          <button type="button" className="btn btn-secondary" style={{ marginTop: 'var(--space-xl)' }} aria-expanded={showAnswer} disabled={ratingBusy || loading} onClick={() => setShowAnswer(value => !value)}>{showAnswer ? 'Hide answer' : 'Tap to reveal'}</button>
         </div>
       </div>
 
@@ -562,15 +626,17 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
             background: 'var(--surface)'
           }}
         >
-          <div style={{ 
+          {ratingError && <p role="alert" className="review-rating-error">{ratingError}</p>}
+          <div className="review-rating-buttons" style={{
             display: 'grid', 
-            gridTemplateColumns: 'repeat(3, 1fr)', 
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
             gap: 'var(--space-sm)',
             maxWidth: 400,
             margin: '0 auto'
           }}>
             <button 
               className="btn btn-danger btn-lg" 
+              disabled={ratingBusy || loading}
               onClick={(e) => { e.stopPropagation(); handleRate('again'); }}
             >
               <RotateCcw size={18} />
@@ -578,6 +644,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
             </button>
             <button 
               className="btn btn-warning btn-lg" 
+              disabled={ratingBusy || loading}
               onClick={(e) => { e.stopPropagation(); handleRate('good'); }}
             >
               <Check size={18} />
@@ -585,6 +652,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
             </button>
             <button 
               className="btn btn-success btn-lg" 
+              disabled={ratingBusy || loading}
               onClick={(e) => { e.stopPropagation(); handleRate('easy'); }}
             >
               <Zap size={18} />

@@ -29,14 +29,14 @@ function isDisabledVideoScreen(screen: string): boolean {
 }
 
 function App() {
-  const [history, setHistory] = useState<Screen[]>(["home"]);
+  const [history, setHistory] = useState<{ screen: Screen; practiceCards?: Card[]; deck?: Deck }[]>([{ screen: "home" }]);
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [pendingExplainCard, setPendingExplainCard] = useState<Card | null>(null);
   const [settings, setSettings] = useState<LearningSettings | null>(null);
-  const [selectedDeck, setSelectedDeck] = useState<Deck | null>(null);
-  const [deckCards, setDeckCards] = useState<Card[]>([]);
 
-  const rawScreen = history[history.length - 1];
+
+  const currentRoute = history[history.length - 1];
+  const rawScreen = currentRoute.screen;
   const screen = isDisabledVideoScreen(rawScreen) ? "home" : rawScreen;
 
   useEffect(() => {
@@ -54,15 +54,19 @@ function App() {
 
   useEffect(() => {
     if (isDisabledVideoScreen(rawScreen)) {
-      setHistory(["home"]);
+      setHistory([{ screen: "home" }]);
     }
   }, [rawScreen]);
 
-  const navigate = (to: string) => {
+  const navigate = (to: string, options: { practiceCards?: Card[]; deck?: Deck } = {}) => {
     if (isDisabledVideoScreen(to)) return;
     const valid = ["home", "review", "drill", "cards", "add", "explain", "settings", "profile", "videoImport", "transcript", "videoPlayer", "lessons", "vocabulary", "assessment", "deckList", "deckCards", "import", "videoLearning"] as const;
     if ((valid as readonly string[]).includes(to)) {
-      setHistory(h => [...h, to as Screen]);
+      setHistory(h => {
+        const last = h[h.length - 1];
+        if (last.screen === to && last.practiceCards === options.practiceCards && last.deck === options.deck) return h;
+        return [...h, { screen: to as Screen, ...options }];
+      });
     }
   };
 
@@ -77,7 +81,7 @@ function App() {
   const handleLogout = () => {
     clearAuth();
     setAuthenticated(false);
-    setHistory(["home"]);
+    setHistory([{ screen: "home" }]);
   };
 
   const handleExplainCard = (card: Card) => {
@@ -114,10 +118,10 @@ function App() {
       {screen === "review" && (
         <ReviewScreen
           onExplain={handleExplainCard}
-          onNavigateHome={() => setHistory(["home"])}
+          onNavigateHome={() => setHistory([{ screen: "home" }])}
         />
       )}
-      {screen === "drill" && <DrillScreen cards={deckCards.length > 0 ? deckCards : undefined} />}
+      {screen === "drill" && <DrillScreen cards={currentRoute.practiceCards} onAddCard={() => navigate('add')} onBack={currentRoute.practiceCards !== undefined ? goBack : undefined} />}
       {screen === "cards" && (
         <CardListScreen
           onExplain={handleExplainCard}
@@ -134,8 +138,7 @@ function App() {
         <DeckListScreen 
           onBack={goBack} 
           onSelectDeck={(deck) => {
-            setSelectedDeck(deck);
-            navigate('deckCards');
+            navigate('deckCards', { deck });
           }}
           onImport={() => navigate('import')}
         />
@@ -146,13 +149,12 @@ function App() {
           onComplete={() => goBack()}
         />
       )}
-      {screen === "deckCards" && selectedDeck && (
+      {screen === "deckCards" && currentRoute.deck && (
         <DeckCardsScreen
-          deck={selectedDeck}
+          deck={currentRoute.deck}
           onBack={goBack}
           onReview={(cards) => {
-            setDeckCards(cards);
-            navigate('drill');
+            navigate('drill', { practiceCards: cards });
           }}
         />
       )}

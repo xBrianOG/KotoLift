@@ -5,18 +5,24 @@ import { createRoot, type Root } from 'react-dom/client';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import type { Card, ReviewState } from '../src/types';
 
-const reviewMocks = vi.hoisted(() => ({
-  getDueReviewStates: vi.fn(),
+const reviewMocks = vi.hoisted(() => { const load = vi.fn(); return {
+  getDueReviewStates: load,
   getMixedReviewStates: vi.fn(),
   getPracticeReviewStates: vi.fn(),
   getMixedPracticeReviewStates: vi.fn(),
   rateReview: vi.fn(),
-}));
+}; });
 
 vi.mock('../src/services/review', () => reviewMocks);
 vi.mock('../src/services/stats', () => ({
   addStars: vi.fn(),
   updateStreak: vi.fn(),
+}));
+vi.mock('../src/services/cards', () => ({
+  isCardAuthError: (error: unknown) => Boolean(error && typeof error === 'object' && (error as { status?: number }).status === 401),
+}));
+vi.mock('../src/services/auth', () => ({
+  clearAuth: vi.fn(),
 }));
 vi.mock('../src/components/AudioControls', () => ({
   AudioControls: () => <button>Audio</button>,
@@ -54,12 +60,12 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-async function renderReview(): Promise<Root> {
+async function renderReview(onNavigateHome?: () => void): Promise<Root> {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
   await act(async () => {
-    root.render(<ReviewScreen />);
+    root.render(<ReviewScreen onNavigateHome={onNavigateHome} />);
   });
   return root;
 }
@@ -151,4 +157,60 @@ describe('ReviewScreen loading behavior', () => {
     await waitFor(() => expect(document.body.textContent).toContain('猫'));
     expect(reviewMocks.getDueReviewStates).toHaveBeenCalledTimes(2);
   });
+
+  it('asks the user to sign in again on an expired session without offering retry', async () => {
+    reviewMocks.getDueReviewStates.mockRejectedValueOnce(Object.assign(new Error('Please sign in again'), { status: 401 }));
+
+    root = await renderReview();
+
+    await waitFor(() => expect(document.body.textContent).toContain('Your session expired. Please sign in again.'));
+    expect(Array.from(document.querySelectorAll('button')).some(button => button.textContent === 'Retry')).toBe(false);
+    expect(Array.from(document.querySelectorAll('button')).some(button => button.textContent === 'Sign in again')).toBe(true);
+    expect(reviewMocks.getDueReviewStates).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the user leave while cards are loading or unavailable', async () => {
+    const load = deferred<Array<ReviewState & { card: Card }>>();
+    const exit = vi.fn();
+    reviewMocks.getDueReviewStates.mockReturnValueOnce(load.promise);
+    root = await renderReview(exit);
+    const back = () => [...document.querySelectorAll('button')].find(button => button.textContent === 'Back to home');
+    expect(back()).toBeTruthy();
+    await act(async () => back()?.click());
+    expect(exit).toHaveBeenCalledTimes(1);
+    await act(async () => load.reject(new Error('offline')));
+    expect(back()).toBeTruthy();
+    await act(async () => back()?.click());
+    expect(exit).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps revealed answers open when playing audio and ignores duplicate rating taps', async () => {
+    const save = deferred<void>();
+    reviewMocks.getDueReviewStates.mockResolvedValueOnce([makeReviewCard(), {...makeReviewCard(), id:'rs-2'}]);
+    reviewMocks.rateReview.mockReturnValueOnce(save.promise);
+    root = await renderReview();
+    const button = (text: string) => [...document.querySelectorAll('button')].find(b => b.textContent === text);
+    await act(async () => button('Tap to reveal')?.click());
+    expect(button('Good')).toBeTruthy();
+    await act(async () => button('Audio')?.click());
+    expect(button('Good')).toBeTruthy();
+    const good = button('Good')!;
+    await act(async () => { good.click(); good.click(); });
+    expect(reviewMocks.rateReview).toHaveBeenCalledTimes(1);
+    await act(async () => save.resolve());
+    expect(document.body.textContent).toContain('2 / 2');
+  });
+
+  it('keeps an answer visible with a retryable error if saving fails', async () => {
+    reviewMocks.getDueReviewStates.mockResolvedValueOnce([makeReviewCard()]);
+    reviewMocks.rateReview.mockRejectedValueOnce(new Error('storage unavailable'));
+    root = await renderReview();
+    const button = (text: string) => [...document.querySelectorAll('button')].find(b => b.textContent === text);
+    await act(async () => button('Tap to reveal')?.click());
+    await act(async () => button('Good')?.click());
+    expect(document.body.textContent).toContain('Unable to save your answer');
+    expect(button('Good')?.disabled).toBe(false);
+    expect(button('Hide answer')).toBeTruthy();
+  });
+
 });

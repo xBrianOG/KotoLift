@@ -41,7 +41,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
       <div style={{ marginBottom: 'var(--space-3xl)' }}>
         <p style={{ 
           fontSize: 'var(--font-sm)', 
-          color: 'var(--text-tertiary)',
+          color: 'var(--text-secondary)',
           marginBottom: 'var(--space-sm)',
           fontWeight: 500
         }}>
@@ -60,7 +60,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
 
       {/* Primary Action */}
       <button
-        onClick={() => onNavigate('review')}
+        onClick={() => onNavigate(totalCards === 0 ? 'add' : 'review')}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -101,17 +101,17 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
               fontWeight: 500, 
               color: 'var(--text)'
             }}>
-              Start Review
+              {totalCards === 0 ? 'Add your first card' : 'Start Review'}
             </div>
             <div style={{ 
               fontSize: 'var(--font-sm)', 
-              color: 'var(--text-tertiary)'
+              color: 'var(--text-secondary)'
             }}>
-              5 cards ready
+              {totalCards === 0 ? 'Add cards to get started' : 'Review your flashcards'}
             </div>
           </div>
         </div>
-        <ArrowRight size={20} style={{ color: 'var(--text-tertiary)' }} />
+        <ArrowRight size={20} style={{ color: 'var(--text-secondary)' }} />
       </button>
 
       {/* Stats */}
@@ -129,7 +129,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         }}>
           <div style={{ 
             fontSize: 'var(--font-xs)', 
-            color: 'var(--text-tertiary)',
+            color: 'var(--text-secondary)',
             marginBottom: 'var(--space-xs)'
           }}>
             Total Cards
@@ -152,7 +152,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         }}>
           <div style={{ 
             fontSize: 'var(--font-xs)', 
-            color: 'var(--text-tertiary)',
+            color: 'var(--text-secondary)',
             marginBottom: 'var(--space-xs)'
           }}>
             Day Streak
@@ -172,7 +172,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         <h2 style={{ 
           fontSize: 'var(--font-xs)', 
           fontWeight: 500, 
-          color: 'var(--text-tertiary)',
+          color: 'var(--text-secondary)',
           marginBottom: 'var(--space-md)',
           textTransform: 'uppercase',
           letterSpacing: '0.5px'
@@ -203,7 +203,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
               e.currentTarget.style.background = 'transparent';
             }}
           >
-            <Plus size={18} style={{ color: 'var(--text-tertiary)' }} />
+            <Plus size={18} style={{ color: 'var(--text-secondary)' }} />
             <span style={{ fontWeight: 500, color: 'var(--text)', fontSize: 'var(--font-sm)' }}>Add New Card</span>
           </button>
 
@@ -229,7 +229,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
               e.currentTarget.style.background = 'transparent';
             }}
           >
-            <Lightbulb size={18} style={{ color: 'var(--text-tertiary)' }} />
+            <Lightbulb size={18} style={{ color: 'var(--text-secondary)' }} />
             <span style={{ fontWeight: 500, color: 'var(--text)', fontSize: 'var(--font-sm)' }}>Explain a Sentence</span>
           </button>
 
@@ -253,7 +253,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
               opacity: 0.65
             }}
           >
-            <Video size={18} style={{ color: 'var(--text-tertiary)' }} />
+            <Video size={18} style={{ color: 'var(--text-secondary)' }} />
             <span style={{ fontWeight: 500, color: 'var(--text)', fontSize: 'var(--font-sm)' }}>Video learning — Coming soon</span>
             <span id="video-learning-unavailable" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}>
               Video learning is temporarily unavailable.

@@ -18,6 +18,10 @@ export class CardApiError extends Error {
   }
 }
 
+export function isCardAuthError(error: unknown): boolean {
+  return error instanceof CardApiError && error.status === 401;
+}
+
 function getUserId(): string {
   const user = getStoredUser();
   if (!user?.id) throw new Error('Not authenticated');
