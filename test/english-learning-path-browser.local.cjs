@@ -58,7 +58,7 @@ const assert = require('node:assert/strict');
     await page.getByRole('heading', { name: '待ち合わせの会話' }).waitFor();
     await page.getByRole('button', { name: 'A1・初級' }).click();
     await page.getByRole('heading', { name: '初対面の会話' }).waitFor();
-    await page.getByText('直近の入力練習で0/20表現が一致').waitFor();
+    await page.getByText('直近の入力練習で0/50表現が一致').waitFor();
     await fit('guided menu', page.getByRole('button', { name: 'レッスンを始める' }));
     await page.screenshot({ path: `/tmp/sumi-guided-menu-${viewport.width}.png`, animations: 'disabled' });
     await page.getByRole('button', { name: 'レッスンを始める' }).click();
@@ -120,7 +120,7 @@ const assert = require('node:assert/strict');
     await page.getByRole('button', { name: '苦手な1表現を復習' }).waitFor();
     await page.reload();
     await open();
-    await page.getByText('直近の入力練習で4/20表現が一致').waitFor();
+    await page.getByText('直近の入力練習で4/50表現が一致').waitFor();
     await page.getByText('学習完了：1回').waitFor();
     await page.getByRole('button', { name: '苦手な1表現を復習' }).click();
     await page.getByRole('heading', { name: '日本出身です。', exact: true }).waitFor();
@@ -131,7 +131,7 @@ const assert = require('node:assert/strict');
     await page.getByText('入力練習：1/1問').waitFor();
     await page.getByRole('button', { name: 'ステップ学習に戻る' }).click();
     await page.getByRole('heading', { name: 'お出かけ英会話' }).waitFor();
-    await page.getByText('直近の入力練習で5/20表現が一致').waitFor();
+    await page.getByText('直近の入力練習で5/50表現が一致').waitFor();
     await page.getByRole('button', { name: '英語に切り替える' }).click();
     await page.getByRole('heading', { name: 'Guided English path' }).waitFor();
     await page.getByRole('button', { name: 'A2 · Elementary' }).click();
@@ -144,10 +144,52 @@ const assert = require('node:assert/strict');
     await page.screenshot({path:`/tmp/sumi-new-guided-phone-${viewport.width}.png`,animations:'disabled'});
     await page.getByRole('button',{name:'Back to learning path'}).click();
 
+    await page.getByText('All guided lessons',{exact:true}).click();
+    await page.getByRole('button',{name:'Start Making everyday choices'}).click();
+    await page.getByRole('heading',{name:'I’d rather stay in tonight.',exact:true}).waitFor();
+    await fit('expanded A2 lesson',page.getByRole('button',{name:'Next phrase'}));
+    await page.screenshot({path:`/tmp/sumi-expanded-a2-${viewport.width}.png`,animations:'disabled'});
+    await page.getByRole('button',{name:'Back to learning path'}).click();
+    await page.getByRole('button',{name:'A1 · Beginner'}).click();
+    await page.getByText('All guided lessons',{exact:true}).click();
+    await page.getByRole('button',{name:'Start At home'}).click();
+    await page.getByRole('heading',{name:'I’m making dinner.',exact:true}).waitFor();
+    await fit('expanded A1 lesson',page.getByRole('button',{name:'Next phrase'}));
+    await page.screenshot({path:`/tmp/sumi-expanded-a1-${viewport.width}.png`,animations:'disabled'});
+    await page.getByRole('button',{name:'Back to learning path'}).click();
+    await page.getByRole('button',{name:'Switch to Japanese'}).click();
+    await page.getByText('すべてのステップ学習レッスン',{exact:true}).click();
+    await page.getByRole('button',{name:'「家での会話」を始める'}).click();
+    const newEnglish=['I’m making dinner.','Can you open the window?','I need to do the laundry.','Where did you put the keys?','We’re out of milk.'];
+    const newJapanese=['夕食を作っています。','窓を開けてくれる？','洗濯をしなければなりません。','鍵をどこに置いたの？','牛乳がなくなりました。'];
+    await page.getByRole('heading',{name:'フレーズを学ぼう'}).waitFor();
+    await page.screenshot({path:`/tmp/sumi-expanded-japanese-${viewport.width}.png`,animations:'disabled'});
+    for(let i=0;i<5;i++){
+      await page.getByRole('heading',{name:newEnglish[i],exact:true}).waitFor();
+      const next=page.getByRole('button',{name:i===4?'聞き取りを始める':'次のフレーズ'});
+      await fit('expanded Japanese preview '+i,next);await next.click();
+    }
+    for(let i=0;i<5;i++){
+      const opt=page.getByRole('button',{name:newJapanese[i],exact:true});
+      assert(await opt.isDisabled());
+      await page.getByRole('button',{name:'音声を聞く'}).click();await opt.click();
+      await page.getByText('正解！',{exact:true}).waitFor();
+      await page.getByRole('button',{name:'次へ',exact:true}).click();
+    }
+    for(let i=0;i<5;i++){
+      await page.getByRole('heading',{name:newJapanese[i],exact:true}).waitFor();
+      await page.getByRole('textbox',{name:'英語の回答'}).fill(i===0?'I am cooking dinner':newEnglish[i]);
+      await page.getByRole('button',{name:'答え合わせ'}).click();
+      await page.getByText('正解！',{exact:true}).waitFor();await page.getByRole('button',{name:'次へ',exact:true}).click();
+    }
+    await page.getByText('聞き取り：5/5問').waitFor();
+    await page.getByText('入力練習：5/5問').waitFor();
+    await page.getByRole('button',{name:'ステップ学習に戻る'}).click();
+    await page.getByText('直近の入力練習で10/50表現が一致').waitFor();
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('english-phrase-practice:v1:guided-fixture:recognize'))['daily-1'].attempts), 7);
     assert.deepEqual(errors, []);
     assert(!external.some(p => /tts|explain/.test(p)), 'paid provider was called');
-    console.log(`${viewport.width}x${viewport.height}: level selection, five previews, audio-only recognition, unavailable-voice reading fallback, five typed recalls, correction, persistent weak review, next lesson, bilingual UI, previous progress preserved; no AI request.`);
+    console.log(`${viewport.width}x${viewport.height}: level selection, five previews, audio-only recognition, unavailable-voice reading fallback, five typed recalls, correction, persistent weak review, next lesson, bilingual UI, previous progress preserved; new home lesson completed in Japanese UI; no AI request.`);
     await ctx.close();
   }
   await browser.close();

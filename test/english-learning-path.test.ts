@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { englishLearningPath } from '../src/content/englishLearningPath';
+import { japaneseMessages } from '../src/services/japaneseMessages';
 import { dailyPacks } from '../src/content/dailyPhrases';
 import { choices, progressKey } from '../src/services/phrasePractice';
 import { completePathSession, emptyPathProgress, matchesRecall, normalizeRecall, pathProgressKey, readPathProgress, recalledCount, recommendPathLesson, recordPathAnswer, weakPhrases } from '../src/services/englishPathProgress';
@@ -9,17 +10,25 @@ const [intro, travel, plans, clarification] = englishLearningPath;
 beforeEach(() => localStorage.clear());
 
 describe('authored guided learning path', () => {
-  it('has two selectable levels, 40 distinct original phrases and bilingual contextual explanations', () => {
-    expect(englishLearningPath.map(l => l.level)).toEqual(['A1', 'A1', 'A2', 'A2', 'A1', 'A1', 'A2', 'A2']);
+  it('has 20 lessons, 100 distinct authored phrases and bilingual contextual explanations', () => {
+    expect(englishLearningPath.slice(0,8).map(l => l.id)).toEqual(['introductions','travel','arrangements','clarification','daily-routine','food-and-shopping','feelings-opinions','messages-and-calls']);
+    expect(englishLearningPath.filter(l=>l.level==='A1')).toHaveLength(10);
+    expect(englishLearningPath.filter(l=>l.level==='A2')).toHaveLength(10);
+    expect(new Set(englishLearningPath.map(l=>l.id)).size).toBe(20);
     const all = englishLearningPath.flatMap(l => l.phrases);
-    expect(all.length).toBe(40);
+    expect(all.length).toBe(100);
+    expect(new Set(all.map(p=>normalizeRecall(p.en))).size).toBe(100);
     const ids = [...all, ...dailyPacks.flatMap(l => l.phrases)].map(p => p.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const lesson of englishLearningPath) {
       expect(lesson.phrases).toHaveLength(5);
+      expect(japaneseMessages[lesson.title]).toMatch(/[ぁ-んァ-ン一-龯]/);
+      expect(japaneseMessages[lesson.subtitle]).toMatch(/[ぁ-んァ-ン一-龯]/);
       expect(new Set(lesson.phrases.map(p => p.ja)).size).toBe(5);
       for (const phrase of lesson.phrases) {
         expect([phrase.en, phrase.ja, phrase.example, phrase.exampleJa, phrase.tip].every(v => v.trim())).toBe(true);
+        expect(matchesRecall(phrase.en,phrase)).toBe(true);
+        for (const equivalent of phrase.accepted) expect(matchesRecall(equivalent,phrase)).toBe(true);
         expect(choices(phrase, lesson.phrases, 'recognize', () => .5)).toContain(phrase.ja);
         expect(new Set(choices(phrase, lesson.phrases, 'recognize', () => .5)).size).toBe(4);
       }
@@ -67,6 +76,32 @@ describe('authored guided learning path', () => {
     for (const lesson of englishLearningPath.filter(l=>l.level==='A1'&&l!==intro&&l!==travel)) for(const phrase of lesson.phrases) progress=recordPathAnswer(progress,phrase.id,'recall',true);
     expect(recommendPathLesson(progress, 'A1')).toBeNull();
     expect(recommendPathLesson(progress, 'A2')).toEqual({ lesson: plans, review: false });
+  });
+  it('preserves previously completed lessons and recommends the new curriculum without resetting progress', () => {
+    const owner='existing-learner';
+    for (const level of ['A1', 'A2'] as const) {
+      let progress=emptyPathProgress();
+      for (const lesson of englishLearningPath.slice(0,8).filter(l=>l.level===level)){
+        for (const phrase of lesson.phrases) progress=recordPathAnswer(progress,phrase.id,'recall',true);
+        progress=completePathSession(progress,lesson.id,1000);
+      }
+      progress.level=level;localStorage.setItem(pathProgressKey(owner),JSON.stringify(progress));
+      const loaded=readPathProgress(owner);
+      expect(loaded).toEqual(progress);
+      expect(recommendPathLesson(loaded,level)?.lesson.id).toBe(level==='A1'?'at-home':'staying-in-touch');
+      expect(recommendPathLesson(loaded,level)?.review).toBe(false);
+      expect(englishLearningPath.filter(l=>l.level===level).reduce((n,l)=>n+recalledCount(loaded,l),0)).toBe(20);
+    }
+  });
+  it('distinguishes natural equivalents from changed meaning in the new lessons',()=>{
+    const [either,neither]=englishLearningPath.find(l=>l.id==='making-choices')!.phrases.slice(-2);
+    expect(matchesRecall('Either one is fine with me',either)).toBe(true);
+    expect(matchesRecall('Neither option is fine with me',either)).toBe(false);
+    expect(matchesRecall('Neither one is what I am looking for',neither)).toBe(true);
+    expect(matchesRecall('Either one is what I am looking for',neither)).toBe(false);
+    const first=englishLearningPath.find(l=>l.id==='travel-problems')!.phrases[0];
+    expect(matchesRecall('My flight is delayed',first)).toBe(true);
+    expect(matchesRecall('My flight has been cancelled',first)).toBe(false);
   });
   it('records completed sessions separately and keeps existing daily practice data and accounts isolated', () => {
     const owner = 'learnerA';
