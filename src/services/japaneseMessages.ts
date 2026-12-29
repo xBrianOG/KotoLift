@@ -366,4 +366,15 @@ export const japaneseMessages: Readonly<Record<string, string>> = {
   "This permanently deletes this card from your library.": "このカードはカード一覧から完全に削除されます。",
   "Please enter the original phrase.": "原文を入力してください。",
   "Original phrase": "原文",
+
+  // Unified study navigation
+  "Study": "学習",
+  "Choose how you want to study today.": "今日の学習方法を選びましょう。",
+  "Review due cards": "復習する",
+  "Study cards that are due now. Your answers update the spaced-repetition schedule.": "復習のタイミングが来たカードを学習します。回答に応じて次の復習のタイミングが更新されます。",
+  "Free practice": "自由練習",
+  "Practise any card at your own pace, without changing your review schedule.": "どのカードでも自分のペースで練習できます。復習のスケジュールは変更されません。",
+  "To practise a specific deck or selection, go to My Cards.": "特定のデッキや選んだカードを練習するには、マイカードを開きましょう。",
+  "Back to Study": "学習に戻る",
+  "Practice Mode — does not change your review schedule": "練習モード：復習スケジュールは変更されません。",
 };

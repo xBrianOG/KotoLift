@@ -3,8 +3,7 @@ import React, { useState, useEffect, useRef, useLayoutEffect } from 'react'
 import { motion, useReducedMotion, type Transition } from 'framer-motion'
 import {
   LayoutDashboard,
-  ClipboardCheck,
-  Zap,
+  GraduationCap,
   Layers,
   Plus,
   BookOpen,
@@ -44,11 +43,12 @@ const transitionProps: Transition = {
 
 const navItems = [
   { key: 'home', label: 'Dashboard', icon: LayoutDashboard },
-  { key: 'review', label: 'Review', icon: ClipboardCheck },
-  { key: 'drill', label: 'Practice', icon: Zap },
+  { key: 'study', label: 'Study', icon: GraduationCap },
   { key: 'cards', label: 'My Cards', icon: Layers },
   { key: 'add', label: 'Add Content', icon: Plus },
 ]
+
+const isNavActive = (key: string, current: string) => key === 'study' ? ['study', 'review', 'drill'].includes(current) : current === key;
 
 const libraryItems = [
   { key: 'deckList', label: 'Decks', icon: Layers },
@@ -145,7 +145,7 @@ export function AppShell({ current, onNavigate, children, userName, settings }: 
           <nav className="sidebar-nav-minimal">
             {navItems.map((item) => {
               const Icon = item.icon
-              const isActive = current === item.key
+              const isActive = isNavActive(item.key, current)
               return (
                 <button
                   key={item.key}
@@ -175,7 +175,7 @@ export function AppShell({ current, onNavigate, children, userName, settings }: 
             {/* Library section */}
             {libraryItems.map((item) => {
               const Icon = item.icon
-              const isActive = current === item.key
+              const isActive = isNavActive(item.key, current)
               return (
                 <button
                   key={item.key}
@@ -279,9 +279,9 @@ onClick={() => {
 
       {/* Mobile Bottom Tab */}
       <nav inert={mobileOpen} className="bottom-tab" aria-label={t('Main navigation')}>
-        {navItems.slice(0, 5).map((item) => {
+        {navItems.map((item) => {
           const Icon = item.icon
-          const isActive = current === item.key
+          const isActive = isNavActive(item.key, current)
           return (
             <button
               key={item.key}

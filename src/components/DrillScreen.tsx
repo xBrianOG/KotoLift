@@ -11,6 +11,7 @@ type DrillScreenProps = {
   cards?: Card[];
   onAddCard?: () => void;
   onBack?: () => void;
+  backLabel?: string;
 };
 
 function shuffled(source: Card[]) {
@@ -22,7 +23,7 @@ function shuffled(source: Card[]) {
   return result;
 }
 
-export function DrillScreen({ cards: initialCards, onAddCard, onBack }: DrillScreenProps) {
+export function DrillScreen({ cards: initialCards, onAddCard, onBack, backLabel = 'Back to library' }: DrillScreenProps) {
   const { t } = useInterfaceLanguage();
   const [cards, setCards] = useState<Card[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -68,7 +69,7 @@ export function DrillScreen({ cards: initialCards, onAddCard, onBack }: DrillScr
   // Mixed learning direction must remain fixed from prompt to revealed answer.
   const face = useMemo(() => currentCard ? getFrontBack(currentCard) : null, [currentCard]);
   useLayoutEffect(() => { if (cardRef.current) cardRef.current.scrollTop = 0; }, [currentCard]);
-  const heading = <div className="drill-heading"><h1>{t('Practice')}</h1>{onBack && <button className="btn btn-secondary" onClick={onBack}>{t('Back to library')}</button>}</div>;
+  const heading = <div className="drill-heading"><h1>{t('Practice')}</h1>{onBack && <button className="btn btn-secondary" onClick={onBack}>{t(backLabel)}</button>}</div>;
 
   if (loading || failure || !currentCard || !face) {
     return <div className="screen drill-screen">

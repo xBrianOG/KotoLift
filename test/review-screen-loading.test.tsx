@@ -58,12 +58,12 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-async function renderReview(onNavigateHome?: () => void): Promise<Root> {
+async function renderReview(onNavigateHome?: () => void, backLabel?: string): Promise<Root> {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
   await act(async () => {
-    root.render(<ReviewScreen onNavigateHome={onNavigateHome} />);
+    root.render(<ReviewScreen onNavigateHome={onNavigateHome} backLabel={backLabel} />);
   });
   return root;
 }
@@ -179,6 +179,25 @@ describe('ReviewScreen loading behavior', () => {
     await act(async () => load.reject(new Error('offline')));
     expect(back()).toBeTruthy();
     await act(async () => back()?.click());
+    expect(exit).toHaveBeenCalledTimes(2);
+  });
+
+  it('returns to Study from loading, error, and completion when launched from the Study hub', async () => {
+    const load = deferred<Array<ReviewState & { card: Card }>>();
+    const exit = vi.fn();
+    reviewMocks.getDueReviewStates.mockReturnValueOnce(load.promise).mockResolvedValueOnce([makeReviewCard()]);
+    root = await renderReview(exit, 'Back to Study');
+    const button = (text: string) => [...document.querySelectorAll('button')].find(b => b.textContent === text);
+    expect(button('Back to Study')).toBeTruthy();
+    await act(async () => button('Back to Study')?.click());
+    await act(async () => load.reject(new Error('offline')));
+    expect(button('Back to Study')).toBeTruthy();
+    await act(async () => button('Retry')?.click());
+    reviewMocks.rateReview.mockResolvedValue(undefined);
+    await act(async () => button('Tap to reveal')?.click());
+    await act(async () => button('Good')?.click());
+    expect(document.body.textContent).toContain('Session Complete');
+    await act(async () => button('Back to Study')?.click());
     expect(exit).toHaveBeenCalledTimes(2);
   });
 

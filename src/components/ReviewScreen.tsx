@@ -10,6 +10,7 @@ import type { Card, ReviewState, Rating, Language, ReviewDirection } from '../ty
 import { getCardSourceText, getCardTranslation } from '../types';
 import { X, RotateCcw, Check, Zap } from 'lucide-react';
 import { AudioControls } from './AudioControls';
+import { ordinaryTags } from '../services/libraryTags';
 
 const DIRECTIONS: { value: ReviewDirection; label: string; from: Language; to: Language }[] = [
   { value: 'ja-en', label: 'JA → EN', from: 'ja', to: 'en' },
@@ -19,7 +20,7 @@ const DIRECTIONS: { value: ReviewDirection; label: string; from: Language; to: L
   { value: 'mixed', label: 'Mixed', from: 'ja', to: 'en' },
 ];
 
-export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNavigateHome?: ()=>void }>= ({ onExplain, onNavigateHome }) => {
+export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNavigateHome?: ()=>void; backLabel?: string }>= ({ onExplain, onNavigateHome, backLabel }) => {
   const { t } = useInterfaceLanguage();
   const [direction, setDirection] = useState<ReviewDirection>(DIRECTIONS.find(d=>d.value===localStorage.getItem(`review.direction:${currentStudyOwner() || 'guest'}`))?.value || 'ja-en');
   const [practiceMode, setPracticeMode] = useState(false);
@@ -227,7 +228,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
               className="btn btn-secondary btn-lg btn-full" 
               onClick={onNavigateHome ?? (() => {})}
             >
-              {t('Back to Home')}
+              {t(backLabel ?? 'Back to Home')}
             </button>
           </div>
         </div>
@@ -247,7 +248,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
         justifyContent: 'center',
         zIndex: 200
       }}>
-        <div className="review-wait-state"><p role="status" style={{ color: 'var(--text-secondary)' }}>{t('Loading your cards...')}</p>{onNavigateHome && <button className="btn btn-secondary" onClick={onNavigateHome}>{t('Back to home')}</button>}</div>
+        <div className="review-wait-state"><p role="status" style={{ color: 'var(--text-secondary)' }}>{t('Loading your cards...')}</p>{onNavigateHome && <button className="btn btn-secondary" onClick={onNavigateHome}>{t(backLabel ?? 'Back to home')}</button>}</div>
       </div>
     );
   }
@@ -275,7 +276,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
               {t('Retry')}
             </button>
           )}
-          {onNavigateHome && <div style={{ marginTop: 'var(--space-md)' }}><button className="btn btn-secondary" onClick={onNavigateHome}>{t('Back to home')}</button></div>}
+          {onNavigateHome && <div style={{ marginTop: 'var(--space-md)' }}><button className="btn btn-secondary" onClick={onNavigateHome}>{t(backLabel ?? 'Back to home')}</button></div>}
         </div>
       </div>
     );
@@ -489,6 +490,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
             onClick={() => setPracticeMode(p => !p)}
             disabled={ratingBusy}
             aria-pressed={practiceMode}
+            title={t('Practice Mode — does not change your review schedule')}
             style={{ padding: 'var(--space-xs) var(--space-sm)', fontSize: 'var(--font-xs)' }}
           >
             {t('Practice')}
@@ -590,7 +592,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
                 />
               </div>
 
-              {currentCard.card.tags.length > 0 && (
+              {ordinaryTags(currentCard.card.tags).length > 0 && (
                 <div style={{ 
                   marginTop: 'var(--space-lg)',
                   display: 'flex',
@@ -598,7 +600,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
                   justifyContent: 'center',
                   flexWrap: 'wrap'
                 }}>
-                  {currentCard.card.tags.map(tag => (
+                  {ordinaryTags(currentCard.card.tags).map(tag => (
                     <span key={tag} className="tag">{tag}</span>
                   ))}
                 </div>
