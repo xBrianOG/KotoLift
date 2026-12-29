@@ -13,6 +13,8 @@ const validCredential=(v:unknown):v is string=>typeof v==='string' && /^[A-Za-z0
 const now=()=>new Date().toISOString();
 const isoAfter=(seconds:number)=>new Date(Date.now()+seconds*1000).toISOString();
 const isScopes=(scopes:string[])=>scopes.length>=1&&scopes.length<=3&&new Set(scopes).size===scopes.length&&scopes.includes(FLASHCARD_SCOPE)&&scopes.every(s=>s===FLASHCARD_SCOPE||s===STUDY_SCOPE||s===OFFLINE_SCOPE);
+// State is an opaque client-generated value. OpenAI sends longer signed state values.
+const MAX_OAUTH_STATE_LENGTH=4096;
 const store=()=>getAccountStore();
 function noError<T>(data:T,error:unknown):T { if(error)throw new ServerError('Authorization service temporarily unavailable');return data; }
 function resourceMatch(config:ChatgptConfig, resource:URL|undefined) { if(!resource||resource.href!==config.resource.href)throw new InvalidTargetError('Invalid resource'); }
@@ -25,7 +27,7 @@ export class ChatgptOAuthProvider implements OAuthServerProvider {
   async authorize(client:OAuthClientInformationFull, params:AuthorizationParams, res:Response) {
     ensureClient(this.config,client);resourceMatch(this.config,params.resource);exactCallback(this.config,params.redirectUri);
     if(!params.scopes||!isScopes(params.scopes))throw new InvalidScopeError('Unsupported scope; reconnect with the requested permissions');
-    if(!params.state||params.state.length>512||!params.codeChallenge.match(/^[A-Za-z0-9_-]{43}$/))throw new InvalidRequestError('Invalid authorization state or PKCE challenge');
+    if(!params.state||params.state.length>MAX_OAUTH_STATE_LENGTH||!params.codeChallenge.match(/^[A-Za-z0-9_-]{43}$/))throw new InvalidRequestError('Invalid authorization state or PKCE challenge');
     // Bounded retention: expired handoff requests and unused codes never remain active.
     for(const table of ['chatgpt_oauth_requests','chatgpt_oauth_codes']){const expired=await store().from(table).delete().lt('expires_at',now());noError(null,expired.error);}
     const requestId=secret();

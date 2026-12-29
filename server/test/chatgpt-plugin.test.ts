@@ -35,7 +35,7 @@ async function userRequest(path:string,token:string,method='GET',body?:unknown){
 async function tokenRequest(params:Record<string,string>){return http('/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:config.client.client_id,client_secret:clientSecret,...params})});}
 async function authorize(ownerToken:string,approve=true,scopes=[FLASHCARD_SCOPE,STUDY_SCOPE,OFFLINE_SCOPE]){
   const consentOwner=ownerToken===aToken?A:ownerToken===bToken?B:ownerToken===cToken?C:D;
-  const verifier=buf(),challenge=createHash('sha256').update(verifier).digest('base64url'),state=buf();
+  const verifier=buf(),challenge=createHash('sha256').update(verifier).digest('base64url'),state=(buf()+'.').repeat(18).slice(0,757);
   const init=await http('/authorize?'+new URLSearchParams({response_type:'code',client_id:config.client.client_id,redirect_uri:registeredRedirect,scope:scopes.join(' '),state,code_challenge:challenge,code_challenge_method:'S256',resource:config.resource.href}));
   expect(init.status).toBe(302);const uri=new URL(init.headers.get('location')!);expect(uri.origin).toBe('https://fixture-app.invalid');expect(uri.hash.startsWith('#connect-chatgpt?request=')).toBe(true);const request=new URLSearchParams(uri.hash.split('?')[1]).get('request')!;
   const preview=await userRequest('/preview',ownerToken,'POST',{request,user_id:consentOwner});expect(preview.status).toBe(200);expect(await preview.json()).toMatchObject({scopes});
@@ -69,6 +69,12 @@ describe('direct ChatGPT plugin with real isolated database and official MCP cli
     const bad=await http('/authorize?'+new URLSearchParams({client_id:CHATGPT_CLIENT_ID,redirect_uri:'https://evil.invalid',response_type:'code'}));expect(bad.status).toBe(400);expect(bad.headers.get('location')).toBeNull();
     for(const token of ['',aToken]){const r=await http('/mcp',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}'});expect(r.status).toBe(401);expect(r.headers.get('www-authenticate')).toContain('resource_metadata');}
     expect((await http('/api/chatgpt/status')).status).toBe(401);
+  });
+  it('accepts long opaque OpenAI state but rejects oversized state before storing requests',async()=>{
+    const args={response_type:'code',client_id:config.client.client_id,redirect_uri:registeredRedirect,scope:[FLASHCARD_SCOPE,STUDY_SCOPE,OFFLINE_SCOPE].join(' '),code_challenge:createHash('sha256').update(buf()).digest('base64url'),code_challenge_method:'S256',resource:config.resource.href};
+    const oversized=await http('/authorize?'+new URLSearchParams({...args,state:'s'.repeat(4097)}));
+    expect(oversized.status).toBe(302);expect(new URL(oversized.headers.get('location')!).searchParams.get('error')).toBe('invalid_request');
+    expect((await db.query('SELECT count(*)::int AS n FROM chatgpt_oauth_requests')).rows).toEqual([{n:0}]);
   });
   it('requires explicit app consent, rejects forged ownership and wrong PKCE, consumes code once',async()=>{
     const cancelled=await authorize(aToken,false);expect(cancelled.error).toBe('access_denied');expect(cancelled.code).toBeNull();expect((await db.query('SELECT count(*)::int AS n FROM chatgpt_oauth_grants')).rows).toEqual([{n:0}]);
