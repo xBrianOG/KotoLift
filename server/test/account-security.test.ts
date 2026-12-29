@@ -28,7 +28,8 @@ let server: ReturnType<ReturnType<typeof express>['listen']>;
 // Deterministic Supabase fixture; no real URI, token, or credentials are loaded.
 function fakeStore() {
   const query = (table: string) => {
-    let rows = tables[table] || (tables[table]=[]), predicates: Array<(r:any)=>boolean> = [], action='select', values: any, low=0, high=Infinity, single=false, allowMissing=false;
+    const rows = tables[table] || (tables[table]=[]), predicates: Array<(r:any)=>boolean> = [];
+    let action='select', values: any, low=0, high=Infinity, single=false, allowMissing=false;
     const execute = () => {
       let result = rows.filter(r=>predicates.every(p=>p(r)));
       if (action==='insert') { const row={...(table==='email_users' ? {id:'new-fixture-account'}:{}),...values}; rows.push(row); result=[row]; }

@@ -1,13 +1,15 @@
 import { useInterfaceLanguage } from '../services/interfaceLanguage';
 import { useState, useEffect } from 'react';
+import {DAILY_TITLE,LANGUAGE_NAME,type DailyPair} from '../content/dailyPhrases';
 import { getStats } from '../services/stats';
 import { BookOpen, Plus, Video, ArrowRight, Lightbulb } from 'lucide-react';
 
 type HomeScreenProps = {
   onNavigate: (to: string) => void
+  pair?: DailyPair
 }
 
-export function HomeScreen({ onNavigate }: HomeScreenProps) {
+export function HomeScreen({ onNavigate, pair }: HomeScreenProps) {
   const { t } = useInterfaceLanguage();
   const [streak, setStreak] = useState(0);
   const [totalCards, setTotalCards] = useState<number | null>(null);
@@ -119,9 +121,9 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         <ArrowRight size={20} style={{ color: 'var(--text-secondary)' }} />
       </button>
 
-      <button type="button" onClick={() => onNavigate('english')} style={{display:'flex',alignItems:'center',gap:12,justifyContent:'space-between',textAlign:'left',padding:16,background:'var(--accent-light)',border:'1px solid var(--border)',borderRadius:'var(--radius-lg)',marginBottom:'var(--space-lg)',minHeight:70}}>
-        <div><p style={{fontWeight:600,color:'var(--text)'}}>{t('今日の英語 · Daily English')}</p><p style={{fontSize:'var(--font-sm)',color:'var(--text-secondary)'}}>{t('10 useful phrases • Japanese & English')}</p></div><ArrowRight size={20} style={{color:'var(--accent-hover)',flexShrink:0}}/>
-      </button>
+      {pair&&<button type="button" onClick={() => onNavigate('english')} style={{display:'flex',alignItems:'center',gap:12,justifyContent:'space-between',textAlign:'left',padding:16,background:'var(--accent-light)',border:'1px solid var(--border)',borderRadius:'var(--radius-lg)',marginBottom:'var(--space-lg)',minHeight:70}}>
+        <div><p style={{fontWeight:600,color:'var(--text)'}}>{t(DAILY_TITLE[pair.target])}</p><p style={{fontSize:'var(--font-sm)',color:'var(--text-secondary)'}}>{t('10 useful phrases • {target} & {native}',{target:t(LANGUAGE_NAME[pair.target]),native:t(LANGUAGE_NAME[pair.native])})}</p></div><ArrowRight size={20} style={{color:'var(--accent-hover)',flexShrink:0}}/>
+      </button>}
       {/* Stats */}
       <div style={{ 
         display: 'flex', 

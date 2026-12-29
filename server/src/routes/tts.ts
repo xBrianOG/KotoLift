@@ -15,7 +15,7 @@ const CACHE_DIR = join(tmpdir(), 'tts-private-v2');
 if (!existsSync(CACHE_DIR)) {
   try {
     mkdirSync(CACHE_DIR, { recursive: true, mode: 0o700 });
-  } catch (e) {}
+  } catch { /* Cache directory creation is best-effort; speech remains available. */ }
 }
 
 const openai = process.env.OPENAI_API_KEY
@@ -103,7 +103,7 @@ async function generateMacOSTTS(owner: string, text: string, voice: string, rate
       if (stats.size > 0) {
         return readFileSync(wavPath);
       }
-    } catch (e) {}
+    } catch { /* Unreadable cache entry is treated as a cache miss. */ }
   }
 
   const sayArgs: string[] = [];
@@ -151,7 +151,7 @@ async function generateMacOSTTS(owner: string, text: string, voice: string, rate
     });
   });
 
-  try { unlinkSync(aiffPath); } catch (e) {}
+  try { unlinkSync(aiffPath); } catch { /* Temporary file cleanup is best-effort. */ }
 
   if (!convertResult) {
     return null;
@@ -196,17 +196,17 @@ router.post('/', requireSession, async (req, res) => {
           });
           return res.send(cached);
         }
-      } catch (e) {}
+      } catch { /* Unreadable cache entry is treated as a cache miss. */ }
     }
 
     const result = await tryOpenAITTSChain(text, lang, voice);
-    let audioBuffer = result?.buffer ?? null;
-    let ttsSource = result?.source ?? 'failed';
+    const audioBuffer = result?.buffer ?? null;
+    const ttsSource = result?.source ?? 'failed';
 
     if (audioBuffer) {
       try {
         writeFileSync(cachePath, audioBuffer, { mode: 0o600 });
-      } catch (e) {}
+      } catch { /* Cache write is optional; the generated audio can still be returned. */ }
 
       res.set({
         'Content-Type': 'audio/wav',
@@ -225,7 +225,7 @@ router.post('/', requireSession, async (req, res) => {
       if (sayBuffer) {
         const sayCacheKey = privateAudioCacheKey(owner, text, `say:${fallbackVoice}`, rate, 'say');
         const sayCachePath = join(CACHE_DIR, `${sayCacheKey}.wav`);
-        try { writeFileSync(sayCachePath, sayBuffer, { mode: 0o600 }); } catch (e) {}
+        try { writeFileSync(sayCachePath, sayBuffer, { mode: 0o600 }); } catch { /* Cache write is optional; the generated audio can still be returned. */ }
         res.set({
           'Content-Type': 'audio/wav',
           'Content-Length': String(sayBuffer.length),

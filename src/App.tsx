@@ -21,6 +21,7 @@ import { isLoggedIn, clearAuth, devLogin, isDevMode, getStoredUser } from "./ser
 import { initSettings, clearSettingsCache, type LearningSettings } from "./services/settings";
 import { currentStudyOwner, scheduleStudySync } from "./services/studySync";
 import { cancelDailyNotification } from "./services/notifications";
+import { getDailyPair } from "./content/dailyPhrases";
 import { InterfaceLanguageProvider } from "./services/interfaceLanguage";
 import type { Card, Deck } from "./types";
 import "./types";
@@ -130,8 +131,8 @@ function App() {
         settings={settings}
         userName={getStoredUser()?.name || 'User'}
       >
-      {screen === "home" && <HomeScreen onNavigate={navigate} />}
-      {screen === "english" && <EnglishPracticeScreen onBack={goBack} />}
+      {screen === "home" && <HomeScreen onNavigate={navigate} pair={settings ? getDailyPair(settings) : undefined} />}
+      {screen === "english" && settings && <EnglishPracticeScreen key={`${settings.nativeLang}-${settings.secondaryLang}`} onBack={goBack} pair={getDailyPair(settings)} />}
       {screen === "review" && (
         <ReviewScreen
           onExplain={handleExplainCard}
