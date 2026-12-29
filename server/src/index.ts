@@ -24,6 +24,7 @@ import studyRouter from "./routes/study.js";
 import ttsRouter from "./routes/tts.js";
 import regenerateExamplesRouter from "./routes/regenerateExamples.js";
 import cors from "cors";
+import { createChatgptPluginRouter } from "./integrations/chatgptMcp.js";
 import fs from "fs";
 
 import path from "path";
@@ -49,6 +50,8 @@ app.use(cors({
   allowedHeaders: ["Content-Type", "Authorization"],
 }));
 
+// Private, disabled by default until the registered OAuth client is configured.
+app.use(createChatgptPluginRouter());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 // Accept raw text/plain bodies (used by the YouTube cookies upload

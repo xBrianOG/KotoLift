@@ -5,6 +5,8 @@ import { CardListScreen } from "./components/CardListScreen";
 import { AddCardScreen } from "./components/AddCardScreen";
 import { ChatCardDraftDialog, ChatCardNotice } from "./components/ChatCardDraftDialog";
 import { useChatCardImport } from "./services/useChatCardImport";
+import { useChatgptConnection } from "./services/useChatgptConnection";
+import { ChatgptConnectionDialog } from "./components/ChatgptConnectionDialog";
 import { ExplainScreen } from "./components/ExplainScreen";
 import { DrillScreen } from "./components/DrillScreen";
 import { EnglishPracticeScreen } from "./components/EnglishPracticeScreen";
@@ -56,6 +58,7 @@ function App() {
     }
   },[]);
   const chatImport = useChatCardImport(resetAfterImportedAccountChange);
+  const connection = useChatgptConnection();
 
 
   const currentRoute = history[history.length - 1];
@@ -108,11 +111,13 @@ function App() {
 
   const handleLogin = () => {
     chatImport.bindAfterLogin();
+    connection.bind();
     setAuthenticated(true);
   };
 
   const handleLogout = () => {
     chatImport.discard();
+    connection.clear();
     void cancelDailyNotification();
     clearAuth();
     clearSettingsCache();
@@ -138,14 +143,15 @@ function App() {
   }
 
   if (!authenticated) {
-    return <InterfaceLanguageProvider><LoginScreen onLogin={handleLogin} pendingChatDraft={Boolean(chatImport.pending)} onDismissChatDraft={chatImport.discard} chatNotice={chatImport.notice} onCloseChatNotice={chatImport.clearNotice}/></InterfaceLanguageProvider>;
+    return <InterfaceLanguageProvider><LoginScreen onLogin={handleLogin} pendingChatDraft={Boolean(chatImport.pending)} onDismissChatDraft={chatImport.discard} chatNotice={chatImport.notice ?? (connection.notice?{message:connection.notice,error:true}:null)} onCloseChatNotice={chatImport.notice?chatImport.clearNotice:connection.clear} pendingChatgptConnection={Boolean(connection.pending)} onDismissChatgptConnection={connection.clear}/></InterfaceLanguageProvider>;
   }
 
   const activeChatDraft = chatImport.pending?.ownerId && chatImport.pending.ownerId === getStoredUser()?.id && isLoggedIn() ? chatImport.pending : null;
+  const activeConnection = connection.pending?.ownerId && connection.pending.ownerId === getStoredUser()?.id && isLoggedIn() ? connection.pending : null;
   return (
     <InterfaceLanguageProvider ownerId={getStoredUser()?.id}>
     <AppShell 
-        current={screen} blocked={Boolean(activeChatDraft)}
+        current={screen} blocked={Boolean(activeChatDraft||activeConnection)}
         onNavigate={navigate} 
         onBack={history.length > 1 ? goBack : undefined}
         settings={settings}
@@ -198,6 +204,8 @@ function App() {
       )}
     </AppShell>
     {chatImport.notice&&!activeChatDraft&&<ChatCardNotice floating notice={chatImport.notice} onClose={chatImport.clearNotice} onViewCards={()=>{chatImport.clearNotice();navigate('cards');}}/>}
+    {activeConnection&&!activeChatDraft&&<ChatgptConnectionDialog request={activeConnection.request} owner={activeConnection.ownerId!} onClose={connection.clear}/>}
+    {connection.notice&&!activeConnection&&<ChatCardNotice floating notice={{message:connection.notice,error:true}} onClose={connection.clear}/>}
     {activeChatDraft&&<ChatCardDraftDialog draft={activeChatDraft.draft} ownerId={activeChatDraft.ownerId!} onSave={()=>chatImport.markSaved(activeChatDraft.ownerId!)} onDismiss={chatImport.discard} notice={chatImport.notice} onCloseNotice={chatImport.clearNotice}/>}
     </InterfaceLanguageProvider>
   );

@@ -11,9 +11,11 @@ interface LoginScreenProps {
   onDismissChatDraft?: ()=>void;
   chatNotice?: ChatImportNotice|null;
   onCloseChatNotice?: ()=>void;
+  pendingChatgptConnection?: boolean;
+  onDismissChatgptConnection?: ()=>void;
 }
 
-export function LoginScreen({ onLogin, pendingChatDraft, onDismissChatDraft, chatNotice, onCloseChatNotice }: LoginScreenProps) {
+export function LoginScreen({ onLogin, pendingChatDraft, onDismissChatDraft, chatNotice, onCloseChatNotice, pendingChatgptConnection, onDismissChatgptConnection }: LoginScreenProps) {
   const { language, setLanguage, t } = useInterfaceLanguage();
   const [loading, setLoading] = useState(false);
   const [googlePhase, setGooglePhase] = useState<"connecting" | "finishing" | "redirecting" | null>(null);
@@ -130,6 +132,7 @@ export function LoginScreen({ onLogin, pendingChatDraft, onDismissChatDraft, cha
           </div>
         </div>
 
+        {pendingChatgptConnection&&<div className="chat-import-notice" role="status"><p>{t("Sign in to choose which Sumitomo Benkyō account to connect to ChatGPT.")}</p><button className="btn btn-subtle" onClick={onDismissChatgptConnection}>{t("Cancel")}</button></div>}
         {pendingChatDraft&&<div className="chat-import-notice" role="status">
           <p>{t('A ChatGPT card draft is ready. Sign in to review it; nothing has been saved.')}</p>
           <button type="button" className="btn btn-subtle" onClick={onDismissChatDraft}>{t('Discard draft')}</button>

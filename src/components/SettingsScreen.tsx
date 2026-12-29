@@ -19,6 +19,7 @@ import {
 import { getAllCards, createCard } from '../services/cards'
 import { remindersSupported,requestNotificationPermission,scheduleDailyNotification,cancelDailyNotification } from '../services/notifications'
 import './settings-controls.css'
+import { ChatgptConnectionSettings } from './ChatgptConnectionSettings'
 import { legacyDeviceAvailable, restoreLegacyDeviceProgress } from '../services/legacyStudy'
 
 const PRESET_BACKGROUNDS = [
@@ -131,6 +132,7 @@ export function SettingsScreen({ onBack, onSignOut, settings: initialSettings }:
         <p className="settings-note">{t('The interface language is saved on this device. Your learning languages stay unchanged.')}</p>
       </section>
 
+      <ChatgptConnectionSettings/>
       {/* Reminders Section */}
       <div className="card mb-xl p-0 overflow-hidden">
         <div className="px-md py-sm bg-surface font-semibold text-sm text-secondary border-b border-border">{t('Reminders')}</div>

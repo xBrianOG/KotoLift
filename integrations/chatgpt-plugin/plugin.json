@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sumitomo-benkyou",
+  "version": "0.1.0",
+  "description": "Save English, Japanese, and Spanish vocabulary to your connected Sumitomo Benkyō study account when you explicitly ask.",
+  "author": {"name": "SumiDev", "url": "https://sumidev.com"},
+  "homepage": "https://sumi.sumidev.com/",
+  "keywords": ["language learning", "flashcards", "Japanese", "English"],
+  "extensions": {"com.openai": {"interface": {
+    "displayName": "Sumitomo Benkyō",
+    "shortDescription": "Save words directly to your flashcards.",
+    "longDescription": "Turn useful words and phrases from your conversation into flashcards in your own Sumitomo Benkyō account. Saves only after an explicit request; includes translations, an optional explanation, and the learning language as the default front. Connect once, then study your cards in the app.",
+    "developerName": "SumiDev",
+    "category": "Education",
+    "capabilities": ["Write flashcards"],
+    "websiteURL": "https://sumi.sumidev.com/",
+    "supportURL": "https://sumi.sumidev.com/chatgpt-plugin/",
+    "privacyPolicyURL": "https://sumi.sumidev.com/privacy/",
+    "termsOfServiceURL": "https://sumi.sumidev.com/terms/",
+    "defaultPrompt": ["Save this word in Sumitomo Benkyō.", "この英単語を住友勉強に保存して。"],
+    "brandColor": "#3B82F6",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/logo.png"
+  }}}
+}

@@ -138,6 +138,7 @@ export function clearAuth(): void {
   localStorage.removeItem(USER_KEY);
   clearPendingGoogleFlow();
   clearGuestChatDraft();
+  try { sessionStorage.removeItem('sumitomo.chatgpt-consent.v1'); } catch { /* unavailable */ }
 }
 
 export async function signInWithApple(): Promise<AuthResult> {
