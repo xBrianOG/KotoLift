@@ -59,6 +59,15 @@ describe('explicit imported draft confirmation',()=>{
    await act(async()=>resolve({id:'c'}));
    expect(fake.review).not.toHaveBeenCalled();expect(save).not.toHaveBeenCalled();
  });
+ it('distinguishes a server-confirmed sign-in rejection and preserves the imported draft',async()=>{
+   fake.create.mockRejectedValueOnce(Object.assign(new Error('unauthorized'),{name:'CardApiError',status:401}));
+   const {onSave}=await render();
+   await act(async()=>button('Confirm and save card').click());
+   expect(container.querySelector('[role=alert]')?.textContent).toContain('Your sign-in is no longer valid');
+   expect((container.querySelector('#chat-card-text-es') as HTMLTextAreaElement).value).toBe('gato');
+   expect(onSave).not.toHaveBeenCalled();expect(fake.review).not.toHaveBeenCalled();
+   expect(fake.create).toHaveBeenCalledTimes(1);
+ });
  it('discard and editable form failure do not silently save or erase draft text',async()=>{
    fake.create.mockRejectedValueOnce(new Error('offline'));
    const {onDismiss,onSave}=await render();

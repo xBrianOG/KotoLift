@@ -29,6 +29,7 @@ export const japaneseMessages: Readonly<Record<string, string>> = {
   'Notes (optional)': 'メモ（任意）', 'Additional notes...': '補足メモ…', 'Saving...': '保存中…', 'Save Card': 'カードを保存',
   'Import from video — Coming soon': '動画から追加（準備中）', 'Video import is temporarily unavailable. Manual flashcards still work.': '動画からの追加は現在利用できません。手動でカードを作成できます。',
   'Back to deck': 'デッキに戻る', 'Loading your cards…': 'カードを読み込み中…', 'Loading your cards...': 'カードを読み込み中…',
+  'Your sign-in is no longer valid. Sign out and sign in again before saving this card.': 'ログインの有効期限が切れました。このカードを保存する前にログアウトして、もう一度ログインしてください。',
   'Your session expired. Please sign in again.': 'ログインの有効期限が切れました。もう一度ログインしてください。',
   'Unable to load practice cards. Check your connection and try again.': '練習カードを読み込めませんでした。通信を確認してもう一度お試しください。',
   'Sign in again': '再ログイン', 'Try again': '再試行', 'No cards to practice yet.': '練習できるカードがまだありません。',

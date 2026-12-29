@@ -4,6 +4,7 @@ import { Search, Edit2, Trash2, Info, X, Star, Layers, CheckSquare, ArrowLeft, A
 import { useInterfaceLanguage } from '../services/interfaceLanguage';
 import { deleteCard, updateCard, filterCards, getOwnedCard } from '../services/cards';
 import { getStoredUser } from '../services/auth';
+import { isCardSessionRejected } from '../services/cardRequestErrors';
 import { loadStudyLibrary } from '../services/studyLibrary';
 import { loadDifficultCardIds, mutateLibraryCards } from '../services/cardLibrary';
 import { cardDeckNames, cardIsFavorite, deriveLibraryDecks, getDeckName, ordinaryTags, mergeEditedTags, normalizeDeckName, normalizeOrdinaryTag, MAX_LIBRARY_SELECTION, type LibraryTagAction } from '../services/libraryTags';
@@ -93,9 +94,9 @@ export function CardListScreen({ onExplain, onPractice, initialView = 'all' }: {
       setOffline(library.offline);
       setHasLoaded(true);
       if (!library.offline) { setUnconfirmed(false); setNotice(previous => previous?.failed ? null : previous); }
-    } catch {
+    } catch (failure) {
       if (requestId !== requestIdRef.current || getStoredUser()?.id !== owner) return;
-      setError('Unable to load your cards. The server may still be waking up.');
+      setError(isCardSessionRejected(failure) ? 'Your session expired. Please sign in again.' : 'Unable to load your cards. The server may still be waking up.');
     } finally { if (requestId === requestIdRef.current) setLoading(false); }
   }, [owner]);
 

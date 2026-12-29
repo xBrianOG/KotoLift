@@ -127,6 +127,13 @@ describe('CardListScreen loading behavior', () => {
     expect(document.body.textContent).not.toContain('Unable to load your cards');
   });
 
+  it('shows sign-in guidance rather than a server wakeup message after an auth rejection', async () => {
+    cardMocks.getAllCards.mockRejectedValueOnce(Object.assign(new Error('unauthorized'),{name:'CardApiError',status:401}));
+    ({ root } = await renderCardList());
+    await waitFor(() => expect(document.body.textContent).toContain('Your session expired. Please sign in again.'));
+    expect(document.body.textContent).not.toContain('The server may still be waking up');
+  });
+
   it('shows a failure with retry and recovers on retry', async () => {
     cardMocks.getAllCards
       .mockRejectedValueOnce(new Error('network down'))

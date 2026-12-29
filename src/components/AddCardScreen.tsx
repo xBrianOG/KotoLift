@@ -5,6 +5,7 @@ import { getStoredUser, isLoggedIn } from '../services/auth';
 import { isReservedChatTag, validateChatCardFields, type ChatCardDraft } from '../services/chatCardImport';
 import { ChatCardImportPanel } from './ChatCardImportPanel';
 import { createCard } from '../services/cards';
+import { isCardSessionRejected } from '../services/cardRequestErrors';
 import { ensureReviewStates } from '../services/review';
 import { getLearningSettings } from '../services/settings';
 
@@ -73,9 +74,10 @@ export function AddCardScreen({ onSave, onImportDraft, importedDraft, expectedOw
       try { await ensureReviewStates(card); } catch { /* Retry on next review, never submit the saved card again. */ }
       if ((expectedOwner || ownerAtMount.current) && getStoredUser()?.id !== (expectedOwner || ownerAtMount.current)) return;
       setValues({ja:'',en:'',es:''});setTags('');setNotes('');onSave();
-    } catch {
+    } catch (failure) {
       setError((expectedOwner || ownerAtMount.current) && getStoredUser()?.id !== (expectedOwner || ownerAtMount.current)
         ? 'Your account changed. This draft cannot be saved. Reopen the link after signing in.'
+        : isCardSessionRejected(failure) ? 'Your sign-in is no longer valid. Sign out and sign in again before saving this card.'
         : importedDraft ? 'Could not confirm the save. Your draft is still here. Check My Cards before retrying.' : 'Unable to save your card. Your text is still here; check your connection and try again.');
     }
     finally {saveLock.current=false;setSaving(false);}
