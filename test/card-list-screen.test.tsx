@@ -21,6 +21,11 @@ const cardMocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../src/services/cards', () => cardMocks);
+vi.mock('../src/services/auth', () => ({ getStoredUser: () => ({ id: 'card-list-fixture' }) }));
+vi.mock('../src/services/studyLibrary', () => ({
+  loadStudyLibrary: async () => ({ cards: await cardMocks.getAllCards(), offline: false, loadedAt: Date.now() })
+}));
+vi.mock('../src/services/cardLibrary', () => ({ loadDifficultCardIds: async () => new Set(), mutateLibraryCards: vi.fn() }));
 vi.mock('../src/services/settings', () => ({
   getSecondaryLang: () => 'en',
   setSecondaryLang: vi.fn(),
@@ -143,7 +148,7 @@ describe('CardListScreen loading behavior', () => {
 
   it('preserves loaded cards when a refresh fails', async () => {
     cardMocks.getAllCards
-      .mockResolvedValueOnce([makeCard('1', '保存済み', ['known'])])
+      .mockResolvedValueOnce([makeCard('1', '削除済み', ['known']), makeCard('2', '保存済み', ['known'])])
       .mockRejectedValueOnce(new Error('render sleeping'));
     cardMocks.deleteCard.mockResolvedValueOnce(undefined);
 
@@ -164,6 +169,7 @@ describe('CardListScreen loading behavior', () => {
 
     await waitFor(() => expect(document.body.textContent).toContain('Unable to load your cards'));
     expect(document.body.textContent).toContain('保存済み');
+    expect(document.body.textContent).not.toContain('削除済み');
   });
 
   it('does not re-fetch cards for search/filter changes', async () => {

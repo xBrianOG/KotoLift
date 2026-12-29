@@ -68,7 +68,7 @@ export function DrillScreen({ cards: initialCards, onAddCard, onBack }: DrillScr
   // Mixed learning direction must remain fixed from prompt to revealed answer.
   const face = useMemo(() => currentCard ? getFrontBack(currentCard) : null, [currentCard]);
   useLayoutEffect(() => { if (cardRef.current) cardRef.current.scrollTop = 0; }, [currentCard]);
-  const heading = <div className="drill-heading"><h1>{t('Practice')}</h1>{onBack && <button className="btn btn-secondary" onClick={onBack}>{t('Back to deck')}</button>}</div>;
+  const heading = <div className="drill-heading"><h1>{t('Practice')}</h1>{onBack && <button className="btn btn-secondary" onClick={onBack}>{t('Back to library')}</button>}</div>;
 
   if (loading || failure || !currentCard || !face) {
     return <div className="screen drill-screen">

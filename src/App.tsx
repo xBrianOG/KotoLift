@@ -14,7 +14,6 @@ import { LoginScreen } from "./components/LoginScreen";
 import { LessonsScreen } from "./components/LessonsScreen";
 import { VocabularyScreen } from "./components/VocabularyScreen";
 import { AssessmentScreen } from "./components/AssessmentScreen";
-import { DeckListScreen } from "./components/DeckListScreen";
 import { DeckCardsScreen } from "./components/DeckCardsScreen";
 import { ImportScreen } from "./components/ImportScreen";
 import { isLoggedIn, clearAuth, devLogin, isDevMode, getStoredUser } from "./services/auth";
@@ -144,9 +143,7 @@ function App() {
       )}
       {screen === "drill" && <DrillScreen cards={currentRoute.practiceCards} onAddCard={() => navigate('add')} onBack={currentRoute.practiceCards !== undefined ? goBack : undefined} />}
       {screen === "cards" && (
-        <CardListScreen
-          onExplain={handleExplainCard}
-        />
+        <CardListScreen key={`card-library-${getStoredUser()?.id ?? "guest"}`} onExplain={handleExplainCard} onPractice={cards => navigate('drill', { practiceCards: cards })}/>
       )}
       {screen === "add" && <AddCardScreen onSave={() => navigate('cards')} />}
       {screen === "explain" && <ExplainScreen />}
@@ -155,15 +152,7 @@ function App() {
       {screen === "lessons" && <LessonsScreen onBack={goBack} onNavigate={navigate} />}
       {screen === "vocabulary" && <VocabularyScreen onBack={goBack} />}
       {screen === "assessment" && <AssessmentScreen onBack={goBack} />}
-      {screen === "deckList" && (
-        <DeckListScreen 
-          onBack={goBack} 
-          onSelectDeck={(deck) => {
-            navigate('deckCards', { deck });
-          }}
-          onImport={() => navigate('import')}
-        />
-      )}
+      {screen === "deckList" && <CardListScreen key={`deck-library-${getStoredUser()?.id ?? "guest"}`} initialView="decks" onExplain={handleExplainCard} onPractice={cards => navigate('drill', { practiceCards: cards })}/>}
       {screen === "import" && (
         <ImportScreen 
           onBack={goBack}

@@ -1,5 +1,6 @@
 import type { Card } from '../types';
 import { getStoredUser, getAuthHeaders } from './auth';
+import { ordinaryTags } from './libraryTags';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'https://kotolift.onrender.com';
 const READ_TIMEOUT_MS = 75_000;
@@ -154,7 +155,7 @@ function mapFlashcard(fc: any): Card {
     enText: fc.en || '',
     esText: fc.es || '',
     translations: parseTranslations(fc.back),
-    tags: fc.tags || [],
+    tags: Array.isArray(fc.tags) ? fc.tags.filter((tag: unknown): tag is string => typeof tag === 'string') : [],
     notes: fc.notes || '',
     createdAt: new Date(fc.created_at).getTime(),
   };
@@ -220,32 +221,60 @@ export async function updateCard(
   id: string,
   updates: Partial<Omit<Card, 'id' | 'createdAt'>>
 ): Promise<void> {
-  const { sourceText, sourceLang, translations, tags, notes, sourceUrl, startMs, endMs, jaText, enText, esText } = updates;
+  const { sourceText, translations, tags, notes, jaText, enText, esText } = updates;
   
-  const front = sourceText || jaText;
-  const back = JSON.stringify({
-    en: enText !== undefined ? enText : (translations?.en ?? null),
-    es: esText !== undefined ? esText : (translations?.es ?? null),
-    ja: jaText !== undefined ? jaText : (translations?.ja ?? null),
-  });
-  
-  await apiCall(`/api/flashcards/${id}`, {
+  const texts = {
+    ja: jaText !== undefined ? jaText : translations?.ja,
+    en: enText !== undefined ? enText : translations?.en,
+    es: esText !== undefined ? esText : translations?.es,
+  };
+  // Only a complete multilingual edit should rewrite the serialized legacy back.
+  // Omitted fields must stay omitted on a partial metadata/content update.
+  const completeTexts = Object.values(texts).every(value => value !== undefined);
+  await apiCall(`/api/flashcards/${encodeURIComponent(id)}`, {
     method: 'PUT',
     body: JSON.stringify({
-      front,
-      back,
-      ja: jaText !== undefined ? jaText : (translations?.ja ?? null),
-      en: enText !== undefined ? enText : (translations?.en ?? null),
-      es: esText !== undefined ? esText : (translations?.es ?? null),
+      front: sourceText,
+      back: completeTexts ? JSON.stringify(texts) : undefined,
+      ...texts,
       tags,
-      category: tags?.[0] || null,
+      category: tags === undefined ? undefined : ordinaryTags(tags)[0] || null,
       notes,
     }),
   });
 }
 
+function assertOwner(expectedOwner: string): void {
+  if (getStoredUser()?.id !== expectedOwner) throw new CardApiError('Session changed', 401);
+}
+function verifiedCardRow(result: any, id: string, owner: string): Card {
+  const card = result?.flashcard;
+  if (!card || card.id !== id || (card.user_id !== undefined && card.user_id !== owner)) throw new CardApiError('Account does not match your session', 403);
+  if (card.tags !== null && (!Array.isArray(card.tags) || card.tags.some((tag: unknown) => typeof tag !== 'string'))) throw new CardApiError('Invalid card tags', 502);
+  return mapFlashcard(card);
+}
+export async function getOwnedCard(owner: string, id: string): Promise<Card> {
+  assertOwner(owner);
+  const result = await apiCall(`/api/flashcards/${encodeURIComponent(id)}`);
+  assertOwner(owner);
+  return verifiedCardRow(result, id, owner);
+}
+/** Metadata-only mutation: omits every content field, category, notes and review scheduling data. */
+export async function editOwnedCardTags(owner: string, id: string, transform: (tags: string[]) => string[]): Promise<{ card: Card; changed: boolean }> {
+  const latest = await getOwnedCard(owner, id);
+  const tags = transform(latest.tags);
+  if (latest.tags.length === tags.length && latest.tags.every((tag, index) => tag === tags[index])) return { card: latest, changed: false };
+  assertOwner(owner);
+  const result = await apiCall(`/api/flashcards/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ tags }) });
+  assertOwner(owner);
+  const card = verifiedCardRow(result, id, owner);
+  // Acknowledgement must match the requested exact tag set. Do not retry an uncertain write automatically.
+  if (card.tags.length !== tags.length || card.tags.some((tag, index) => tag !== tags[index])) throw new CardApiError('Card tags could not be confirmed', 502);
+  return { card: { ...latest, tags: card.tags }, changed: true };
+}
+
 export async function deleteCard(id: string): Promise<void> {
-  await apiCall(`/api/flashcards/${id}`, {
+  await apiCall(`/api/flashcards/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   });
 }
