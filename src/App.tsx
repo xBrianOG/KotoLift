@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { CoursePracticeScreen } from "./components/CoursePracticeScreen";
 import { StudyScreen } from "./components/StudyScreen";
 import { ReviewScreen } from "./components/ReviewScreen";
 import { CardListScreen } from "./components/CardListScreen";
@@ -30,7 +31,7 @@ import { InterfaceLanguageProvider, useInterfaceLanguage } from "./services/inte
 import type { Card, Deck } from "./types";
 import "./types";
 
-type Screen = "home" | "study" | "english" | "review" | "cards" | "add" | "explain" | "drill" | "settings" | "profile" | "videoImport" | "transcript" | "videoPlayer" | "lessons" | "vocabulary" | "assessment" | "deckList" | "deckCards" | "import" | "videoLearning";
+type Screen = "home" | "study" | "english" | "workVocabulary" | "reading" | "review" | "cards" | "add" | "explain" | "drill" | "settings" | "profile" | "videoImport" | "transcript" | "videoPlayer" | "lessons" | "vocabulary" | "assessment" | "deckList" | "deckCards" | "import" | "videoLearning";
 const DISABLED_VIDEO_SCREENS = new Set<string>(["videoImport", "videoPlayer", "videoLearning", "transcript"]);
 
 function isDisabledVideoScreen(screen: string): boolean {
@@ -95,7 +96,7 @@ function App() {
 
   const navigate = (to: string, options: { practiceCards?: Card[]; deck?: Deck } = {}) => {
     if (isDisabledVideoScreen(to)) return;
-    const valid = ["home", "study", "english", "review", "drill", "cards", "add", "explain", "settings", "profile", "videoImport", "transcript", "videoPlayer", "lessons", "vocabulary", "assessment", "deckList", "deckCards", "import", "videoLearning"] as const;
+    const valid = ["home", "study", "english", "workVocabulary", "reading", "review", "drill", "cards", "add", "explain", "settings", "profile", "videoImport", "transcript", "videoPlayer", "lessons", "vocabulary", "assessment", "deckList", "deckCards", "import", "videoLearning"] as const;
     if ((valid as readonly string[]).includes(to)) {
       setHistory(h => {
         const last = h[h.length - 1];
@@ -157,9 +158,11 @@ function App() {
         settings={settings}
         userName={getStoredUser()?.name}
       >
-      {screen === "home" && <HomeScreen onNavigate={navigate} pair={settings ? getDailyPair(settings) : undefined} />}
+      {screen === "home" && <HomeScreen key={getStoredUser()?.id??"guest"} onNavigate={navigate} pair={settings ? getDailyPair(settings) : undefined} userName={getStoredUser()?.name} />}
       {screen === "english" && settings && <EnglishPracticeScreen key={`${settings.nativeLang}-${settings.secondaryLang}`} onBack={goBack} pair={getDailyPair(settings)} />}
-      {screen === "study" && <StudyScreen onReview={() => navigate('review')} onPractice={() => navigate('drill')}/>}
+      {screen === "study" && <StudyScreen onReview={() => navigate('review')} onPractice={() => navigate('drill')} pair={settings?getDailyPair(settings):undefined} onNavigate={navigate}/>}
+      {screen === "workVocabulary" && settings && <CoursePracticeScreen kind="work-vocabulary" pair={getDailyPair(settings)} onBack={goBack}/>}
+      {screen === "reading" && settings && <CoursePracticeScreen kind="reading" pair={getDailyPair(settings)} onBack={goBack}/>}
       {screen === "review" && (
         <ReviewScreen
           onExplain={handleExplainCard}

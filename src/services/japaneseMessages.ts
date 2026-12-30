@@ -1,5 +1,7 @@
+import { learningMessages } from './learningMessages';
 // UI text only: never translate the learner's saved cards, tags, or selected study-language values.
 export const japaneseMessages: Readonly<Record<string, string>> = {
+  ...learningMessages,
   'Dashboard': 'ホーム', 'Review': '復習', 'Practice': '練習', 'My Cards': 'マイカード',
   'Add Content': 'カード追加', 'Add': '追加', 'Decks (Coming Soon)': 'デッキ（準備中）',
   'Vocabulary': '単語帳', 'Settings': '設定', 'Profile': 'プロフィール', 'Avatar': 'プロフィール画像',

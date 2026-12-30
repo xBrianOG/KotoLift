@@ -1,276 +1,81 @@
 import { useInterfaceLanguage } from '../services/interfaceLanguage';
 import { useState, useEffect } from 'react';
-import {DAILY_TITLE,LANGUAGE_NAME,type DailyPair} from '../content/dailyPhrases';
-import { getStats } from '../services/stats';
-import { BookOpen, Plus, Video, ArrowRight, Lightbulb } from 'lucide-react';
+import {DAILY_TITLE,type DailyPair} from '../content/dailyPhrases';
+import { coursesFor } from '../content/courseCatalog';
+import { getStats, readHomeDueCount } from '../services/stats';
+import { getStoredUser } from '../services/auth';
+import { courseSnapshot, dailyQuestionCount, DAILY_QUESTION_GOAL } from '../services/learningProgress';
+import { CourseCover } from './CourseCover';
+import { CourseProgressLabel, CourseTotal } from './CourseLibrary';
+import { BookOpen, Plus, Video, ArrowRight, Lightbulb, Flame, Layers, ChevronRight } from 'lucide-react';
+import './learning-design.css';
 
-type HomeScreenProps = {
-  onNavigate: (to: string) => void
-  pair?: DailyPair
-}
+type HomeScreenProps = { onNavigate:(to:string)=>void; pair?:DailyPair; userName?:string };
 
-export function HomeScreen({ onNavigate, pair }: HomeScreenProps) {
-  const { t } = useInterfaceLanguage();
-  const [streak, setStreak] = useState(0);
-  const [totalCards, setTotalCards] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [syncStatus, setSyncStatus] = useState<{message:string;count?:number}|null>(null);
-  const [greeting, setGreeting] = useState('Good morning');
-
-  useEffect(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) setGreeting('Good morning');
-    else if (hour < 17) setGreeting('Good afternoon');
-    else setGreeting('Good evening');
-
-    getStats()
-      .then(stats => {
-        setStreak(stats.streak);
-        setTotalCards(stats.totalCards);
-        setSyncStatus(stats.discardedEvents ? {message:'{count} review(s) archived locally because the card is no longer available',count:stats.discardedEvents} : stats.syncPending ? {message:stats.syncPending===1?'{count} review saved on this device, waiting to sync':'{count} reviews saved on this device, waiting to sync',count:stats.syncPending} : stats.offline ? {message:'Offline study available from your downloaded cards'} : null);
-      })
-      .catch(err => {
-        console.error('Failed to load stats:', err);
-        setTotalCards(null);
-      })
-      .finally(() => setLoading(false));
-  }, []);
-
-  return (
-    <div className="screen home-screen animate-fade-in" style={{
-      display: 'flex', 
-      flexDirection: 'column',
-      paddingTop: 'var(--space-3xl)',
-      maxWidth: 640
-    }}>
-      {/* Header */}
-      <div style={{ marginBottom: 'var(--space-3xl)' }}>
-        <p style={{ 
-          fontSize: 'var(--font-sm)', 
-          color: 'var(--text-secondary)',
-          marginBottom: 'var(--space-sm)',
-          fontWeight: 500
-        }}>
-          {t(greeting)}
-        </p>
-        <h1 style={{ 
-          fontSize: 'var(--font-3xl)', 
-          fontWeight: 600, 
-          color: 'var(--text)',
-          lineHeight: 1.2,
-          letterSpacing: '-0.5px'
-        }}>
-          {t('Ready to learn?')}
-        </h1>
-      </div>
-
-      {syncStatus && <p role="status" style={{fontSize:"var(--font-sm)",color:"var(--text-secondary)",marginBottom:"var(--space-md)"}}>{t(syncStatus.message, syncStatus.count !== undefined ? {count:syncStatus.count} : undefined)}</p>}
-      {/* Primary Action */}
-      <button
-        onClick={() => onNavigate(totalCards === 0 ? 'add' : 'review')}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: 'var(--space-lg)',
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-lg)',
-          cursor: 'pointer',
-          marginBottom: 'var(--space-lg)',
-          transition: 'all 0.15s ease',
-          width: '100%',
-          textAlign: 'left'
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.borderColor = 'var(--accent)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.borderColor = 'var(--border)';
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
-          <div style={{
-            width: 40,
-            height: 40,
-            borderRadius: 'var(--radius-md)',
-            background: 'var(--accent-light)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'var(--accent)'
-          }}>
-            <BookOpen size={20} />
-          </div>
-          <div>
-            <div style={{ 
-              fontSize: 'var(--font-base)', 
-              fontWeight: 500, 
-              color: 'var(--text)'
-            }}>
-              {t(totalCards === 0 ? 'Add your first card' : 'Start Review')}
-            </div>
-            <div style={{ 
-              fontSize: 'var(--font-sm)', 
-              color: 'var(--text-secondary)'
-            }}>
-              {t(totalCards === 0 ? 'Add cards to get started' : 'Review your flashcards')}
-            </div>
-          </div>
-        </div>
-        <ArrowRight size={20} style={{ color: 'var(--text-secondary)' }} />
-      </button>
-
-      {pair&&<button type="button" onClick={() => onNavigate('english')} style={{display:'flex',alignItems:'center',gap:12,justifyContent:'space-between',textAlign:'left',padding:16,background:'var(--accent-light)',border:'1px solid var(--border)',borderRadius:'var(--radius-lg)',marginBottom:'var(--space-lg)',minHeight:70}}>
-        <div><p style={{fontWeight:600,color:'var(--text)'}}>{t(DAILY_TITLE[pair.target])}</p><p style={{fontSize:'var(--font-sm)',color:'var(--text-secondary)'}}>{pair.native==='ja'&&pair.target==='en'?t('Guided lessons · 5–10 min · Quick practice'):t('10 useful phrases • {target} & {native}',{target:t(LANGUAGE_NAME[pair.target]),native:t(LANGUAGE_NAME[pair.native])})}</p></div><ArrowRight size={20} style={{color:'var(--accent-hover)',flexShrink:0}}/>
-      </button>}
-      {/* Stats */}
-      <div style={{ 
-        display: 'flex', 
-        gap: 'var(--space-md)',
-        marginBottom: 'var(--space-3xl)'
-      }}>
-        <div style={{
-          flex: 1,
-          padding: 'var(--space-lg)',
-          background: 'var(--surface)',
-          borderRadius: 'var(--radius-lg)',
-          border: '1px solid var(--border)'
-        }}>
-          <div style={{ 
-            fontSize: 'var(--font-xs)', 
-            color: 'var(--text-secondary)',
-            marginBottom: 'var(--space-xs)'
-          }}>
-            {t('Total Cards')}
-          </div>
-          <div style={{ 
-            fontSize: 'var(--font-2xl)', 
-            fontWeight: 600, 
-            color: 'var(--text)'
-          }}>
-            {loading ? '—' : totalCards ?? t('Unavailable')}
-          </div>
-        </div>
-        
-        <div style={{
-          flex: 1,
-          padding: 'var(--space-lg)',
-          background: 'var(--surface)',
-          borderRadius: 'var(--radius-lg)',
-          border: '1px solid var(--border)'
-        }}>
-          <div style={{ 
-            fontSize: 'var(--font-xs)', 
-            color: 'var(--text-secondary)',
-            marginBottom: 'var(--space-xs)'
-          }}>
-            {t('Day Streak')}
-          </div>
-          <div style={{ 
-            fontSize: 'var(--font-2xl)', 
-            fontWeight: 600, 
-            color: 'var(--text)'
-          }}>
-            {loading ? '—' : streak}
-          </div>
-        </div>
-      </div>
-
-      {/* Quick Actions */}
-      <div>
-        <h2 style={{ 
-          fontSize: 'var(--font-xs)', 
-          fontWeight: 500, 
-          color: 'var(--text-secondary)',
-          marginBottom: 'var(--space-md)',
-          textTransform: 'uppercase',
-          letterSpacing: '0.5px'
-        }}>
-          {t('Quick Actions')}
-        </h2>
-        
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
-          <button
-            onClick={() => onNavigate('add')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 'var(--space-md)',
-              padding: 'var(--space-md)',
-              background: 'transparent',
-              border: 'none',
-              borderRadius: 'var(--radius-md)',
-              cursor: 'pointer',
-              textAlign: 'left',
-              transition: 'background 0.15s ease',
-              width: '100%'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'var(--bg)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'transparent';
-            }}
-          >
-            <Plus size={18} style={{ color: 'var(--text-secondary)' }} />
-            <span style={{ fontWeight: 500, color: 'var(--text)', fontSize: 'var(--font-sm)' }}>{t('Add New Card')}</span>
-          </button>
-
-          <button
-            onClick={() => onNavigate('explain')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 'var(--space-md)',
-              padding: 'var(--space-md)',
-              background: 'transparent',
-              border: 'none',
-              borderRadius: 'var(--radius-md)',
-              cursor: 'pointer',
-              textAlign: 'left',
-              transition: 'background 0.15s ease',
-              width: '100%'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'var(--bg)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'transparent';
-            }}
-          >
-            <Lightbulb size={18} style={{ color: 'var(--text-secondary)' }} />
-            <span style={{ fontWeight: 500, color: 'var(--text)', fontSize: 'var(--font-sm)' }}>{t('Explain a Sentence')}</span>
-          </button>
-
-          <button
-            type="button"
-            disabled
-            aria-disabled="true"
-            aria-describedby="video-learning-unavailable"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 'var(--space-md)',
-              padding: 'var(--space-md)',
-              background: 'transparent',
-              border: 'none',
-              borderRadius: 'var(--radius-md)',
-              cursor: 'not-allowed',
-              textAlign: 'left',
-              transition: 'background 0.15s ease',
-              width: '100%',
-              opacity: 0.65
-            }}
-          >
-            <Video size={18} style={{ color: 'var(--text-secondary)' }} />
-            <span style={{ fontWeight: 500, color: 'var(--text)', fontSize: 'var(--font-sm)' }}>{t('Video learning — Coming soon')}</span>
-            <span id="video-learning-unavailable" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}>
-              {t('Video learning is temporarily unavailable.')}
-            </span>
-          </button>
-        </div>
-      </div>
-    </div>
-  )
+export function HomeScreen({onNavigate,pair,userName}:HomeScreenProps) {
+  const {t,language}=useInterfaceLanguage();
+  const owner=getStoredUser()?.id;
+  const [stats,setStats]=useState<Awaited<ReturnType<typeof getStats>> | null>(null);
+  const [loading,setLoading]=useState(true);
+  const [cachedDue,setCachedDue]=useState<number|null>(null);
+  useEffect(()=>{
+    let active=true;
+    getStats(true).then(value=>{if(active&&getStoredUser()?.id===owner)setStats(value);}).catch(()=>{}).finally(()=>{if(active)setLoading(false);});
+    return()=>{active=false;};
+  },[owner]);
+  useEffect(()=>{
+    if(!owner)return;
+    let active=true;
+    const refresh=()=>void readHomeDueCount(owner).then(value=>{if(active&&getStoredUser()?.id===owner)setCachedDue(value);});
+    refresh();window.addEventListener('study-sync-changed',refresh);
+    return()=>{active=false;window.removeEventListener('study-sync-changed',refresh);};
+  },[owner]);
+  const hour=new Date().getHours();
+  const greeting=hour<12?'Good morning, {name}':hour<17?'Good afternoon, {name}':'Good evening, {name}';
+  const courses=pair?coursesFor(pair):[];
+  const daily=courses[0];
+  const vocabularyDue=pair&&owner&&courses.length>1?courseSnapshot(owner,pair,'work-vocabulary').due:0;
+  const snapshot=daily&&pair&&owner?courseSnapshot(owner,pair,'daily'):null;
+  const answered=pair&&owner?dailyQuestionCount(owner,pair):0;
+  const goalReached=answered>=DAILY_QUESTION_GOAL;
+  const percent=Math.min(100,answered/DAILY_QUESTION_GOAL*100);
+  const totalCards=stats?.totalCards??null;
+  const due=cachedDue??stats?.dueReviewPrompts;
+  const syncStatus=stats?.discardedEvents ? {message:'{count} review(s) archived locally because the card is no longer available',count:stats.discardedEvents} : stats?.syncPending ? {message:stats.syncPending===1?'{count} review saved on this device, waiting to sync':'{count} reviews saved on this device, waiting to sync',count:stats.syncPending} : stats?.offline ? {message:'Offline study available from your downloaded cards'} : null;
+  return <div className="screen learning-home animate-fade-in">
+    <header className="learning-greeting">
+      <h1>{userName?.trim()?t(greeting,{name:userName.trim().split(/\s+/)[0]}):t('Ready to learn?')}</h1>
+      {userName?.trim()?<h2 className="learning-tagline">{t('Ready to learn?')}</h2>:<p className="learn-muted">{t('A little practice every day builds confidence.')}</p>}
+    </header>
+    {syncStatus&&<p role="status" className="learn-muted">{t(syncStatus.message,syncStatus.count===undefined?undefined:{count:syncStatus.count})}</p>}
+    {pair&&owner&&<section className="daily-goal panel-warm" aria-label={t('Today’s goal')}>
+      <div className="daily-goal-copy"><span className="learn-kicker">{t('Today’s goal')}</span><h2>{goalReached?t('Daily goal reached!'):t('{count} more questions to reach your goal',{count:DAILY_QUESTION_GOAL-answered})}</h2>
+      <span className="learn-muted goal-detail">{t('On this device')}</span>
+      {stats&&stats.streak>0&&<span className="streak-chip"><Flame size={14}/>{t('Review streak: {count} days',{count:stats.streak})}</span>}</div>
+      <div className="goal-ring" role="img" aria-label={t('{count}/{total} questions practised today',{count:answered,total:DAILY_QUESTION_GOAL})} style={{background:`conic-gradient(var(--learn-accent) ${percent}%, #f5dccc 0)`}}><span>{answered}/{DAILY_QUESTION_GOAL}</span></div>
+    </section>}
+    {daily&&pair&&<section className="next-lesson-card panel-warm">
+      <div className="next-lesson-main"><CourseCover course={daily}/><div><span className="learn-kicker">{t(snapshot?.recommendedReview?'Recommended review':'Next lesson')}</span><h2>{t(daily.id==='daily'&&daily.title===DAILY_TITLE[pair.target]?'Phrase practice':daily.title)}</h2><span className="learn-muted">{daily.level}</span></div></div>
+      {snapshot?.nextTitle&&<p className="next-lesson-name">{language==='ja'&&snapshot.nextTitleJa?snapshot.nextTitleJa:t(snapshot.nextTitle)}</p>}
+      {snapshot&&<><progress className="learn-progress" aria-label={t(daily.title)} max={Math.max(1,snapshot.total)} value={snapshot.completed}/><p className="learn-muted"><CourseProgressLabel course={daily} snapshot={snapshot}/></p></>}
+      <button className="learn-primary" type="button" onClick={()=>onNavigate('english')}><span>{t(snapshot?.attempted?'Continue course':'Start course')}</span><span className="primary-route-label">{t(DAILY_TITLE[pair.target])}</span><ArrowRight size={18}/></button>
+    </section>}
+    <button className="home-review-card" type="button" onClick={()=>onNavigate(totalCards===0?'add':'review')}>
+      <span className="home-card-icon"><Layers size={23}/></span><span className="home-review-copy"><strong>{t(totalCards===0?'Add your first card':'Start Review')}</strong>
+      <span className="learn-muted">{totalCards===0?t('Add cards to get started'):due===undefined||due===null?t('Review your flashcards'):due===0?t('No review prompts due on this device'):t('{count} due review prompts on this device',{count:due})}</span>
+      </span><ChevronRight size={20} className="learn-chevron"/></button>
+    {!!vocabularyDue&&<button className="home-review-card" type="button" onClick={()=>onNavigate('workVocabulary')}><span className="home-card-icon"><BookOpen size={22}/></span><span className="home-review-copy"><strong>{t('Course vocabulary review')}</strong><span className="learn-muted">{t('{count} course words due',{count:vocabularyDue})}</span></span><ChevronRight size={20}/></button>}
+    {courses.length>1&&pair&&owner&&<section className="home-course-section">
+      <div className="learn-section-heading"><h2>{t('Explore courses')}</h2><button className="learn-link" type="button" onClick={()=>onNavigate('study')}>{t('See all')} <ChevronRight size={15}/></button></div>
+      <div className="home-course-grid">{courses.slice(1).map(course=><button key={course.id} className="home-course-tile" type="button" onClick={()=>onNavigate(course.route)}><CourseCover course={course} variant="landscape"/><strong>{t(course.title)}</strong><span className="learn-muted"><CourseTotal course={course}/></span></button>)}</div>
+    </section>}
+    <section className="home-stat-section"><div className="home-stat"><span className="learn-muted">{t('Total Cards')}</span><strong>{loading?'—':totalCards??t('Unavailable')}</strong></div><div className="home-stat"><span className="learn-muted">{t('Day Streak')}</span><strong>{loading?'—':stats?.streak??t('Unavailable')}</strong></div></section>
+    <section className="home-quick-actions">
+      <h2>{t('Quick Actions')}</h2>
+      <button type="button" onClick={()=>onNavigate('add')}><Plus size={19}/>{t('Add New Card')}<ArrowRight size={16}/></button>
+      <button type="button" onClick={()=>onNavigate('explain')}><Lightbulb size={19}/>{t('Explain a Sentence')}<ArrowRight size={16}/></button>
+      <button type="button" onClick={()=>onNavigate('study')}><BookOpen size={19}/>{t('Study')}<ArrowRight size={16}/></button>
+      <button type="button" disabled aria-disabled="true" aria-describedby="video-learning-unavailable"><Video size={19}/>{t('Video learning — Coming soon')}<span id="video-learning-unavailable" className="sr-only">{t('Video learning is temporarily unavailable.')}</span></button>
+    </section>
+  </div>;
 }

@@ -6,6 +6,7 @@ import { completePathSession, matchesRecall, pathProgressKey, readPathProgress, 
 import { getStoredUser } from '../services/auth';
 import { useInterfaceLanguage } from '../services/interfaceLanguage';
 import { AudioControls } from './AudioControls';
+import {recordDailyAnswer} from '../services/learningProgress';
 
 type Stage = 'preview' | 'choice' | 'recall' | 'done';
 type Answer = { skill: PathSkill; correct: boolean; value: string };
@@ -41,7 +42,7 @@ function GuidedEnglishPath({ owner, onSessionChange }: { owner: string; onSessio
   const sessionRef = useRef<HTMLElement>(null);
   const hasAnswer = answer !== null;
   useLayoutEffect(() => {
-    const scroll = sessionRef.current?.closest('.main-content-minimal');
+    const scroll = sessionRef.current?.closest('main');
     if (scroll) scroll.scrollTop = 0;
   }, [session?.stage, session?.index, hasAnswer]);
   useLayoutEffect(() => { nextLock.current = false; }, [session?.stage, session?.index]);
@@ -95,6 +96,7 @@ function GuidedEnglishPath({ owner, onSessionChange }: { owner: string; onSessio
     const correct = skill === 'recall' ? matchesRecall(value, phrase) : value === phrase.ja;
     setAnswer({ skill, correct, value });
     persist(current => recordPathAnswer(current, phrase.id, skill, correct));
+    if(!recordDailyAnswer(owner,{native:'ja',target:'en'},`guided:${phrase.id}:${session.stage}`))setNotice('Could not save progress on this device.');
     setSession({
       ...session,
       listeningTotal: session.listeningTotal + (skill === 'listening' ? 1 : 0),

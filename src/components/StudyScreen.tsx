@@ -1,10 +1,16 @@
 import { ArrowRight, ClipboardCheck, Zap } from 'lucide-react';
 import { useInterfaceLanguage } from '../services/interfaceLanguage';
 import './study-hub.css';
+import './learning-design.css';
+import { CourseLibrary } from './CourseLibrary';
+import {getStoredUser} from '../services/auth';
+import type {DailyPair} from '../content/dailyPhrases';
 
-export function StudyScreen({ onReview, onPractice }: { onReview: () => void; onPractice: () => void }) {
+export function StudyScreen({ onReview, onPractice, pair, onNavigate }: { onReview: () => void; onPractice: () => void; pair?:DailyPair; onNavigate?:(route:string)=>void }) {
   const { t } = useInterfaceLanguage();
-  return <section className="screen study-hub" aria-labelledby="study-title">
+  const owner=getStoredUser()?.id;
+  const hasCourses=Boolean(owner&&pair&&onNavigate);
+  return <section className={`screen study-hub ${hasCourses?'learning-study-hub':''}`} aria-labelledby="study-title">
     <header className="study-hub-header">
       <h1 id="study-title">{t('Study')}</h1>
       <p>{t('Choose how you want to study today.')}</p>
@@ -27,6 +33,7 @@ export function StudyScreen({ onReview, onPractice }: { onReview: () => void; on
         <ArrowRight className="study-choice-arrow" size={20}/>
       </button>
     </div>
+    {hasCourses&&<CourseLibrary key={`${owner}:${pair!.native}:${pair!.target}`} owner={owner!} pair={pair!} onNavigate={onNavigate!}/>}
     <p className="study-hub-note">{t('To practise a specific deck or selection, go to My Cards.')}</p>
   </section>;
 }

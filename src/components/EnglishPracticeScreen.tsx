@@ -6,6 +6,7 @@ import {getStoredUser} from '../services/auth';
 import {useInterfaceLanguage} from '../services/interfaceLanguage';
 import {AudioControls} from './AudioControls';
 import {GuidedEnglishPath} from './GuidedEnglishPath';
+import {recordDailyAnswer} from '../services/learningProgress';
 import {saveDailyPhraseCard} from '../services/phraseCards';
 import './english-practice.css';
 type Session={pack:DailyPack;queue:DailyPhrase[];index:number;phase:'first'|'retry';correct:number;missed:DailyPhrase[];remaining:DailyPhrase[];done:boolean};
@@ -14,12 +15,12 @@ export function EnglishPracticeScreen({onBack,pair}:{onBack:()=>void;pair:DailyP
  const owner=getStoredUser()?.id;const {t,language}=useInterfaceLanguage();const [guidedActive,setGuidedActive]=useState(false);const [direction,setDirection]=useState<Direction>('recognize');const [session,setSession]=useState<Session|null>(null);const [selected,setSelected]=useState<string|null>(null);const [options,setOptions]=useState<string[]>([]);const [notice,setNotice]=useState('');const [revision,setRevision]=useState(0);const [saved,setSaved]=useState<Record<string,'saving'|'saved'|'existing'|'error'>>({});const answerLock=useRef(false);const nextLock=useRef(false);
  const screenRef=useRef<HTMLDivElement>(null);
  const hasSession=session!==null;
- useLayoutEffect(()=>{const scroll=screenRef.current?.closest('.main-content-minimal');if(scroll)scroll.scrollTop=0;},[hasSession,guidedActive]);
+ useLayoutEffect(()=>{const scroll=screenRef.current?.closest('main');if(scroll)scroll.scrollTop=0;},[hasSession,guidedActive]);
  const progress=owner?readProgress(owner,direction,pair):{};
  const phrase=session?.queue[session.index];const promptLanguage=direction==='recognize'?pair.target:pair.native;const answerLanguage=direction==='recognize'?pair.native:pair.target;const answer=phrase?.[answerLanguage];const targetName=t(LANGUAGE_NAME[pair.target]),nativeName=t(LANGUAGE_NAME[pair.native]);
  function start(pack:DailyPack,weakOnly=false){if(!owner)return;const currentProgress=readProgress(owner,direction,pair);const ordered=prioritize(pack.phrases,currentProgress);const queue=weakOnly?ordered.filter(p=>mastery(currentProgress,p.id)===1):ordered;if(!queue.length)return;setNotice('');setSession({pack,queue,index:0,phase:'first',correct:0,missed:[],remaining:[],done:false});setSelected(null);setOptions(dailyChoices(queue[0],pack.phrases,direction,pair));answerLock.current=false;nextLock.current=false;}
  function select(value:string){if(answerLock.current||!session||!phrase||!owner||getStoredUser()?.id!==owner)return;answerLock.current=true;nextLock.current=false;setSelected(value);const isCorrect=value===answer;const isFirst=session.phase==='first';
-  if(isFirst){try{localStorage.setItem(progressKey(owner,direction,pair),JSON.stringify(updateProgress(readProgress(owner,direction,pair),phrase.id,isCorrect)));setRevision(r=>r+1);}catch{setNotice('Could not save progress on this device.');}}
+  if(isFirst){if(!recordDailyAnswer(owner,pair,`daily:${phrase.id}:${direction}`))setNotice('Could not save progress on this device.');try{localStorage.setItem(progressKey(owner,direction,pair),JSON.stringify(updateProgress(readProgress(owner,direction,pair),phrase.id,isCorrect)));setRevision(r=>r+1);}catch{setNotice('Could not save progress on this device.');}}
   setSession(s=>s?{...s,correct:s.correct+(isFirst&&isCorrect?1:0),missed:isFirst&&!isCorrect?[...s.missed,phrase]:s.missed,remaining:!isFirst&&!isCorrect?[...s.remaining,phrase]:s.remaining}:s);
  }
  async function savePhrase(){if(!phrase||saved[phrase.id]==='saving'||saved[phrase.id]==='saved'||saved[phrase.id]==='existing')return;const id=phrase.id;setSaved(v=>({...v,[id]:'saving'}));try{const result=await saveDailyPhraseCard(phrase,pair);setSaved(v=>({...v,[id]:result}));}catch{setSaved(v=>({...v,[id]:'error'}));}}

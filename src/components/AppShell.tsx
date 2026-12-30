@@ -49,7 +49,7 @@ const navItems = [
   { key: 'add', label: 'Add Content', icon: Plus },
 ]
 
-const isNavActive = (key: string, current: string) => key === 'study' ? ['study', 'review', 'drill'].includes(current) : current === key;
+const isNavActive = (key: string, current: string) => key === 'study' ? ['study', 'review', 'drill', 'english', 'workVocabulary', 'reading'].includes(current) : current === key;
 
 const libraryItems = [
   { key: 'deckList', label: 'Decks', icon: Layers },
@@ -125,9 +125,7 @@ export function AppShell({ current, onNavigate, children, userName, settings, bl
           {/* Logo */}
           <div className="sidebar-header-minimal">
             <div className="sidebar-logo-icon">
-              <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 20, height: 20 }}>
-                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-              </svg>
+              住
             </div>
             <motion.span 
               className="sidebar-logo-text"
@@ -269,7 +267,7 @@ onClick={() => {
               <path d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <span className="mobile-header-logo">住友勉強</span>
+          <span className="mobile-header-logo"><span className="mobile-brand-mark" aria-hidden="true">住</span><span className="mobile-brand-text">Sumitomo Benkyō</span></span>
           <button type="button" className="interface-language-toggle" aria-label={t(language === 'en' ? 'Switch to Japanese' : 'Switch to English')} onClick={() => setLanguage(language === 'en' ? 'ja' : 'en')} lang={language === 'en' ? 'ja' : 'en'}>{language === 'en' ? '日本語' : 'EN'}</button>
         </header>
 
