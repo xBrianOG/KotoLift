@@ -1,0 +1,522 @@
+[
+  {
+    "file": "work-reservation.mp3",
+    "text": "reservation"
+  },
+  {
+    "file": "work-itinerary.mp3",
+    "text": "itinerary"
+  },
+  {
+    "file": "work-check-in.mp3",
+    "text": "check-in"
+  },
+  {
+    "file": "work-checkout.mp3",
+    "text": "checkout"
+  },
+  {
+    "file": "work-reception.mp3",
+    "text": "reception"
+  },
+  {
+    "file": "work-guest.mp3",
+    "text": "guest"
+  },
+  {
+    "file": "work-stay.mp3",
+    "text": "stay"
+  },
+  {
+    "file": "work-upgrade.mp3",
+    "text": "upgrade"
+  },
+  {
+    "file": "work-transfer.mp3",
+    "text": "transfer"
+  },
+  {
+    "file": "work-complimentary.mp3",
+    "text": "complimentary"
+  },
+  {
+    "file": "work-complaint.mp3",
+    "text": "complaint"
+  },
+  {
+    "file": "work-request.mp3",
+    "text": "request"
+  },
+  {
+    "file": "work-issue.mp3",
+    "text": "issue"
+  },
+  {
+    "file": "work-resolve.mp3",
+    "text": "resolve"
+  },
+  {
+    "file": "work-assist.mp3",
+    "text": "assist"
+  },
+  {
+    "file": "work-satisfied.mp3",
+    "text": "satisfied"
+  },
+  {
+    "file": "work-apologize.mp3",
+    "text": "apologize"
+  },
+  {
+    "file": "work-refund-policy.mp3",
+    "text": "refund policy"
+  },
+  {
+    "file": "work-defective.mp3",
+    "text": "defective"
+  },
+  {
+    "file": "work-replacement.mp3",
+    "text": "replacement"
+  },
+  {
+    "file": "work-objective.mp3",
+    "text": "objective"
+  },
+  {
+    "file": "work-milestone.mp3",
+    "text": "milestone"
+  },
+  {
+    "file": "work-progress.mp3",
+    "text": "progress"
+  },
+  {
+    "file": "work-priority.mp3",
+    "text": "priority"
+  },
+  {
+    "file": "work-assign.mp3",
+    "text": "assign"
+  },
+  {
+    "file": "work-coordinate.mp3",
+    "text": "coordinate"
+  },
+  {
+    "file": "work-discuss.mp3",
+    "text": "discuss"
+  },
+  {
+    "file": "work-proposal.mp3",
+    "text": "proposal"
+  },
+  {
+    "file": "work-objective-review.mp3",
+    "text": "evaluation"
+  },
+  {
+    "file": "work-complete.mp3",
+    "text": "complete"
+  },
+  {
+    "file": "work-advertisement.mp3",
+    "text": "advertisement"
+  },
+  {
+    "file": "work-campaign.mp3",
+    "text": "campaign"
+  },
+  {
+    "file": "work-launch.mp3",
+    "text": "launch"
+  },
+  {
+    "file": "work-catalogue.mp3",
+    "text": "catalogue"
+  },
+  {
+    "file": "work-survey.mp3",
+    "text": "survey"
+  },
+  {
+    "file": "work-demand.mp3",
+    "text": "demand"
+  },
+  {
+    "file": "work-brand.mp3",
+    "text": "brand"
+  },
+  {
+    "file": "work-target-market.mp3",
+    "text": "target market"
+  },
+  {
+    "file": "work-competitive.mp3",
+    "text": "competitive"
+  },
+  {
+    "file": "work-sample.mp3",
+    "text": "sample"
+  },
+  {
+    "file": "work-form.mp3",
+    "text": "form"
+  },
+  {
+    "file": "work-signature.mp3",
+    "text": "signature"
+  },
+  {
+    "file": "work-submit.mp3",
+    "text": "submit"
+  },
+  {
+    "file": "work-record.mp3",
+    "text": "record"
+  },
+  {
+    "file": "work-file.mp3",
+    "text": "file"
+  },
+  {
+    "file": "work-confidential.mp3",
+    "text": "confidential"
+  },
+  {
+    "file": "work-policy.mp3",
+    "text": "policy"
+  },
+  {
+    "file": "work-authorize.mp3",
+    "text": "authorize"
+  },
+  {
+    "file": "work-valid.mp3",
+    "text": "valid"
+  },
+  {
+    "file": "work-copy.mp3",
+    "text": "copy"
+  },
+  {
+    "file": "work-employer.mp3",
+    "text": "employer"
+  },
+  {
+    "file": "work-employee.mp3",
+    "text": "employee"
+  },
+  {
+    "file": "work-contract.mp3",
+    "text": "contract"
+  },
+  {
+    "file": "work-retire.mp3",
+    "text": "retire"
+  },
+  {
+    "file": "work-benefit.mp3",
+    "text": "benefit"
+  },
+  {
+    "file": "work-leave.mp3",
+    "text": "leave"
+  },
+  {
+    "file": "work-overtime.mp3",
+    "text": "overtime"
+  },
+  {
+    "file": "work-supervisor.mp3",
+    "text": "supervisor"
+  },
+  {
+    "file": "work-training.mp3",
+    "text": "training"
+  },
+  {
+    "file": "work-recruit.mp3",
+    "text": "recruit"
+  },
+  {
+    "file": "work-account.mp3",
+    "text": "account"
+  },
+  {
+    "file": "work-password.mp3",
+    "text": "password"
+  },
+  {
+    "file": "work-download.mp3",
+    "text": "download"
+  },
+  {
+    "file": "work-upload.mp3",
+    "text": "upload"
+  },
+  {
+    "file": "work-update.mp3",
+    "text": "update"
+  },
+  {
+    "file": "work-connection.mp3",
+    "text": "connection"
+  },
+  {
+    "file": "work-device.mp3",
+    "text": "device"
+  },
+  {
+    "file": "work-software.mp3",
+    "text": "software"
+  },
+  {
+    "file": "work-backup.mp3",
+    "text": "backup"
+  },
+  {
+    "file": "work-attachment.mp3",
+    "text": "attachment"
+  },
+  {
+    "file": "work-withdraw.mp3",
+    "text": "withdraw"
+  },
+  {
+    "file": "work-transaction.mp3",
+    "text": "transaction"
+  },
+  {
+    "file": "work-installment.mp3",
+    "text": "installment"
+  },
+  {
+    "file": "work-interest.mp3",
+    "text": "interest"
+  },
+  {
+    "file": "work-currency.mp3",
+    "text": "currency"
+  },
+  {
+    "file": "work-rate.mp3",
+    "text": "rate"
+  },
+  {
+    "file": "work-fee.mp3",
+    "text": "fee"
+  },
+  {
+    "file": "work-loan.mp3",
+    "text": "loan"
+  },
+  {
+    "file": "work-statement.mp3",
+    "text": "statement"
+  },
+  {
+    "file": "work-reimburse.mp3",
+    "text": "reimburse"
+  },
+  {
+    "file": "work-warehouse.mp3",
+    "text": "warehouse"
+  },
+  {
+    "file": "work-package.mp3",
+    "text": "package"
+  },
+  {
+    "file": "work-track.mp3",
+    "text": "track"
+  },
+  {
+    "file": "work-dispatch.mp3",
+    "text": "dispatch"
+  },
+  {
+    "file": "work-carrier.mp3",
+    "text": "carrier"
+  },
+  {
+    "file": "work-fragile.mp3",
+    "text": "fragile"
+  },
+  {
+    "file": "work-weight.mp3",
+    "text": "weight"
+  },
+  {
+    "file": "work-address.mp3",
+    "text": "address"
+  },
+  {
+    "file": "work-distributor.mp3",
+    "text": "distributor"
+  },
+  {
+    "file": "work-stockroom.mp3",
+    "text": "stockroom"
+  },
+  {
+    "file": "work-injury.mp3",
+    "text": "injury"
+  },
+  {
+    "file": "work-symptom.mp3",
+    "text": "symptom"
+  },
+  {
+    "file": "work-prescription.mp3",
+    "text": "prescription"
+  },
+  {
+    "file": "work-pharmacy.mp3",
+    "text": "pharmacy"
+  },
+  {
+    "file": "work-safety.mp3",
+    "text": "safety"
+  },
+  {
+    "file": "work-protective.mp3",
+    "text": "protective"
+  },
+  {
+    "file": "work-hazard.mp3",
+    "text": "hazard"
+  },
+  {
+    "file": "work-evacuate.mp3",
+    "text": "evacuate"
+  },
+  {
+    "file": "work-warning.mp3",
+    "text": "warning"
+  },
+  {
+    "file": "work-first-aid.mp3",
+    "text": "first aid"
+  },
+  {
+    "file": "work-menu.mp3",
+    "text": "menu"
+  },
+  {
+    "file": "work-ingredient.mp3",
+    "text": "ingredient"
+  },
+  {
+    "file": "work-allergy.mp3",
+    "text": "allergy"
+  },
+  {
+    "file": "work-vegetarian.mp3",
+    "text": "vegetarian"
+  },
+  {
+    "file": "work-beverage.mp3",
+    "text": "beverage"
+  },
+  {
+    "file": "work-dessert.mp3",
+    "text": "dessert"
+  },
+  {
+    "file": "work-portion.mp3",
+    "text": "portion"
+  },
+  {
+    "file": "work-serve.mp3",
+    "text": "serve"
+  },
+  {
+    "file": "work-bill.mp3",
+    "text": "bill"
+  },
+  {
+    "file": "work-takeaway.mp3",
+    "text": "takeaway"
+  },
+  {
+    "file": "work-appointment-confirmation.mp3",
+    "text": "confirmation"
+  },
+  {
+    "file": "work-repair.mp3",
+    "text": "repair"
+  },
+  {
+    "file": "work-service-provider.mp3",
+    "text": "service provider"
+  },
+  {
+    "file": "work-renew.mp3",
+    "text": "renew"
+  },
+  {
+    "file": "work-membership.mp3",
+    "text": "membership"
+  },
+  {
+    "file": "work-nearby.mp3",
+    "text": "nearby"
+  },
+  {
+    "file": "work-convenient.mp3",
+    "text": "convenient"
+  },
+  {
+    "file": "work-appointment-slot.mp3",
+    "text": "slot"
+  },
+  {
+    "file": "work-available-hours.mp3",
+    "text": "business hours"
+  },
+  {
+    "file": "work-receipt-number.mp3",
+    "text": "reference number"
+  },
+  {
+    "file": "listen-train-change.mp3",
+    "text": "Attention, passengers. The train to Maple City will depart from platform four instead of platform two. Boarding begins at ten twenty. Please follow the blue signs to the new platform."
+  },
+  {
+    "file": "listen-cafe-reservation.mp3",
+    "text": "Hello, this is River Café. I am calling about your booking for Saturday. Your table for three is confirmed for six thirty. If anyone has a food allergy, please call us before Friday afternoon."
+  },
+  {
+    "file": "listen-office-reminder.mp3",
+    "text": "Good morning, everyone. Our staff meeting will start at nine tomorrow in Room Seven. Please bring the sales report, but leave your laptops at your desks. We expect the meeting to finish by ten."
+  },
+  {
+    "file": "listen-customer-order.mp3",
+    "text": "Hello, Maria. This is Jake from Green Furniture. Your table is ready, but our delivery driver is unavailable on Thursday. We can deliver on Friday morning instead. Please call back to confirm that this works for you."
+  },
+  {
+    "file": "listen-library-closure.mp3",
+    "text": "The west entrance of the library will be closed this week for repairs. Please use the main entrance on Birch Street. The book return slot near the west entrance will remain available outside opening hours."
+  },
+  {
+    "file": "listen-training-registration.mp3",
+    "text": "This is a reminder for new employees. The computer training on Monday is now full. A second session has been added on Wednesday from two until four. If you have not registered yet, please sign up by noon tomorrow using the staff portal."
+  },
+  {
+    "file": "listen-hotel-late.mp3",
+    "text": "Good evening. Reception closes at ten, but late arrivals are welcome. If you expect to arrive after ten, please send us your reservation number before eight tonight. We will reply with instructions for collecting your room key from the secure box by the side door."
+  },
+  {
+    "file": "listen-store-return.mp3",
+    "text": "Thank you for contacting North Street Electronics. I have checked your receipt. You can return the headphones for a refund within thirty days, provided the original packaging is included. Please bring the receipt to the customer service desk, rather than the checkout counter."
+  },
+  {
+    "file": "listen-building-access.mp3",
+    "text": "Please note that the staff entrance will be locked from six to eight tomorrow morning while the security system is tested. Employees arriving during this period should enter through the visitor entrance and show their identification card to the guard. After eight, normal access will resume."
+  },
+  {
+    "file": "listen-restaurant-event.mp3",
+    "text": "Hello, Daniel. I am calling from Hill View Restaurant about your company dinner. The garden terrace is unavailable because of the weather forecast, but the upstairs room can seat all twelve guests. The booking time of seven remains unchanged. Please let us know by Friday if you would prefer to cancel."
+  }
+]

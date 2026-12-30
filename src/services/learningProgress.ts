@@ -1,3 +1,4 @@
+import {englishListeningLessons} from '../content/englishListeningWave2';
 import {japaneseLessons,japaneseKana,japaneseLessonIds,japaneseKanaIds} from '../content/japaneseCurriculum';
 import { coursesFor, readingLessons, workVocabulary, supportsEnglishCourses, type CourseId, type ExtraCourseId } from '../content/courseCatalog';
 import { dailyPacks, type DailyPair } from '../content/dailyPhrases';
@@ -14,6 +15,7 @@ const idsByCourse: Record<ExtraCourseId,Set<string>> = {
   'work-vocabulary': new Set(workVocabulary.flatMap(l=>l.items.map(q=>q.id))),
   'japanese-foundations':new Set([...japaneseLessons.flatMap(japaneseLessonIds),...japaneseKana.flatMap(k=>japaneseKanaIds(k.id))]),
   reading: new Set(readingLessons.flatMap(l=>l.questions.map(q=>q.id))),
+  listening:new Set(englishListeningLessons.flatMap(l=>l.questions.map(q=>q.id))),
 };
 export const courseProgressKey=(owner:string,course:ExtraCourseId)=>`sumitomo-course-progress:v1:${owner}:${course==='japanese-foundations'?'en-ja':'ja-en'}:${course}`;
 const activityKey=(owner:string,pair:DailyPair)=>`sumitomo-daily-activity:v1:${owner}:${pair.native}-${pair.target}`;
@@ -80,10 +82,11 @@ export function courseSnapshot(owner:string,pair:DailyPair,course:CourseId):Cour
   }
   if(!supportsEnglishCourses(pair))return {completed:0,total:0,attempted:0,weak:0,nextTitle:null};
   const progress=readCourseProgress(owner,course);
-  const items=course==='work-vocabulary'?workVocabulary.flatMap(l=>l.items.map(q=>q.id)):readingLessons.flatMap(l=>l.questions.map(q=>q.id));
-  const completed=course==='work-vocabulary'?items.filter(id=>progress[id]?.correct).length:readingLessons.filter(l=>l.questions.every(q=>progress[q.id]?.correct)).length;
+  const comprehension=course==='listening'?englishListeningLessons:readingLessons;
+  const items=course==='work-vocabulary'?workVocabulary.flatMap(l=>l.items.map(q=>q.id)):comprehension.flatMap(l=>l.questions.map(q=>q.id));
+  const completed=course==='work-vocabulary'?items.filter(id=>progress[id]?.correct).length:comprehension.filter(l=>l.questions.every(q=>progress[q.id]?.correct)).length;
   const weak=items.filter(id=>progress[id]&&!progress[id].correct).length;
-  const lessons=course==='work-vocabulary'?workVocabulary.map(l=>({title:l.title,titleJa:l.titleJa,ids:l.items.map(q=>q.id)})):readingLessons.map(l=>({title:l.title,titleJa:l.titleJa,ids:l.questions.map(q=>q.id)}));
+  const lessons=course==='work-vocabulary'?workVocabulary.map(l=>({title:l.title,titleJa:l.titleJa,ids:l.items.map(q=>q.id)})):comprehension.map(l=>({title:l.title,titleJa:l.titleJa,ids:l.questions.map(q=>q.id)}));
   const next=lessons.find(l=>l.ids.some(id=>progress[id]&&!progress[id].correct))||lessons.find(l=>l.ids.some(id=>!progress[id]?.correct));
   return {completed,total:coursesFor(pair).find(c=>c.id===course)!.total,attempted:items.filter(id=>!!progress[id]).length,weak,...(course==='work-vocabulary'?{due:items.filter(id=>vocabularyReviewDue(progress,id)).length}:{}),nextTitle:next?.title??null,nextTitleJa:next?.titleJa,recommendedReview:!!next?.ids.some(id=>progress[id]&&!progress[id].correct)};
 }

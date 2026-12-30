@@ -192,3 +192,18 @@
 .course-reading-passage {white-space:pre-line;}
 
 .kana-sound-row{display:flex;gap:6px;justify-content:space-between;margin-bottom:12px}.kana-sound{flex:1;min-width:0}.kana-sound-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:70px;padding:8px 2px;color:var(--text-primary,#172438);background:var(--surface,#fff);border:1px solid #e2e7ed;border-radius:12px;cursor:pointer}.kana-sound-button ruby{font-size:1.55rem;font-weight:600;line-height:1.1}.kana-sound-button rt{font-size:.76rem;font-weight:500;color:#64748b}.kana-sound-button svg{color:#48616b}.kana-sound-button .kana-playing{color:#be4515}.kana-sound-button:focus-visible{outline:2px solid #c44714;outline-offset:2px}.kana-sound-button:disabled{opacity:.55;cursor:default}
+
+/* Full-width listening player; keep playback state and instructions easy to scan. */
+.listening-player{display:grid;gap:8px;min-width:0;background:#fff9f3;border:1px solid var(--learn-peach-line);border-radius:14px;padding:12px}
+.listening-player-top{display:flex;align-items:center;gap:12px;min-width:0}
+.listening-player .listening-play{width:48px;height:48px;flex:none;background:var(--learn-accent);color:#fff;border-radius:14px}
+.listening-player .listening-play:disabled{opacity:.6}
+.listening-copy{display:grid;gap:3px;min-width:0;text-align:left}
+.listening-copy strong{font-size:15px;line-height:1.35;color:var(--learn-ink)}
+.listening-copy .learn-muted{font-size:12px;line-height:1.4}
+.listening-timeline{display:flex;align-items:center;gap:10px}
+.listening-timeline progress{flex:1;min-width:0;height:6px}
+.listening-timeline span{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.listening-player .course-audio-credit{justify-self:end;font-size:10px}
+.listening-read-fallback{font-size:12px;text-align:left;justify-self:start;margin-top:-3px}
+@media(max-width:360px){.listening-player{padding:9px;gap:6px}.listening-player-top{gap:9px}.listening-copy strong{font-size:14px}.listening-copy .learn-muted{font-size:11px}}

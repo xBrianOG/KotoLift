@@ -12,7 +12,8 @@ import './learning-design.css';
 
 type Question={id:string;prompt:string;options:readonly string[];answer:string;explanation:string;explanationJa:string;vocab?:VocabularyItem};
 type Lesson={id:string;title:string;titleJa:string;passage?:string;skill?:'reading'|'grammar';items:Question[]};
-const lessonsFor=(course:ExtraCourseId):Lesson[]=>course==='work-vocabulary'?workVocabulary.map(l=>({id:l.id,title:l.title,titleJa:l.titleJa,items:l.items.map(w=>({id:w.id,prompt:w.word,options:w.options,answer:w.meaning,explanation:w.example,explanationJa:w.exampleJa,vocab:w}))})):readingLessons.map(l=>({id:l.id,title:l.title,titleJa:l.titleJa,passage:l.passage,skill:l.skill??'reading',items:l.questions.map(q=>({id:q.id,prompt:q.question,options:q.options,answer:q.answer,explanation:q.explanation,explanationJa:q.explanationJa}))}));
+type PracticeCourseId=Extract<ExtraCourseId,'work-vocabulary'|'reading'>;
+const lessonsFor=(course:PracticeCourseId):Lesson[]=>course==='work-vocabulary'?workVocabulary.map(l=>({id:l.id,title:l.title,titleJa:l.titleJa,items:l.items.map(w=>({id:w.id,prompt:w.word,options:w.options,answer:w.meaning,explanation:w.example,explanationJa:w.exampleJa,vocab:w}))})):readingLessons.map(l=>({id:l.id,title:l.title,titleJa:l.titleJa,passage:l.passage,skill:l.skill??'reading',items:l.questions.map(q=>({id:q.id,prompt:q.question,options:q.options,answer:q.answer,explanation:q.explanation,explanationJa:q.explanationJa}))}));
 
 /** First-party, pre-generated Kokoro Bella learning audio. Never invokes a device/paid fallback. */
 function CourseWordAudio({word}: {word:VocabularyItem}) {
@@ -34,7 +35,7 @@ function CourseWordAudio({word}: {word:VocabularyItem}) {
   </div>;
 }
 
-function ScopedCoursePractice({kind,pair,owner,onBack}:{kind:ExtraCourseId;pair:DailyPair;owner:string;onBack:()=>void}) {
+function ScopedCoursePractice({kind,pair,owner,onBack}:{kind:PracticeCourseId;pair:DailyPair;owner:string;onBack:()=>void}) {
   const {t,language}=useInterfaceLanguage();
   const course=coursesFor(pair).find(c=>c.id===kind)!;
   const lessons=lessonsFor(kind);
@@ -136,7 +137,7 @@ function ScopedCoursePractice({kind,pair,owner,onBack}:{kind:ExtraCourseId;pair:
     {alert}
   </section>;
 }
-export function CoursePracticeScreen(props:{kind:ExtraCourseId;pair:DailyPair;onBack:()=>void}) {
+export function CoursePracticeScreen(props:{kind:PracticeCourseId;pair:DailyPair;onBack:()=>void}) {
   const owner=getStoredUser()?.id;
   const {t}=useInterfaceLanguage();
   if(!owner||!supportsEnglishCourses(props.pair))return <section className="screen course-practice"><button className="course-back" onClick={props.onBack}><ArrowLeft size={18}/>{t('Back to courses')}</button><p>{t('Course unavailable for your learning languages.')}</p></section>;

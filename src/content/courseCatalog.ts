@@ -2,8 +2,10 @@ import { dailyPacks, DAILY_TITLE, LANGUAGE_NAME, type DailyPair } from './dailyP
 import { japaneseLessons } from './japaneseCurriculum';
 import { englishLearningPath } from './englishLearningPath';
 import { additionalWorkVocabulary, additionalReadingLessons, grammarLessons } from './englishCurriculumExpansion';
+import { secondWaveWorkVocabulary } from './englishCurriculumWave2';
+import { englishListeningLessons } from './englishListeningWave2';
 
-export type CourseId = 'daily' | 'work-vocabulary' | 'reading' | 'japanese-foundations';
+export type CourseId = 'daily' | 'work-vocabulary' | 'reading' | 'japanese-foundations' | 'listening';
 export type ExtraCourseId = Exclude<CourseId, 'daily'>;
 export type VocabularyItem = {
   id: string; word: string; pronunciation: string; meaning: string; options: [string, string, string, string];
@@ -42,6 +44,7 @@ export const workVocabulary = [
     word('maintenance', 'maintenance', '/ˈmeɪntənəns/', '保守・整備', ['昇進','展示','入金'], 'The elevator is closed for maintenance.', 'エレベーターは整備のため使用できません。'),
   ]},
   ...additionalWorkVocabulary,
+  ...secondWaveWorkVocabulary,
 ] as const;
 
 export const readingLessons: ReadingLesson[] = [
@@ -86,7 +89,7 @@ export const readingLessons: ReadingLesson[] = [
 ];
 
 export const supportsEnglishCourses = (pair?: DailyPair) => pair?.native === 'ja' && pair.target === 'en';
-export const COURSE_COVERS = {daily:'coral','work-vocabulary':'blue',reading:'yellow','japanese-foundations':'blue'} as const;
+export const COURSE_COVERS = {daily:'coral','work-vocabulary':'blue',reading:'yellow','japanese-foundations':'blue',listening:'coral'} as const;
 export type CourseCard = { id: CourseId; title: string; level: string; total: number; unit: 'lessons'|'words'|'questions'|'passages'; description: string; eyebrow: string; coverTitle: string; coverSubtitle: string; route:string };
 export function coursesFor(pair: DailyPair): CourseCard[] {
   const guided = supportsEnglishCourses(pair);
@@ -97,5 +100,6 @@ export function coursesFor(pair: DailyPair): CourseCard[] {
     daily,
     {id:'work-vocabulary',title:'TOEIC-style vocabulary',level:'A2–B1',total:workVocabulary.reduce((n,l)=>n+l.items.length,0),unit:'words',description:'Original work and travel vocabulary, with meanings in context.',eyebrow:'Vocabulary quiz',coverTitle:'WORK ENGLISH',coverSubtitle:'TOEIC-STYLE VOCAB',route:'workVocabulary'},
     {id:'reading',title:'English reading & grammar',level:'A2–B1',total:readingLessons.length,unit:'lessons',description:'Read practical texts and practise grammar in context.',eyebrow:'Reading & sentence completion',coverTitle:'READING',coverSubtitle:'READING & GRAMMAR',route:'reading'},
+    {id:'listening',title:'English listening',level:'A2–B1',total:englishListeningLessons.length,unit:'lessons',description:'Understand everyday messages, workplace notices and announcements.',eyebrow:'Listening comprehension',coverTitle:'LISTENING',coverSubtitle:'REAL-LIFE ENGLISH',route:'englishListening'},
   ];
 }

@@ -65,7 +65,7 @@ const assert=require('node:assert/strict');
   await page.waitForFunction(()=>document.querySelector('.goal-ring')?.textContent==='10/10');
   await page.getByText('今日の目標達成！',{exact:true}).waitFor();
   await nav().getByRole('button',{name:'学習',exact:true}).click();
-  await page.getByText('10/80語 最新の回答が正解',{exact:true}).waitFor();
+  await page.getByText('10/200語 最新の回答が正解',{exact:true}).waitFor();
   await page.getByRole('button',{name:'英文リーディング・文法',exact:true}).click();
   await page.getByRole('button',{name:'レッスンを始める',exact:true}).first().click();
   await page.getByRole('heading',{name:'Why will the library close early on Friday?'}).waitFor();

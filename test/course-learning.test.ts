@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import JSZip from 'jszip';
 import packManifest from '../src/content/coursePronunciationPacks.json';
+import wave2Manifest from '../src/content/englishWave2AudioPacks.json';
 import {courseSnapshot,courseProgressKey,dailyQuestionCount,recordCourseAnswer,recordDailyAnswer,readCourseProgress,orderedCourseQuestions,shuffleAnswers,vocabularyReviewDue,updateCourseProgress} from '../src/services/learningProgress';
 import {coursesFor,readingLessons,workVocabulary} from '../src/content/courseCatalog';
 import { countDueReviewPrompts } from '../src/services/dashboardReview';
@@ -14,7 +15,7 @@ const owner='alice',pair={native:'ja',target:'en'} as const,otherPair={native:'e
 beforeEach(()=>{localStorage.clear();localStorage.setItem('auth.user',JSON.stringify({id:owner,name:'Learner'}));});
 describe('original scoped curriculum',()=>{
   it('only offers relevant Japanese-to-English pilots, with honest material counts',()=>{
-    expect(coursesFor(pair).map(c=>[c.id,c.total])).toEqual([['daily',20],['work-vocabulary',80],['reading',22]]);
+    expect(coursesFor(pair).map(c=>[c.id,c.total])).toEqual([['daily',20],['work-vocabulary',200],['reading',22],['listening',10]]);
     for(const native of ['ja','en','es'] as const)for(const target of ['ja','en','es'] as const)if(native!==target&&!(native==='ja'&&target==='en'))expect(coursesFor({native,target}).map(c=>c.id)).toEqual(native==='en'&&target==='ja'?['daily','japanese-foundations']:['daily']);
     for(const lesson of workVocabulary)for(const q of lesson.items){
       expect(new Set(q.options).size).toBe(4);expect(q.options).toContain(q.meaning);expect(q.exampleJa).toMatch(/[ぁ-んァ-ン一-龯]/);expect(q.example.toLowerCase()).toContain(q.word.toLowerCase());
@@ -26,9 +27,9 @@ describe('original scoped curriculum',()=>{
   });
   it('has unique stable IDs, sixty newly recorded workplace words, and meaningful grammar/reading sets',async()=>{
     const words=workVocabulary.flatMap(l=>l.items),questions=readingLessons.flatMap(l=>l.questions);
-    expect(words).toHaveLength(80);
-    expect(new Set(words.map(q=>q.id)).size).toBe(80);
-    expect(new Set(words.map(q=>q.word)).size).toBe(80);
+    expect(words).toHaveLength(200);
+    expect(new Set(words.map(q=>q.id)).size).toBe(200);
+    expect(new Set(words.map(q=>q.word)).size).toBe(200);
     expect(new Set(questions.map(q=>q.id)).size).toBe(questions.length);
     expect(readingLessons.filter(l=>l.skill==='grammar')).toHaveLength(8);
     expect(readingLessons.filter(l=>l.skill!=='grammar')).toHaveLength(14);
@@ -39,7 +40,8 @@ describe('original scoped curriculum',()=>{
       for(const [file,digest] of Object.entries(entries)){const bytes=await zip.file(file)!.async('nodebuffer');expect(bytes.subarray(0,3).toString()).toBe('ID3');expect(bytes.length).toBeGreaterThan(2000);expect(createHash('sha256').update(bytes).digest('hex')).toBe(digest);packed.add(file);}
     }
     expect(packed.size).toBe(60);
-    for(const word of words){const file=word.id+'.mp3'; if(!packed.has(file)){const bytes=readFileSync('public/assets/course-pronunciation-v1/'+file);expect(bytes.subarray(0,3).toString()).toBe('ID3');expect(bytes.length).toBeGreaterThan(2000);}}
+    const wave2=new Set(Object.values(wave2Manifest).flatMap(entries=>Object.keys(entries)));
+    for(const word of words){const file=word.id+'.mp3'; if(!packed.has(file)&&!wave2.has(file)){const bytes=readFileSync('public/assets/course-pronunciation-v1/'+file);expect(bytes.subarray(0,3).toString()).toBe('ID3');expect(bytes.length).toBeGreaterThan(2000);}}
 
   });
   it('uses the existing 20-lesson guided history and latest recall evidence unchanged',()=>{
@@ -68,7 +70,7 @@ describe('original scoped curriculum',()=>{
     const p=readCourseProgress(owner,'work-vocabulary');
     expect(orderedCourseQuestions(items,p,true).map(x=>x.id)).toEqual([items[1].id]);
     expect(orderedCourseQuestions(items,p)[0].id).toBe(items[1].id);
-    expect(courseSnapshot(owner,pair,'work-vocabulary')).toMatchObject({completed:1,total:80,weak:1,attempted:2});
+    expect(courseSnapshot(owner,pair,'work-vocabulary')).toMatchObject({completed:1,total:200,weak:1,attempted:2});
     recordCourseAnswer(owner,'work-vocabulary',items[1].id,true);
     expect(courseSnapshot(owner,pair,'work-vocabulary')).toMatchObject({completed:2,weak:0});
     expect(readCourseProgress('other-user','work-vocabulary')).toEqual({});

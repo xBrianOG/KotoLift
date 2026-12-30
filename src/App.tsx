@@ -1,3 +1,4 @@
+import {EnglishListeningScreen} from './components/EnglishListeningScreen';
 import {JapaneseCourseScreen} from './components/JapaneseCourseScreen';
 import { useState, useEffect, useCallback } from "react";
 import { CoursePracticeScreen } from "./components/CoursePracticeScreen";
@@ -32,7 +33,7 @@ import { InterfaceLanguageProvider, useInterfaceLanguage } from "./services/inte
 import type { Card, Deck } from "./types";
 import "./types";
 
-type Screen = "home" | "study" | "english" | "workVocabulary" | "reading" | "japaneseFoundations" | "review" | "cards" | "add" | "explain" | "drill" | "settings" | "profile" | "videoImport" | "transcript" | "videoPlayer" | "lessons" | "vocabulary" | "assessment" | "deckList" | "deckCards" | "import" | "videoLearning";
+type Screen = "home" | "study" | "english" | "workVocabulary" | "reading" | "englishListening" | "japaneseFoundations" | "review" | "cards" | "add" | "explain" | "drill" | "settings" | "profile" | "videoImport" | "transcript" | "videoPlayer" | "lessons" | "vocabulary" | "assessment" | "deckList" | "deckCards" | "import" | "videoLearning";
 const DISABLED_VIDEO_SCREENS = new Set<string>(["videoImport", "videoPlayer", "videoLearning", "transcript"]);
 
 function isDisabledVideoScreen(screen: string): boolean {
@@ -97,7 +98,7 @@ function App() {
 
   const navigate = (to: string, options: { practiceCards?: Card[]; deck?: Deck } = {}) => {
     if (isDisabledVideoScreen(to)) return;
-    const valid = ["home", "study", "english", "workVocabulary", "reading", "japaneseFoundations", "review", "drill", "cards", "add", "explain", "settings", "profile", "videoImport", "transcript", "videoPlayer", "lessons", "vocabulary", "assessment", "deckList", "deckCards", "import", "videoLearning"] as const;
+    const valid = ["home", "study", "english", "workVocabulary", "reading", "englishListening", "japaneseFoundations", "review", "drill", "cards", "add", "explain", "settings", "profile", "videoImport", "transcript", "videoPlayer", "lessons", "vocabulary", "assessment", "deckList", "deckCards", "import", "videoLearning"] as const;
     if ((valid as readonly string[]).includes(to)) {
       setHistory(h => {
         const last = h[h.length - 1];
@@ -165,6 +166,7 @@ function App() {
       {screen === "workVocabulary" && settings && <CoursePracticeScreen kind="work-vocabulary" pair={getDailyPair(settings)} onBack={goBack}/>}
       {screen === "japaneseFoundations" && settings && <JapaneseCourseScreen pair={getDailyPair(settings)} onBack={goBack}/>}
       {screen === "reading" && settings && <CoursePracticeScreen kind="reading" pair={getDailyPair(settings)} onBack={goBack}/>}
+      {screen === "englishListening" && settings && <EnglishListeningScreen pair={getDailyPair(settings)} onBack={goBack}/>}
       {screen === "review" && (
         <ReviewScreen
           onExplain={handleExplainCard}
