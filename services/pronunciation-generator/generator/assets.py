@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 import fcntl
 import hashlib
+import io
 import os
 from pathlib import Path, PurePosixPath
 import shutil
@@ -106,6 +107,43 @@ def download(spec, destination, deadline):
         raise ModelUnavailable("could not load verified model artifact") from exc
 
 
+def download_memory(spec, deadline):
+    """Load a verified public asset into memory, avoiding a duplicate scratch-file copy."""
+    url, size, expected_hash = spec
+    opener = urllib.request.build_opener(RedirectOnlyOfficialAssets())
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "Sumitomo-Benkyo-pronunciation-models/1",
+        "Accept-Encoding": "identity",
+        "Cache-Control": "no-cache",
+    })
+    try:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise ModelUnavailable("model download deadline")
+        h = hashlib.sha256()
+        total = 0
+        with phase("artifact_open"):
+            source = opener.open(request, timeout=min(20, remaining))
+        # BytesIO returns immutable bytes with no second on-disk artifact.
+        with source, io.BytesIO() as data, phase("artifact_copy"):
+            if source.headers.get("Content-Length", str(size)) != str(size):
+                raise ModelUnavailable("unexpected model artifact size")
+            while chunk := source.read(1024 * 1024):
+                if time.monotonic() > deadline:
+                    raise ModelUnavailable("model download deadline")
+                total += len(chunk)
+                if total > size:
+                    raise ModelUnavailable("model artifact too large")
+                h.update(chunk)
+                data.write(chunk)
+            with phase("artifact_verify"):
+                if total != size or h.hexdigest() != expected_hash:
+                    raise ModelUnavailable("model artifact verification failed")
+            return data.getvalue()
+    except Exception as exc:
+        raise ModelUnavailable("could not load verified model artifact") from exc
+
+
 @contextmanager
 def asset_lock(language):
     CACHE_ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -149,16 +187,24 @@ def prepare_nemo():
             return target
         temporary = CACHE_ROOT / "nemo-extract.partial"
         archive = CACHE_ROOT / "nemo-0.26.0.vvpp"
+        # Remove stale duplicate archive from an older worker version if present.
+        archive.unlink(missing_ok=True)
         # Clean up only the artifacts owned by this model cache.
         for directory in (target, temporary):
             if directory.exists():
                 shutil.rmtree(directory)
         try:
-            if not verified_file(archive, NEMO):
-                download(NEMO, archive, time.monotonic() + 85)
+            # Vercel's Python runtime itself may install dependencies in /tmp.
+            # Keep safety headroom, and fail closed before doing any network work
+            # if this instance cannot fit the extracted working set.
+            if shutil.disk_usage(CACHE_ROOT).free < NEMO_EXTRACTED_BYTES + 20_000_000:
+                raise ModelUnavailable("insufficient model working space")
+            archive_bytes = download_memory(NEMO, time.monotonic() + 85)
             temporary.mkdir(mode=0o700)
             with phase("nemo_archive_extract"):
-                extract_nemo(archive, temporary)
+                with io.BytesIO(archive_bytes) as archive_content:
+                    extract_nemo(archive_content, temporary)
+            del archive_bytes
             (temporary / ".verified").write_text(NEMO[2])
             os.replace(temporary, target)
             return target
@@ -170,14 +216,13 @@ def prepare_nemo():
 
 def prepare_kokoro():
     if not os.environ.get("VERCEL") and (model := os.environ.get("PRONUNCIATION_TEST_KOKORO_MODEL")):
-        return Path(model), Path(os.environ["PRONUNCIATION_TEST_KOKORO_VOICES"])
-    target = CACHE_ROOT / "kokoro-v1.0"
-    model, voices = target / "kokoro.onnx", target / "voices.bin"
+        return Path(model).read_bytes(), Path(os.environ["PRONUNCIATION_TEST_KOKORO_VOICES"]).read_bytes()
+    # Full precision ONNX is retained by its in-memory session, not scratch.
+    # Each function instance already stores Python dependencies in /tmp on some hosts.
+    # Do NOT persist the 353.7MB models on top of that runtime scratch footprint.
+    deadline = time.monotonic() + 100
     with asset_lock("en"):
-        target.mkdir(mode=0o700, parents=True, exist_ok=True)
-        deadline = time.monotonic() + 100
-        for path, spec in ((model, KOKORO_MODEL), (voices, KOKORO_VOICES)):
-            if not verified_file(path, spec):
-                path.unlink(missing_ok=True)
-                download(spec, path, deadline)
-    return model, voices
+        old = CACHE_ROOT / "kokoro-v1.0"
+        if old.exists():
+            shutil.rmtree(old)
+        return download_memory(KOKORO_MODEL, deadline), download_memory(KOKORO_VOICES, deadline)

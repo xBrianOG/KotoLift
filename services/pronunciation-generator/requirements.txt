@@ -7,7 +7,7 @@ csvw==5.0.0
 dlinfo==2.0.0
 espeakng-loader==0.2.4
 flatbuffers==26.12.11
-imageio-ffmpeg==0.6.0
+lameenc==1.8.1
 isodate==0.7.2
 joblib==1.6.0
 jsonschema==4.26.0

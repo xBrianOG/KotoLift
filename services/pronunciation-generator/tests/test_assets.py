@@ -38,6 +38,18 @@ class AssetTests(unittest.TestCase):
                     assets.download(spec, out, time.monotonic() + 10)
             self.assertFalse(out.exists())
 
+    def test_in_memory_download_verifies_before_returning(self):
+        content = b"public-model-fixture"
+        spec = ("https://github.com/x", len(content), hashlib.sha256(content).hexdigest())
+        with patch.object(assets.urllib.request, "build_opener") as factory:
+            factory.return_value.open.return_value = Response(content)
+            self.assertEqual(assets.download_memory(spec, time.monotonic() + 10), content)
+        for data in (b"bad-size", b"x" * len(content), content + b"oversized"):
+            with patch.object(assets.urllib.request, "build_opener") as factory:
+                factory.return_value.open.return_value = Response(data)
+                with self.assertRaises(assets.ModelUnavailable):
+                    assets.download_memory(spec, time.monotonic() + 10)
+
     def test_reject_untrusted_redirects(self):
         redirector = assets.RedirectOnlyOfficialAssets()
         for url in ["http://github.com/foo", "https://evil.example/x", "https://github.com.evil.example/x"]:

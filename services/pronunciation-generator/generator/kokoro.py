@@ -1,4 +1,5 @@
 """The same full-precision ONNX export and approved Bella style as the static bank."""
+import io
 import os
 import re
 from .assets import prepare_kokoro
@@ -17,7 +18,8 @@ class Bella:
         os.environ["MKL_NUM_THREADS"] = "1"
         with phase("kokoro_import"):
             import onnxruntime as rt
-            from kokoro_onnx import Kokoro
+            import numpy as np
+            from kokoro_onnx.tokenizer import Tokenizer
         with phase("kokoro_prepare"):
             model, voices = prepare_kokoro()
         opts = rt.SessionOptions()
@@ -27,16 +29,21 @@ class Bella:
         opts.enable_mem_pattern = False
         opts.log_severity_level = 3
         with phase("kokoro_create_session"):
-            session = rt.InferenceSession(str(model), sess_options=opts, providers=["CPUExecutionProvider"])
+            self.sess = rt.InferenceSession(model, sess_options=opts, providers=["CPUExecutionProvider"])
+        del model
         with phase("kokoro_create_tokenizer"):
-            self.model = Kokoro.from_session(session, str(voices))
-        inputs = {i.name: i.type for i in self.model.sess.get_inputs()}
+            # Exact same default vocabulary and eSpeakG2P path as Kokoro.from_session.
+            self.tokenizer = Tokenizer()
+            with np.load(io.BytesIO(voices), allow_pickle=False) as pack:
+                self.voice_style = pack["af_bella"].copy()
+        del voices
+        inputs = {i.name: i.type for i in self.sess.get_inputs()}
         if inputs != {"input_ids": "tensor(int64)", "style": "tensor(float)", "speed": "tensor(float)"}:
             raise RuntimeError("unexpected Kokoro model inputs")
 
     def tokenize(self, text):
-        phonemes = self.model.tokenizer.phonemize(text.replace("’", "'"), "en-us")
-        return self.model.tokenizer.tokenize(phonemes)
+        phonemes = self.tokenizer.phonemize(text.replace("’", "'"), "en-us")
+        return self.tokenizer.tokenize(phonemes)
 
     def chunks(self, text):
         # Use the whole sentence wherever safe. Prefer sentence/clause boundaries,
@@ -81,8 +88,8 @@ class Bella:
         samples = []
         total = 0
         for tokens in self.chunks(text):
-            style = self.model.get_voice_style("af_bella")[len(tokens) - 1]
-            audio = self.model.sess.run(None, {
+            style = self.voice_style[len(tokens) - 1]
+            audio = self.sess.run(None, {
                 "input_ids": np.array([[0, *tokens, 0]], dtype=np.int64),
                 "style": np.array(style, dtype=np.float32),
                 "speed": np.array([.90], dtype=np.float32),
