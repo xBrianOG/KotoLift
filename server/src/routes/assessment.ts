@@ -73,9 +73,9 @@ const assessmentQuestions = [
   },
   {
     id: 8,
-    question: "Which word is the odd one out?",
-    options: ["Acquire", "Obtain", "Attain", "Acquire"],
-    correctAnswer: "Acquire",
+    question: "Which word is closest in meaning to acquire?",
+    options: ["Obtain", "Abandon", "Delay", "Refuse"],
+    correctAnswer: "Obtain",
     level: "B2"
   },
   {
