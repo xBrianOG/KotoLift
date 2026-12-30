@@ -4,7 +4,7 @@ import { Volume2, Mic, MicOff, Loader2, Square } from 'lucide-react';
 import { getAuthHeaders, getStoredUser } from '../services/auth';
 import { getLearningSettings } from '../services/settings';
 import { speechMatch } from '../services/speechMatch';
-import { pronunciationSource, preparePronunciation } from '../services/pronunciationBank';
+import { pronunciationSource } from '../services/pronunciationBank';
 
 interface AudioControlsProps {
   text:string; lang?:string; onPracticeComplete?:(score:number,transcript:string)=>void; onPlaybackComplete?:()=>void;
@@ -77,7 +77,6 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
   const [speaking,setSpeaking]=useState(false),[loading,setLoading]=useState(false),[micPhase,setMicPhase]=useState<MicPhase>('idle');
   const [match,setMatch]=useState<number|null>(null),[transcript,setTranscript]=useState(''),[message,setMessage]=useState('');
   const [cloudAvailable,setCloudAvailable]=useState(false),[browserAvailable,setBrowserAvailable]=useState(false);
-  const [catalogClip,setCatalogClip]=useState<{key:string;blob:Blob}|null>(null);
   const [catalogFailure,setCatalogFailure]=useState<string|null>(null);
   const playback=useRef<(()=>void)|null>(null);
   const audioTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -119,19 +118,7 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
   const practiceText=contents[practiceLang]||text;
   const clipKey=JSON.stringify([effectiveLang,effectiveText]);
   const catalog=pronunciationSource(effectiveText,effectiveLang);
-  const clipReady=catalogClip?.key===clipKey?catalogClip.blob:undefined;
-  useEffect(()=>{
-    let active=true;setCatalogClip(null);setCatalogFailure(null);
-    const pending=preparePronunciation(effectiveText,effectiveLang);
-    if(pending)void pending.then(blob=>{if(active){
-      setCatalogClip({key:clipKey,blob});
-      setMessage(message=>message==='Preparing recorded pronunciation. Tap Listen again when ready.'?'Recorded audio is ready. Tap Listen.':message);
-    }}).catch(()=>{if(active){
-      setCatalogFailure(clipKey);
-      setMessage(message=>message==='Preparing recorded pronunciation. Tap Listen again when ready.'?'Recorded audio is unavailable. Tap Listen again for your device voice.':message);
-    }});
-    return ()=>{active=false;};
-  },[clipKey,effectiveLang,effectiveText]);
+  useEffect(()=>{setCatalogFailure(null);},[clipKey]);
   useEffect(()=>{
     setSpeaking(false);setLoading(false);micPhaseRef.current='idle';setMicPhase('idle');setMatch(null);setTranscript('');setUnreliableTranscript(false);setMessage('');setCloudAvailable(false);setBrowserAvailable(false);
     return ()=>{
@@ -213,7 +200,7 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
     let player:HTMLAudioElement;
     try{player=new Audio(url);}catch{
       if(revoke)URL.revokeObjectURL(url);
-      setCatalogFailure(clipKey);setMessage('Recorded audio is unavailable. Tap Listen again for your device voice.');return;
+      setCatalogFailure(clipKey);setMessage('Selected voice could not play. Tap Listen to retry or choose device voice.');return;
     }
     const generation=activeGeneration.current;
     let releaseRoute=()=>{};
@@ -230,7 +217,7 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
     const fail=()=>{
       if(playback.current!==cancel||generation!==activeGeneration.current)return;
       cancel();setCatalogFailure(clipKey);
-      setMessage('Recorded audio is unavailable. Tap Listen again for your device voice.');
+      setMessage('Selected voice could not play. Tap Listen to retry or choose device voice.');
     };
     claimPlayback(cancel);releaseRoute=setTemporaryAudioRoute('playback');
     setMessage('');setBrowserAvailable(false);setCloudAvailable(false);setSpeaking(true);
@@ -252,12 +239,7 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
   const speak=(e:React.MouseEvent)=>{
     prevent(e);
     if(playback.current){playback.current();return;}
-    if(catalogFailure!==clipKey&&catalog){
-      if(catalog.url){playCatalog(catalog.url,false);return;}
-      if(clipReady){playCatalog(URL.createObjectURL(clipReady),true);return;}
-      setMessage('Preparing recorded pronunciation. Tap Listen again when ready.');
-      return;
-    }
+    if(catalog?.url){setCatalogFailure(null);playCatalog(catalog.url,false);return;}
     deviceSpeak();
   };
   const cloudSpeak=async(e:React.MouseEvent)=>{
@@ -409,11 +391,13 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
       <button type="button" title={t(audioLabel)} aria-label={t(audioLabel)} onClick={speak} disabled={micBusy} className="btn btn-subtle" style={{padding:8,minWidth:44,minHeight:44,borderRadius:'50%'}}>{loading?<Loader2 size={16} className="animate-spin"/>:speaking?<Square size={16}/>:<Volume2 size={16}/>}</button>
       <button type="button" className={`btn ${slow?'btn-accent':'btn-subtle'}`} aria-label={t('Slow playback')} aria-pressed={slow} onClick={togglePace} disabled={speaking||loading||micBusy} style={{padding:'8px 10px',minHeight:44,fontSize:'var(--text-sm, 0.875rem)'}}>{t('Slow')} {slow?'0.8×':''}</button>
       {showPractice&&<button type="button" title={t(micLabel)} aria-label={t(micLabel)} aria-pressed={micBusy} onClick={record} disabled={speaking||loading||!practiceText.trim()} className={`btn ${micBusy?'btn-danger':'btn-secondary'}`} style={{padding:8,minWidth:44,minHeight:44,borderRadius:'50%'}}>{micPhase==='starting'||micPhase==='finishing'?<Loader2 size={16} className="animate-spin"/>:micBusy?<MicOff size={16}/>:<Mic size={16}/>}</button>}
+      {catalog&&catalogFailure===clipKey&&<button type="button" className="btn btn-subtle" aria-label={t('Try device voice')} onClick={e=>{prevent(e);deviceSpeak();}} disabled={speaking||loading||micBusy}>{t('Try device voice')}</button>}
       {browserAvailable&&<button type="button" className="btn btn-subtle" onClick={e=>{prevent(e);deviceSpeak(true);}} disabled={speaking||loading||micBusy} aria-label={t('Try browser voice')}>{t('Try browser voice')}</button>}
       {cloudAvailable&&<button type="button" className="btn btn-subtle" onClick={cloudSpeak} disabled={speaking||loading||micBusy} aria-label={t('Try cloud audio')}>{t(loading?'Loading…':'Cloud audio')}</button>}
+      {catalog&&catalogFailure!==clipKey&&<a href="/assets/pronunciation-credits-v3.txt" target="_blank" rel="noopener noreferrer" className="text-secondary text-xs">{effectiveLang==='ja'?'VOICEVOX Nemo · ':effectiveLang==='en'?'Bella · ':''}{t('Audio credits')}</a>}
     </div>
     {!speaking&&!loading&&browserAvailable&&<p className="text-secondary text-xs">{t('Your browser may process this text online; no Sumitomo AI audio request is made.')}</p>}
-    {catalog&&catalogFailure!==clipKey&&<a href="/assets/pronunciation-credits-v3.txt" target="_blank" rel="noopener noreferrer" className="text-secondary text-xs">{effectiveLang==='ja'?'VOICEVOX Nemo · ':''}{t('Audio credits')}</a>}
+    {!catalog&&<p className="text-secondary text-xs">{t('Device voice (no selected voice recording for this phrase)')}</p>}
     {unreliableTranscript&&<p className="text-secondary text-sm" role="status">{t('Heard: {transcript}.',{transcript})}</p>}
     {micBusy&&<p className="text-sm" style={{textAlign:'left',overflowWrap:'anywhere'}}>{t('Speak in {language}',{language:t(LANG_NAMES[practiceLang]||'English')})}<br/>{t('Say: {text}',{text:practiceText})}</p>}
     {message&&<p role="status" className="text-secondary text-sm" style={{textAlign:'left'}}>{t(message)}</p>}

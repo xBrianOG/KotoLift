@@ -101,6 +101,25 @@ describe('audio recovery',()=>{
       await fire(()=>players[0].onended?.());expect(done).toHaveBeenCalledOnce();expect(route.type).toBe('auto');
     }finally{Reflect.deleteProperty(navigator,'audioSession');}
   });
+  it('uses the selected direct recording for a longer Japanese phrase and never silently falls back',async()=>{
+    const done=vi.fn(),players:FakePlayer[]=[];
+    class FakePlayer {
+      src:string;volume=0;preload='';onended:(()=>void)|null=null;onerror:(()=>void)|null=null;onplaying:(()=>void)|null=null;
+      play=vi.fn().mockResolvedValue(undefined);pause=vi.fn();constructor(url:string){this.src=url;players.push(this);}
+    }
+    vi.stubGlobal('Audio',FakePlayer);
+    await act(async()=>root.render(<AudioControls text="別の言い方で説明していただけますか？" lang="ja" onPlaybackComplete={done}/>));
+    await tap('Listen');expect(players[0].src).toMatch(/^\/assets\/pronunciation-v3\/ja\/[a-f0-9]{20}\.mp3$/);
+    expect(spoken).toHaveLength(0);expect(fetch).not.toHaveBeenCalled();
+    await fire(()=>players[0].onerror?.());expect(btn('Try device voice')).toBeTruthy();
+    await tap('Listen');expect(players).toHaveLength(2);expect(players[1].src).toBe(players[0].src);expect(spoken).toHaveLength(0);
+    await fire(()=>players[1].onended?.());expect(done).toHaveBeenCalledOnce();
+  });
+  it('identifies device audio for an uncatalogued custom phrase',async()=>{
+    await act(async()=>root.render(<AudioControls text="架空の個人カードの文章" lang="ja"/>));
+    expect(container.textContent).toContain('Device voice (no selected voice recording for this phrase)');
+    await tap('Listen');expect(spoken[0].lang).toBe('ja-JP');expect(fetch).not.toHaveBeenCalled();
+  });
   it('lets learners slow playback and retains their choice on a later card',async()=>{
     voices=[{lang:'en-US',localService:true}];
     await act(async()=>root.render(<AudioControls text="An unfamiliar local phrase"/>));

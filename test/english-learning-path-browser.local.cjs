@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
     page.on('pageerror', e => errors.push(e.message));
     await page.route('**/*', async route => {
       const url = new URL(route.request().url()), method = route.request().method();
-      if (url.origin === new URL(app).origin) { if (url.pathname.endsWith('.zip')) return route.fulfill({status:503,body:'fixture unavailable'}); return route.continue(); }
+      if (url.origin === new URL(app).origin) { if (url.pathname.endsWith('.mp3')) return route.fulfill({status:503,body:'fixture unavailable'}); return route.continue(); }
       if (url.hostname !== 'kotolift.onrender.com') return route.abort();
       const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
       if (method === 'OPTIONS') return route.fulfill({ status: 204, headers });
@@ -74,12 +74,14 @@ const assert = require('node:assert/strict');
     await page.getByRole('heading', { name: '聞いて選ぼう' }).waitFor();
     for (let i = 0; i < english.length; i++) {
       const option = page.getByRole('button', { name: japanese[i], exact: true });
-      await page.getByRole('link',{name:'音声の出典'}).waitFor({state:'hidden'});
       assert(await option.isDisabled(), 'meaning option must wait for sound or text');
       assert(!await page.getByRole('heading', { name: english[i], exact: true }).isVisible(), 'audio-only question leaked source');
+      await page.getByRole('button', { name: '音声を聞く' }).click();
+      await page.getByRole('button',{name:'端末音声を試す'}).waitFor();
+      assert(await option.isDisabled(), 'failed recording must not count as listening');
       if (i === 1) {
         await page.evaluate(() => { window.__noVoice = true; window.__failVoice = true; });
-        await page.getByRole('button', { name: '音声を聞く' }).click();
+        await page.getByRole('button', { name: '端末音声を試す' }).click();
         await page.getByText('端末で音声を再生できませんでした。声に出して読む練習はできます。').waitFor();
         await page.getByRole('button', { name: '文字で確認する' }).click();
         await page.getByText('文字を表示したため、聞き取りではなく読解として記録します。').waitFor();
@@ -87,7 +89,7 @@ const assert = require('node:assert/strict');
       } else {
         if (i === 2) await page.evaluate(() => { window.__noVoice = true; });
         const before = await page.evaluate(() => window.__voiceCalls.length);
-        await page.getByRole('button', { name: '音声を聞く' }).click();
+        await page.getByRole('button', { name: '端末音声を試す' }).click();
         await page.waitForFunction(count => window.__voiceCalls.length === count + 1, before);
         if (i === 2) await page.evaluate(() => { window.__noVoice = false; });
       }
@@ -176,7 +178,7 @@ const assert = require('node:assert/strict');
     for(let i=0;i<5;i++){
       const opt=page.getByRole('button',{name:newJapanese[i],exact:true});
       assert(await opt.isDisabled());
-      await page.getByRole('button',{name:'音声を聞く'}).click();await opt.click();
+      await page.getByRole('button',{name:'音声を聞く'}).click();await page.getByRole('button',{name:'端末音声を試す'}).click();await opt.click();
       await page.getByText('正解！',{exact:true}).waitFor();
       await page.getByRole('button',{name:'次へ',exact:true}).click();
     }

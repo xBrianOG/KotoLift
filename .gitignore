@@ -10,3 +10,6 @@ dist/
 .env.production.local
 .vercel
 .env*.local
+
+# Generated from committed pronunciation archives at build time
+/public/assets/pronunciation-v3/

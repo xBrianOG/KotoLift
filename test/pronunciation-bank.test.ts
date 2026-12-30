@@ -8,8 +8,8 @@ import index from '../src/content/pronunciationBankIndex.json';
 describe('free prerecorded pronunciation catalogue',()=>{
   it('covers every guided and daily English and Japanese phrase without a paid request',()=>{
     for(const phrase of [...englishLearningPath.flatMap(p=>p.phrases),...englishPacks.flatMap(p=>p.phrases)]){
-      expect(pronunciationSource(phrase.en,'en')).toBeTruthy();
-      expect(pronunciationSource(phrase.ja,'ja')).toBeTruthy();
+      expect(pronunciationSource(phrase.en,'en')?.url).toMatch(/^\/assets\/pronunciation-v3\/en\/[a-f0-9]{20}\.mp3$/);
+      expect(pronunciationSource(phrase.ja,'ja')?.url).toMatch(/^\/assets\/pronunciation-v3\/ja\/[a-f0-9]{20}\.mp3$/);
     }
     expect(pronunciationSource('Unpublished private text not in any catalogue','en')).toBeUndefined();
     expect(pronunciationSource('もったいない','ja')?.url).toBe('/assets/pronunciation-mottainai-v3.mp3');

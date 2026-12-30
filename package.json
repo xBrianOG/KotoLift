@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/extract-pronunciation-bank.cjs",
     "dev": "concurrently \"vite\" \"cd server && npm run dev\"",
+    "prebuild": "node scripts/extract-pronunciation-bank.cjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",

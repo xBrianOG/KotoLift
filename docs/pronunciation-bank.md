@@ -1,6 +1,6 @@
 # Public pronunciation clips
 
-The English/Japanese pronunciation bank contains original public lesson phrases and common diagnostic Japanese words only. It never uses account data or personal flashcards. Matched cards play the encoded MP3; unknown cards still use device speech and the explicit browser-voice fallback. Audio packs are lazy-loaded, same-origin and cached by the PWA.
+The English/Japanese pronunciation bank contains original public lesson phrases and common diagnostic Japanese words only. It never uses account data or personal flashcards. Matched cards play the encoded MP3; unknown cards still use device speech and the explicit browser-voice fallback. Versioned same-origin MP3s are served directly; the PWA handles byte-range requests.
 
 Generation (no paid TTS API):
 - Python: install `pyopenjtalk==0.4.1`, `piper-tts==1.3.0`, and their dependencies in an isolated local environment; FFmpeg and Node/npm are required.
@@ -22,3 +22,6 @@ Japanese uses VOICEVOX Nemo 0.26.0, male voice 1 (style ID 10001, speed 0.82), w
 Start the [CPU VOICEVOX Nemo engine](https://github.com/VOICEVOX/voicevox_nemo_engine/releases/tag/0.26.0) locally on port 51232, using the official engine release. Install the Kokoro dependencies from v2 (Japanese G2P no longer needed) and run:
 `python scripts/generate-pronunciation-bank-v3.py --model path/to/kokoro-v1.0.onnx --voices path/to/voices-v1.0.bin --nemo http://127.0.0.1:51232`.
 Keep the previously published packs and credits; the v3 URLs intentionally avoid the old service-worker cache.
+
+## Direct playback
+`npm run build` (and `npm run dev`) expands the checked-in v3 archives to individual same-origin MP3s via `scripts/extract-pronunciation-bank.cjs`. The generated folder is ignored by Git and validated against the manifest. Known phrases always retry their selected voice; device fallback requires a separate action after selected audio fails. Uncatalogued phrases are clearly labelled as device voice. The service worker passes uncached byte-range requests through and serves correctly bounded ranges from complete cached assets, rather than trying to cache HTTP 206 responses.
