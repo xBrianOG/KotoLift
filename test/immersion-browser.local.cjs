@@ -68,6 +68,7 @@ const assert=require('node:assert/strict');
   // Explore search and absence of horizontal overflow on the smallest viewport.
   await page.locator('.immersion-nav button').nth(1).click();await page.locator('.immersion-search input').fill(target==='ja'?'日本':'station');assert(await page.locator('.immersion-clip-row').count()>0);
   await page.screenshot({path:`/tmp/immersion-explore-${width}.png`,animations:'disabled'});
+  await page.locator('.immersion-search input').fill('');await page.locator('.immersion-topic-filter select').selectOption(target==='ja'?'Anime':'Travel');assert(await page.locator('.immersion-clip-row').count()>0);await page.locator('.immersion-topic-filter select').selectOption('');
   const layout=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth,screen:document.querySelector('.immersion-screen').scrollWidth,client:document.querySelector('.immersion-screen').clientWidth}));assert(layout.body<=layout.viewport+1,JSON.stringify(layout));assert(layout.screen<=layout.client+1,JSON.stringify(layout));
   if(target==='en'){
    await page.locator('.immersion-search input').fill('Three languages at home');await page.locator('.immersion-clip-row').click();
@@ -75,15 +76,20 @@ const assert=require('node:assert/strict');
    if(await page.locator('.immersion-start-gate button').count())await page.locator('.immersion-start-gate button').click();
    await page.waitForFunction(()=>document.querySelector('video')?.readyState>=2&&document.querySelector('video')?.currentTime>.15);
    assert.match(await page.locator('video').getAttribute('src'),/en-john-intro.mp4/);
-   assert.equal(await page.locator('.immersion-progress-bar').getAttribute('max'),'10047');
+   assert.equal(await page.locator('.immersion-progress-bar').getAttribute('max'),'10047');await page.locator('.immersion-word.speaking').first().waitFor({timeout:4000});
    await page.locator('video').evaluate(v=>v.pause());await page.screenshot({path:'/tmp/immersion-authentic-320.png',animations:'disabled'});
    assert.match(await page.locator('.immersion-relative-time').innerText(),/00:10/);
    console.log('PASS actual authored excerpt, physical duration and relative timeline');
-   const feed=page.locator('.immersion-feed');await page.waitForTimeout(500);assert(localRequests.has('/assets/immersion/en-newyork-phone-call.mp4'),'the next native excerpt was not prefetched: '+[...localRequests].filter(v=>v.includes('immersion/en-')).join(','));
+   const feed=page.locator('.immersion-feed');await page.waitForTimeout(500);assert(localRequests.has('/assets/immersion/en-newyork-phone-call-verified-v2.mp4'),'the next native excerpt was not prefetched: '+[...localRequests].filter(v=>v.includes('immersion/en-')).join(','));
    await feed.focus();await page.keyboard.press('PageDown');await page.waitForFunction(()=>document.querySelector('.immersion-clip')?.getAttribute('aria-label')==='家族や友達に電話する');
    await page.waitForFunction(()=>document.querySelector('video')?.readyState>=2&&document.querySelector('video')?.currentTime>.15);
    assert.match(await page.locator('video').getAttribute('src'),/^blob:/);assert.equal(await page.locator('video').count(),1);
    console.log('PASS preloaded next short clip plays from memory, previous player removed');
+   await page.locator('.immersion-nav button').nth(1).click();await page.locator('.immersion-search input').fill('Different personalities');await page.locator('.immersion-clip-row').click();
+   await page.waitForFunction(()=>document.querySelector('.immersion-clip')?.getAttribute('aria-label')==='人それぞれの性格');await page.waitForFunction(()=>document.querySelector('video')?.readyState>=2&&document.querySelector('video')?.currentTime>.15);
+   await page.locator('.immersion-word.speaking').first().waitFor({timeout:4000});
+   await page.locator('video').evaluate(v=>v.pause());await page.screenshot({path:'/tmp/immersion-speaking-320.png',animations:'disabled'});
+   console.log('PASS Green Tea native presenter clip and speech-aligned word highlighting');
   }
   if(width===393){
    await page.locator('.immersion-nav button').nth(2).click();await page.locator('.immersion-import .immersion-levels button').nth(1).click();

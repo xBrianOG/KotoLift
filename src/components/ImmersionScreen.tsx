@@ -3,7 +3,7 @@ import type {ImmersionReplay} from '../services/immersionReplay';
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,ChevronDown,ChevronUp,Film,Search,Plus,RotateCcw,Bookmark,Check,ExternalLink,X,Play,Pause,Volume2,VolumeX} from 'lucide-react';
 import type {DailyPair,DailyLanguage} from '../content/dailyPhrases';
-import {immersionClips,type ImmersionClip} from '../content/immersionClips';
+import {immersionClips,orderImmersionCatalogue,immersionTopicGroup,type ImmersionClip} from '../content/immersionClips';
 import {getStoredUser} from '../services/auth';
 import {useInterfaceLanguage} from '../services/interfaceLanguage';
 import {alignedTranslation,cardMeaningCandidates,findCueAt,formatTime,furiganaParts,isTimedWordActive,lookupWord,MAX_SUBTITLE_BYTES,normalizeWord,parseSubtitles,splitSubtitle,youtubeId,youtubeTimestampLink,type Cue,type DictionaryEntry} from '../services/immersion';
@@ -23,32 +23,35 @@ function sourceNotes(clip:ImmersionClip,cue:Cue,reading:string){
 }
 export function ImmersionScreen({pair,onBack,replay}:{pair:DailyPair;onBack:()=>void;replay?:ImmersionReplay}){
  const {t,language}=useInterfaceLanguage();const [query,setQuery]=useState(''),[level,setLevel]=useState<typeof levels[number]>('All levels');
+ const [topic,setTopic]=useState('');
  const [view,setView]=useState<'feed'|'explore'|'import'>('feed');
  const [selectionId,setSelectionId]=useState(replay?.clipId??(pair.target==='ja'?'ja-introductions':''));const [imported,setImported]=useState<ImmersionClip|null>(null);
  const owner=getStoredUser()?.id??'';
  const [watching,setWatching]=useState(false);
- const catalogue=useMemo(()=>immersionClips.filter(c=>c.language===pair.target&&!c.archived).sort((a,b)=>(pair.target==='en'?Number(b.accent==='American English')-Number(a.accent==='American English')||Number(b.source.kind==='video'&&b.source.sourceOffsetMs!==undefined)-Number(a.source.kind==='video'&&a.source.sourceOffsetMs!==undefined):0)||levels.indexOf(a.level)-levels.indexOf(b.level)),[pair.target]);
- const replayClip=replay?immersionClips.find(c=>c.id===replay.clipId):undefined;
+ const catalogue=useMemo(()=>orderImmersionCatalogue(immersionClips,pair.target),[pair.target]);
+ const topics=useMemo(()=>[...new Set(catalogue.map(c=>immersionTopicGroup(c.topic)))].sort(),[catalogue]);
+ const replayClip=replay?immersionClips.find(c=>c.id===replay.clipId&&!c.unavailable):undefined;
  const feed=useMemo(()=>{
   const all=[...(imported?[imported]:[]),...(replayClip&&(replayClip.language!==pair.target||replayClip.archived)?[replayClip]:[]),...catalogue];
-  const q=normalizeWord(query);return all.filter(c=>(level==='All levels'||c.level===level)&&(!q||normalizeWord([c.title,c.titleJa,c.topic,...c.cues.map(row=>row.text)].join(' ')).includes(q)));
- },[catalogue,imported,level,query,replayClip,pair.target]);
+  const q=normalizeWord(query);return all.filter(c=>(level==='All levels'||c.level===level)&&(!topic||immersionTopicGroup(c.topic)===topic)&&(!q||normalizeWord([c.title,c.titleJa,c.topic,...c.cues.map(row=>row.text)].join(' ')).includes(q)));
+ },[catalogue,imported,level,topic,query,replayClip,pair.target]);
  const index=Math.max(0,feed.findIndex(c=>c.id===selectionId));const clip=feed[index];
  const [initialReplay,setInitialReplay]=useState(replay);
  const [showTranslation,setShowTranslation]=useState(true),[showReading,setShowReading]=useState(true);
  const blob=useRef<string|null>(null);useEffect(()=>()=>{if(blob.current)URL.revokeObjectURL(blob.current);},[]);
  function changeClip(i:number){if(feed[i]){setSelectionId(feed[i].id);setInitialReplay(undefined);setView('feed');}}
- function selectExplore(i:number){if(feed[i]){setSelectionId(feed[i].id);setInitialReplay(undefined);setQuery('');setLevel('All levels');setView('feed');}}
- function addImport(next:ImmersionClip){if(blob.current)URL.revokeObjectURL(blob.current);blob.current=next.source.kind==='video'&&next.source.url.startsWith('blob:')?next.source.url:null;setImported(next);setSelectionId(next.id);setQuery('');setLevel('All levels');setInitialReplay(undefined);setView('feed');}
+ function selectExplore(i:number){if(feed[i]){setSelectionId(feed[i].id);setInitialReplay(undefined);setQuery('');setLevel('All levels');setTopic('');setView('feed');}}
+ function addImport(next:ImmersionClip){if(blob.current)URL.revokeObjectURL(blob.current);blob.current=next.source.kind==='video'&&next.source.url.startsWith('blob:')?next.source.url:null;setImported(next);setSelectionId(next.id);setQuery('');setLevel('All levels');setTopic('');setInitialReplay(undefined);setView('feed');}
  return <section className={`screen immersion-screen ${view==='feed'?'immersion-screen--feed':''}`}>
-  <header className="immersion-integrated-nav"><button className="btn btn-subtle immersion-back" aria-label={t('Back to Study')} onClick={onBack}><ArrowLeft size={21}/></button><div className="immersion-nav" role="group" aria-label={t('Immersion views')}>{(['feed','explore','import'] as const).map(item=><button type="button" className={view===item?'selected':''} key={item} aria-pressed={view===item} onClick={()=>{if(item==='feed'){setQuery('');setLevel('All levels');}setView(item);}}>{t(item==='feed'?'For you':item==='explore'?'Explore':'Import')}</button>)}</div></header>
+  <header className="immersion-integrated-nav"><button className="btn btn-subtle immersion-back" aria-label={t('Back to Study')} onClick={onBack}><ArrowLeft size={21}/></button><div className="immersion-nav" role="group" aria-label={t('Immersion views')}>{(['feed','explore','import'] as const).map(item=><button type="button" className={view===item?'selected':''} key={item} aria-pressed={view===item} onClick={()=>{if(item==='feed'){setQuery('');setLevel('All levels');setTopic('');}setView(item);}}>{t(item==='feed'?'For you':item==='explore'?'Explore':'Import')}</button>)}</div></header>
   {view==='import'?<ImportPanel pair={pair} onImport={addImport}/>:view==='explore'?<>
    <div className="immersion-search"><Search size={19}/><input aria-label={t('Search clips or words')} placeholder={t('Search clips or words')} value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button aria-label={t('Clear')} className="btn btn-subtle" onClick={()=>setQuery('')}><X size={17}/></button>}</div>
    <div className="immersion-levels">{levels.map(l=><button key={l} className="tag" aria-pressed={level===l} onClick={()=>setLevel(l)}>{t(l)}</button>)}</div>
+   <label className="immersion-topic-filter"><span>{t('Topic')}</span><select aria-label={t('Filter by topic')} value={topic} onChange={e=>setTopic(e.target.value)}><option value="">{t('All topics')}</option>{topics.map(item=><option key={item} value={item}>{t(item)}</option>)}</select></label>
    <p className="text-secondary text-sm">{t('{count} clips',{count:feed.length})} · {t(languageName(pair.target))}</p>
    <div className="immersion-catalogue">{feed.map((c,i)=><button type="button" key={c.id} onClick={()=>selectExplore(i)} className="immersion-clip-row"><span className={`immersion-thumbnail ${c.language==='ja'?'japanese':''}`}>{c.poster?<img src={c.poster} alt="" loading="lazy"/>:<><Film size={25}/><small>{c.language.toUpperCase()}</small></>}</span><span className="immersion-clip-description"><strong>{language==='ja'?c.titleJa:c.title}</strong><small>{t(c.level)}{c.accent?` · ${t(c.accent)}`:''} · {c.endMs?formatTime(c.endMs-c.startMs):t('Imported video')}</small>{query&&<span className="immersion-result-context" lang={c.language}>{c.cues.find(row=>normalizeWord(row.text).includes(normalizeWord(query)))?.text}</span>}</span><ChevronDown size={18}/></button>)}</div>
    {!feed.length&&<p className="immersion-empty">{t('No matching clips. Try a different word or import a video.')}</p>}
-  </>:clip?<SnapFeed clips={feed} index={index} owner={owner} native={pair.native} initialReplay={initialReplay} onChange={changeClip} showReading={showReading} setShowReading={setShowReading} showTranslation={showTranslation} setShowTranslation={setShowTranslation} watching={watching} onStartWatching={()=>setWatching(true)}/>:<div className="immersion-empty"><h2>{t('No clips in this selection')}</h2><p>{t('Import a video with subtitles to start learning.')}</p><button className="btn btn-primary" onClick={()=>{setLevel('All levels');setQuery('');setView(catalogue.length?'explore':'import');}}>{t(catalogue.length?'Browse all clips':'Import')}</button></div>}
+  </>:clip?<SnapFeed clips={feed} index={index} owner={owner} native={pair.native} initialReplay={initialReplay} onChange={changeClip} showReading={showReading} setShowReading={setShowReading} showTranslation={showTranslation} setShowTranslation={setShowTranslation} watching={watching} onStartWatching={()=>setWatching(true)}/>:<div className="immersion-empty"><h2>{t('No clips in this selection')}</h2><p>{t('Import a video with subtitles to start learning.')}</p><button className="btn btn-primary" onClick={()=>{setLevel('All levels');setQuery('');setTopic('');setView(catalogue.length?'explore':'import');}}>{t(catalogue.length?'Browse all clips':'Import')}</button></div>}
   {view!=='feed'&&<footer className="immersion-footer"><a href="/assets/immersion/content-credits.txt" target="_blank" rel="noreferrer">{t('Video and caption credits')}</a> · <a href="/assets/immersion/dictionary/NOTICE.txt" target="_blank" rel="noreferrer">{t('Dictionary credits')}</a></footer>}
  </section>;
 }

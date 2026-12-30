@@ -3,7 +3,7 @@ import moreClips from './immersionMore.json';
 import type {Cue} from '../services/immersion';
 import type {DailyLanguage} from './dailyPhrases';
 import type {MediaSource} from '../components/ImmersionPlayer';
-export type ImmersionClip={id:string;title:string;titleJa:string;level:'Beginner'|'Intermediate'|'Advanced';language:DailyLanguage;translationLanguage:DailyLanguage;topic:string;source:MediaSource;sourcePage?:string;poster?:string;credit:string;license?:string;captionSource?:string;startMs:number;endMs?:number;cues:Cue[];translations:Cue[];imported?:boolean;archived?:boolean;accent?:'American English';};
+export type ImmersionClip={id:string;title:string;titleJa:string;level:'Beginner'|'Intermediate'|'Advanced';language:DailyLanguage;translationLanguage:DailyLanguage;topic:string;source:MediaSource;sourcePage?:string;poster?:string;credit:string;license?:string;captionSource?:string;startMs:number;endMs?:number;cues:Cue[];translations:Cue[];imported?:boolean;archived?:boolean;unavailable?:boolean;accent?:'American English';};
 type Line=[number,number,string,string];
 function rows(lines:Line[]){return {cues:lines.map(([startMs,endMs,text],i)=>({id:`cue-${i}`,startMs,endMs,text})),translations:lines.flatMap(([startMs,endMs,,text],i)=>text?[{id:`tr-${i}`,startMs,endMs,text}]:[])};}
 const cakePage='https://commons.wikimedia.org/wiki/File:Day_5_Cheese_cake.webm';
@@ -35,3 +35,27 @@ const authenticClips:ImmersionClip[]=[
 
 // Original practice recordings supplement authentic clips at beginner and intermediate levels.
 export const immersionClips:ImmersionClip[]=[...authenticClips,...(moreClips as ImmersionClip[]),...(practice as ImmersionClip[])];
+
+
+// Keep recommended clips varied as the library grows. Local, authentic excerpts
+// and the preferred American accent lead; source groups rotate within each tier.
+export function orderImmersionCatalogue(clips:ImmersionClip[],target:DailyLanguage):ImmersionClip[]{
+ const levelOrder:Record<ImmersionClip['level'],number>={Beginner:0,Intermediate:1,Advanced:2};
+ const priority=(clip:ImmersionClip)=>(target==='en'?(clip.accent==='American English'?0:100)+(clip.source.kind==='video'&&clip.source.sourceOffsetMs!==undefined?0:10):0)+levelOrder[clip.level];
+ const tiers=new Map<number,Map<string,ImmersionClip[]>>();
+ for(const clip of clips){if(clip.language!==target||clip.archived||clip.unavailable)continue;const rank=priority(clip),source=clip.sourcePage??clip.id;const groups=tiers.get(rank)??new Map<string,ImmersionClip[]>();const group=groups.get(source)??[];group.push(clip);groups.set(source,group);tiers.set(rank,groups);}
+ const ordered:ImmersionClip[]=[];
+ for(const rank of [...tiers.keys()].sort((a,b)=>a-b)){const groups=[...tiers.get(rank)!.values()];const count=Math.max(...groups.map(group=>group.length));for(let i=0;i<count;i++)for(const group of groups)if(group[i])ordered.push(group[i]);}
+ return ordered;
+}
+
+
+export function immersionTopicGroup(topic:string):string{
+ if(/anime/i.test(topic))return 'Anime';
+ if(/food|cook/i.test(topic))return 'Food & cooking';
+ if(/travel/i.test(topic))return 'Travel';
+ if(/work|career|school|campus|meetings/i.test(topic))return 'Work & school';
+ if(/friend|family|relationship|personalit|conversation|introduction|languages|communication/i.test(topic))return 'People & conversation';
+ if(/hobb|sport|fitness|nature|movies|techno/i.test(topic))return 'Interests & hobbies';
+ return 'Daily life';
+}

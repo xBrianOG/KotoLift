@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest';
-import {readFileSync,existsSync} from 'node:fs';
+import {readFileSync,existsSync,statSync} from 'node:fs';
 import {alignedTranslation,cardMeaningCandidates,dictionaryShard,findCueAt,formatTime,furiganaParts,isTimedWordActive,normalizeWord,parseSubtitles,splitSubtitle,youtubeId,youtubeTimestampLink} from '../src/services/immersion';
-import {immersionClips} from '../src/content/immersionClips';
+import {immersionClips,orderImmersionCatalogue,immersionTopicGroup} from '../src/content/immersionClips';
 import {readImmersionReplay,readImmersionYouTube} from '../src/services/immersionReplay';
 
 describe('timed caption import and synchronized study',()=>{
@@ -50,11 +50,19 @@ describe('timed caption import and synchronized study',()=>{
  });
  it('ships bilingual, bounded, attributed clip ranges, including local playable practice',()=>{
   expect(new Set(immersionClips.map(c=>c.id)).size).toBe(immersionClips.length);expect(immersionClips.filter(c=>c.language==='en'&&c.accent==='American English').length).toBeGreaterThanOrEqual(26);expect(immersionClips.filter(c=>c.language==='ja').length).toBeGreaterThanOrEqual(4);expect(immersionClips.filter(c=>c.language==='en').length).toBeGreaterThanOrEqual(4);
-  for(const c of immersionClips){expect(c.cues.length).toBeGreaterThan(0);for(const row of c.cues){expect(row.startMs).toBeGreaterThanOrEqual(c.startMs);expect(row.endMs).toBeLessThanOrEqual(c.endMs!);expect(alignedTranslation(row,c.translations)).not.toBe('');}if(c.source.kind==='video'&&!c.source.external){expect(existsSync('public'+c.source.url)).toBe(true);if(c.source.sourceOffsetMs!==undefined){expect(c.source.sourceOffsetMs).toBe(c.startMs);expect(c.sourcePage&&c.license&&c.captionSource).toBeTruthy();}}else expect(c.sourcePage&&c.license&&c.captionSource).toBeTruthy();}
+  for(const c of immersionClips){expect(c.cues.length).toBeGreaterThan(0);for(const row of c.cues){expect(row.startMs).toBeGreaterThanOrEqual(c.startMs);expect(row.endMs).toBeLessThanOrEqual(c.endMs!);expect(alignedTranslation(row,c.translations)).not.toBe('');for(const timing of row.timedRuns??[]){expect(timing.startMs).toBeGreaterThanOrEqual(row.startMs);expect(timing.endMs).toBeLessThanOrEqual(row.endMs);expect(timing.endMs).toBeGreaterThan(timing.startMs);expect(timing.startChar).toBeGreaterThanOrEqual(0);expect(timing.endChar).toBeLessThanOrEqual(row.text.length);expect(timing.endChar).toBeGreaterThan(timing.startChar);}}if(c.source.kind==='video'&&!c.source.external){expect(existsSync('public'+c.source.url)).toBe(true);if(c.source.sourceOffsetMs!==undefined){expect(c.source.sourceOffsetMs).toBe(c.startMs);expect(statSync('public'+c.source.url).size).toBeLessThanOrEqual(8*1024*1024);expect(c.poster&&existsSync('public'+c.poster)).toBeTruthy();if(c.language==='en'&&!c.unavailable)expect(c.cues.some(row=>row.timedRuns?.length)).toBe(true);expect(c.sourcePage&&c.license&&c.captionSource).toBeTruthy();}}else expect(c.sourcePage&&c.license&&c.captionSource).toBeTruthy();}
+ });
+ it('rotates distinct recordings within each recommended level without losing clips',()=>{
+  expect(immersionTopicGroup('Work & meetings')).toBe('Work & school');expect(immersionTopicGroup('Friends & people')).toBe('People & conversation');
+  const base=immersionClips.find(c=>c.id==='en-john-intro')!;
+  const local=(id:string,sourcePage:string)=>({...base,id,sourcePage});
+  const input=[local('a1','a'),local('a2','a'),local('b1','b'),local('b2','b'),{...local('hidden','c'),archived:true}];
+  expect(orderImmersionCatalogue(input,'en').map(c=>c.id)).toEqual(['a1','b1','a2','b2']);
+  expect(orderImmersionCatalogue(immersionClips,'en').length).toBe(immersionClips.filter(c=>c.language==='en'&&!c.archived).length);
  });
  it('archives the original dialect clips without breaking saved context replay',()=>{
-  expect(immersionClips.filter(c=>c.archived).map(c=>c.id).sort()).toEqual(['en-sandra-intro','en-sandra-travel']);
-  expect(readImmersionReplay('Immersion clip: en-sandra-intro @ 7500')).not.toBeNull();
+  expect(immersionClips.filter(c=>c.archived&&!c.unavailable).map(c=>c.id).sort()).toEqual(['en-sandra-intro','en-sandra-travel']);
+  expect(readImmersionReplay('Immersion clip: en-sandra-intro @ 7500')).not.toBeNull();for(const clip of immersionClips.filter(c=>c.unavailable))expect(readImmersionReplay('Immersion clip: '+clip.id+' @ '+clip.startMs)).toBeNull();
  });
  it('replays only known clip IDs and bounded timestamps parsed from structured notes',()=>{
   expect(readImmersionReplay('Immersion clip: en-sandra-intro @ 7500\nContext: hello')).toEqual({clipId:'en-sandra-intro',startMs:7500});expect(readImmersionReplay('Immersion clip: en-sandra-intro @ 999999')).toBeNull();expect(readImmersionReplay('Immersion clip: attacker @ 0')).toBeNull();

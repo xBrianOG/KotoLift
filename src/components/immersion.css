@@ -104,3 +104,6 @@
 
 .immersion-screen--feed .immersion-player-stack:has(.immersion-youtube):has(.immersion-autoplay-fallback) .immersion-youtube{min-height:200px;flex-shrink:0}
 .immersion-screen--feed .immersion-player-frame:has(.immersion-youtube):has(.immersion-autoplay-fallback){min-height:228px}
+
+.immersion-topic-filter{display:flex;align-items:center;gap:12px;padding:2px 6px 6px;color:#496452;font-size:.81rem;font-weight:650}
+.immersion-topic-filter select{flex:1;min-width:0;font:inherit;min-height:36px;border-radius:10px;border:1px solid #d9e3d8;background:#fff;color:#294a36;padding:5px 9px}
