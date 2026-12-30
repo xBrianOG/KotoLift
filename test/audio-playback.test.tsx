@@ -95,7 +95,8 @@ describe('audio recovery',()=>{
     vi.stubGlobal('Audio',FakePlayer);
     try{
       await act(async()=>root.render(<AudioControls text="もったいない" lang="ja" onPlaybackComplete={done}/>));
-      await tap('Listen');expect(players[0].src).toBe('/assets/pronunciation-mottainai-v2.mp3');expect(players[0].play).toHaveBeenCalledOnce();
+      expect(container.querySelector('a[href="/assets/pronunciation-credits-v3.txt"]')?.textContent).toContain('VOICEVOX Nemo');
+      await tap('Listen');expect(players[0].src).toBe('/assets/pronunciation-mottainai-v3.mp3');expect(players[0].play).toHaveBeenCalledOnce();
       expect(route.type).toBe('playback');expect(spoken).toHaveLength(0);expect(fetch).not.toHaveBeenCalled();
       await fire(()=>players[0].onended?.());expect(done).toHaveBeenCalledOnce();expect(route.type).toBe('auto');
     }finally{Reflect.deleteProperty(navigator,'audioSession');}

@@ -413,7 +413,7 @@ export function AudioControls({text,lang='en',showPractice=true,allowCloud=true,
       {cloudAvailable&&<button type="button" className="btn btn-subtle" onClick={cloudSpeak} disabled={speaking||loading||micBusy} aria-label={t('Try cloud audio')}>{t(loading?'Loading…':'Cloud audio')}</button>}
     </div>
     {!speaking&&!loading&&browserAvailable&&<p className="text-secondary text-xs">{t('Your browser may process this text online; no Sumitomo AI audio request is made.')}</p>}
-    {catalog&&catalogFailure!==clipKey&&<a href="/assets/pronunciation-credits-v2.txt" target="_blank" rel="noopener noreferrer" className="text-secondary text-xs">{t('Audio credits')}</a>}
+    {catalog&&catalogFailure!==clipKey&&<a href="/assets/pronunciation-credits-v3.txt" target="_blank" rel="noopener noreferrer" className="text-secondary text-xs">{effectiveLang==='ja'?'VOICEVOX Nemo · ':''}{t('Audio credits')}</a>}
     {unreliableTranscript&&<p className="text-secondary text-sm" role="status">{t('Heard: {transcript}.',{transcript})}</p>}
     {micBusy&&<p className="text-sm" style={{textAlign:'left',overflowWrap:'anywhere'}}>{t('Speak in {language}',{language:t(LANG_NAMES[practiceLang]||'English')})}<br/>{t('Say: {text}',{text:practiceText})}</p>}
     {message&&<p role="status" className="text-secondary text-sm" style={{textAlign:'left'}}>{t(message)}</p>}

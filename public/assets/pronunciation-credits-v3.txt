@@ -1,0 +1,17 @@
+Sumitomo Benkyō pronunciation audio — version 3 (synthetic reference speech)
+
+Japanese: VOICEVOX Nemo (Male 1 / 男声1, style 10001, engine 0.26.0).
+Credit: VOICEVOX Nemo.
+https://voicevox.hiroshiba.jp/nemo/
+https://voicevox.hiroshiba.jp/nemo/term/
+Generated locally at speed 0.82. The engine is not distributed with this app.
+
+English: Kokoro v1.0, Bella (af_bella, American English), by hexgrad and contributors, distributed under Apache License 2.0.
+https://huggingface.co/hexgrad/Kokoro-82M
+https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
+https://www.apache.org/licenses/LICENSE-2.0
+Converted ONNX weights/voice pack: https://github.com/thewh1teagle/kokoro-onnx
+Generated locally at speed 0.90.
+
+Both language packs are original public lesson phrases and common diagnostic words. Audio is loudness-normalized and encoded as 64 kb/s MP3. The voices are synthetic references, not native-speaker recordings or pronunciation certification. No personal cards or recorded speech were used; no paid API requests.
+Version 1 and 2 packs and credits remain available for backward-compatible clients.

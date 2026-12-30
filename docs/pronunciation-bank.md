@@ -10,8 +10,15 @@ Generation (no paid TTS API):
 - Run the bank/unit tests and real media browser smoke test. Do not silently substitute synthesized clips for recorded native speaker pronunciation; these clips are synthetic reference speech, not accent grades.
 
 ## Version 2: neural speech
-The active v2 English/Japanese bank uses Kokoro v1.0, with `af_heart` and `jf_alpha`, at intentionally slower speeds (0.85 and 0.83). Audio is rendered once locally, not through an online inference service. The app adds an optional pitch-preserving 0.8× Slow control. The v1 pack is retained for already-open/cached clients.
+The v2 English/Japanese bank used Kokoro v1.0, with `af_heart` and `jf_alpha`, at intentionally slower speeds (0.85 and 0.83). Audio is rendered once locally, not through an online inference service. The app adds an optional pitch-preserving 0.8× Slow control. The v1 pack is retained for already-open/cached clients.
 
 Use Python 3.12 with `kokoro-onnx==0.4.9`, `misaki[ja]==0.9.4`, `unidic-lite==1.0.8`, ONNX Runtime, NumPy, FFmpeg and Node. Download the full-precision `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the [pinned ONNX model release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1). Then run:
 `python scripts/generate-pronunciation-bank-v2.py --model path/to/kokoro-v1.0.onnx --voices path/to/voices-v1.0.bin`.
 The generator checks the input type for fractional speed, verifies each waveform, and requires exact catalogue coverage. Do not incrementally replace assets at existing versioned URLs: bump the filenames and lookup URLs for future releases.
+
+## Version 3: listener-selected voices
+Japanese uses VOICEVOX Nemo 0.26.0, male voice 1 (style ID 10001, speed 0.82), with the required credit displayed by the player and in the active credits file. See [VOICEVOX Nemo terms](https://voicevox.hiroshiba.jp/nemo/term/). English uses Kokoro Bella (`af_bella`, US English, speed 0.90). Both were selected after auditioning samples. The static clips are rendered locally, not from user accounts or an online TTS API.
+
+Start the [CPU VOICEVOX Nemo engine](https://github.com/VOICEVOX/voicevox_nemo_engine/releases/tag/0.26.0) locally on port 51232, using the official engine release. Install the Kokoro dependencies from v2 (Japanese G2P no longer needed) and run:
+`python scripts/generate-pronunciation-bank-v3.py --model path/to/kokoro-v1.0.onnx --voices path/to/voices-v1.0.bin --nemo http://127.0.0.1:51232`.
+Keep the previously published packs and credits; the v3 URLs intentionally avoid the old service-worker cache.

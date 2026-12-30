@@ -9,7 +9,7 @@ const specialJapanese=new Set(['もったいない','勿体ない','勿体無い
 // Exact lookup in an authored public catalogue; never send a learner's text to an API.
 export function pronunciationSource(text:string,lang:string){
   const key=normalize(text);
-  if(lang==='ja'&&specialJapanese.has(key))return {url:'/assets/pronunciation-mottainai-v2.mp3'};
+  if(lang==='ja'&&specialJapanese.has(key))return {url:'/assets/pronunciation-mottainai-v3.mp3'};
   const entries=manifest[lang];
   if(entries&&Object.prototype.hasOwnProperty.call(entries,key))return {archive:lang,file:entries[key]};
   return undefined;
@@ -21,7 +21,7 @@ function archiveFor(lang:string){
       const controller=new AbortController();
       const timer=setTimeout(()=>controller.abort(),15000);
       try{
-        const response=await fetch(`/assets/pronunciation-${lang}-v2.zip`,{signal:controller.signal});
+        const response=await fetch(`/assets/pronunciation-${lang}-v3.zip`,{signal:controller.signal});
         if(!response.ok)throw Error('Missing audio pack');
         const bytes=await response.arrayBuffer();
         if(bytes.byteLength>6_000_000)throw Error('Invalid audio pack');
