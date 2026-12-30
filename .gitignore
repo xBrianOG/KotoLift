@@ -18,3 +18,5 @@ dist/
 public/assets/course-pronunciation-v1/*.mp3
 /public/assets/course-pronunciation-v2/
 /public/assets/course-pronunciation-v2.partial-*/
+/public/assets/course-pronunciation-v3-extra/
+/public/assets/course-pronunciation-v3-extra.partial-*/

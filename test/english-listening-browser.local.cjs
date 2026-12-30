@@ -38,7 +38,7 @@ const assert=require('node:assert/strict');
   };
   await page.goto(app);await page.locator('.daily-goal').waitFor();
   await screenshot('home');
-  await goStudy();assert.equal(await page.locator('button.course-list-card').count(),4);await screenshot('library');
+  await goStudy();assert.equal(await page.locator('button.course-list-card').count(),5);await screenshot('library');
   await page.getByRole('button',{name:'リスニング',exact:true}).click();assert.equal(await page.locator('button.course-list-card').count(),1);
   await openListening();assert.equal(await page.locator('article.course-lesson-card').count(),10);await screenshot('listening-lessons');
   await getLesson('駅のアナウンス').getByRole('button',{name:'レッスンを始める'}).click();

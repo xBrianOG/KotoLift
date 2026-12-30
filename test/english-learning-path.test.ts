@@ -10,14 +10,15 @@ const [intro, travel, plans, clarification] = englishLearningPath;
 beforeEach(() => localStorage.clear());
 
 describe('authored guided learning path', () => {
-  it('has 20 lessons, 100 distinct authored phrases and bilingual contextual explanations', () => {
+  it('has 42 lessons, 210 distinct authored phrases and bilingual contextual explanations', () => {
     expect(englishLearningPath.slice(0,8).map(l => l.id)).toEqual(['introductions','travel','arrangements','clarification','daily-routine','food-and-shopping','feelings-opinions','messages-and-calls']);
-    expect(englishLearningPath.filter(l=>l.level==='A1')).toHaveLength(10);
-    expect(englishLearningPath.filter(l=>l.level==='A2')).toHaveLength(10);
-    expect(new Set(englishLearningPath.map(l=>l.id)).size).toBe(20);
+    expect(englishLearningPath.filter(l=>l.level==='A1')).toHaveLength(17);
+    expect(englishLearningPath.filter(l=>l.level==='A2')).toHaveLength(19);
+    expect(englishLearningPath.filter(l=>l.level==='B1')).toHaveLength(6);
+    expect(new Set(englishLearningPath.map(l=>l.id)).size).toBe(42);
     const all = englishLearningPath.flatMap(l => l.phrases);
-    expect(all.length).toBe(100);
-    expect(new Set(all.map(p=>normalizeRecall(p.en))).size).toBe(100);
+    expect(all.length).toBe(210);
+    expect(new Set(all.map(p=>normalizeRecall(p.en))).size).toBe(210);
     const ids = [...all, ...dailyPacks.flatMap(l => l.phrases)].map(p => p.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const lesson of englishLearningPath) {
@@ -33,6 +34,15 @@ describe('authored guided learning path', () => {
         expect(new Set(choices(phrase, lesson.phrases, 'recognize', () => .5)).size).toBe(4);
       }
     }
+  });
+  it('preserves new B1 selection, old IDs and progresses from the first B1 lesson',()=>{
+    const first=englishLearningPath.find(l=>l.level==='B1')!;
+    let progress={...emptyPathProgress(),level:'B1' as const};
+    expect(recommendPathLesson(progress,'B1')?.lesson.id).toBe(first.id);
+    for(const phrase of first.phrases)progress={...recordPathAnswer(progress,phrase.id,'recall',true),level:'B1'};
+    localStorage.setItem(pathProgressKey('b1-owner'),JSON.stringify(progress));
+    expect(readPathProgress('b1-owner')).toEqual(progress);
+    expect(recommendPathLesson(progress,'B1')?.lesson.id).toBe('extra-opinions-evidence');
   });
   it('accepts Unicode case, sentence punctuation, unambiguous contractions and authored equivalent phrases', () => {
     expect(matchesRecall('ＮＩＣＥ to meet you!!!', intro.phrases[0])).toBe(true);

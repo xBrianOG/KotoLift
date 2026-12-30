@@ -1,3 +1,5 @@
+import {EverydayVocabularyScreen} from './components/EverydayVocabularyScreen';
+import {supportsEnglishCourses} from './content/courseCatalog';
 import {EnglishListeningScreen} from './components/EnglishListeningScreen';
 import {JapaneseCourseScreen} from './components/JapaneseCourseScreen';
 import { useState, useEffect, useCallback } from "react";
@@ -33,7 +35,7 @@ import { InterfaceLanguageProvider, useInterfaceLanguage } from "./services/inte
 import type { Card, Deck } from "./types";
 import "./types";
 
-type Screen = "home" | "study" | "english" | "workVocabulary" | "reading" | "englishListening" | "japaneseFoundations" | "review" | "cards" | "add" | "explain" | "drill" | "settings" | "profile" | "videoImport" | "transcript" | "videoPlayer" | "lessons" | "vocabulary" | "assessment" | "deckList" | "deckCards" | "import" | "videoLearning";
+type Screen = "home" | "study" | "english" | "workVocabulary" | "everydayVocabulary" | "reading" | "englishListening" | "japaneseFoundations" | "review" | "cards" | "add" | "explain" | "drill" | "settings" | "profile" | "videoImport" | "transcript" | "videoPlayer" | "lessons" | "vocabulary" | "assessment" | "deckList" | "deckCards" | "import" | "videoLearning";
 const DISABLED_VIDEO_SCREENS = new Set<string>(["videoImport", "videoPlayer", "videoLearning", "transcript"]);
 
 function isDisabledVideoScreen(screen: string): boolean {
@@ -98,7 +100,7 @@ function App() {
 
   const navigate = (to: string, options: { practiceCards?: Card[]; deck?: Deck } = {}) => {
     if (isDisabledVideoScreen(to)) return;
-    const valid = ["home", "study", "english", "workVocabulary", "reading", "englishListening", "japaneseFoundations", "review", "drill", "cards", "add", "explain", "settings", "profile", "videoImport", "transcript", "videoPlayer", "lessons", "vocabulary", "assessment", "deckList", "deckCards", "import", "videoLearning"] as const;
+    const valid = ["home", "study", "english", "workVocabulary", "everydayVocabulary", "reading", "englishListening", "japaneseFoundations", "review", "drill", "cards", "add", "explain", "settings", "profile", "videoImport", "transcript", "videoPlayer", "lessons", "vocabulary", "assessment", "deckList", "deckCards", "import", "videoLearning"] as const;
     if ((valid as readonly string[]).includes(to)) {
       setHistory(h => {
         const last = h[h.length - 1];
@@ -164,6 +166,7 @@ function App() {
       {screen === "english" && settings && <EnglishPracticeScreen key={`${settings.nativeLang}-${settings.secondaryLang}`} onBack={goBack} pair={getDailyPair(settings)} />}
       {screen === "study" && <StudyScreen onReview={() => navigate('review')} onPractice={() => navigate('drill')} pair={settings?getDailyPair(settings):undefined} onNavigate={navigate}/>}
       {screen === "workVocabulary" && settings && <CoursePracticeScreen kind="work-vocabulary" pair={getDailyPair(settings)} onBack={goBack}/>}
+      {screen === "everydayVocabulary" && settings && <EverydayVocabularyScreen pair={getDailyPair(settings)} onBack={goBack}/>}
       {screen === "japaneseFoundations" && settings && <JapaneseCourseScreen pair={getDailyPair(settings)} onBack={goBack}/>}
       {screen === "reading" && settings && <CoursePracticeScreen kind="reading" pair={getDailyPair(settings)} onBack={goBack}/>}
       {screen === "englishListening" && settings && <EnglishListeningScreen pair={getDailyPair(settings)} onBack={goBack}/>}
@@ -176,7 +179,7 @@ function App() {
       )}
       {screen === "drill" && <DrillScreen cards={currentRoute.practiceCards} onAddCard={() => navigate('add')} onBack={history.length > 1 ? goBack : undefined} backLabel={currentRoute.practiceCards !== undefined ? 'Back to library' : previousScreen === "study" ? 'Back to Study' : 'Back to Home'} />}
       {screen === "cards" && (
-        <CardListScreen key={`card-library-${getStoredUser()?.id ?? "guest"}`} onExplain={handleExplainCard} onPractice={cards => navigate('drill', { practiceCards: cards })}/>
+        <CardListScreen key={`card-library-${getStoredUser()?.id ?? "guest"}`} onExplain={handleExplainCard} onPractice={cards => navigate('drill', { practiceCards: cards })} onBrowseVocabularyDecks={settings&&supportsEnglishCourses(getDailyPair(settings))?()=>navigate('everydayVocabulary'):undefined}/>
       )}
       {screen === "add" && <AddCardScreen onSave={() => navigate('cards')} onImportDraft={chatImport.acceptDraft}/>}
       {screen === "explain" && <ExplainScreen />}
@@ -185,7 +188,7 @@ function App() {
       {screen === "lessons" && <LessonsScreen onBack={goBack} onNavigate={navigate} />}
       {screen === "vocabulary" && <VocabularyScreen onBack={goBack} />}
       {screen === "assessment" && <AssessmentScreen onBack={goBack} />}
-      {screen === "deckList" && <CardListScreen key={`deck-library-${getStoredUser()?.id ?? "guest"}`} initialView="decks" onExplain={handleExplainCard} onPractice={cards => navigate('drill', { practiceCards: cards })}/>}
+      {screen === "deckList" && <CardListScreen key={`deck-library-${getStoredUser()?.id ?? "guest"}`} initialView="decks" onExplain={handleExplainCard} onPractice={cards => navigate('drill', { practiceCards: cards })} onBrowseVocabularyDecks={settings&&supportsEnglishCourses(getDailyPair(settings))?()=>navigate('everydayVocabulary'):undefined}/>}
       {screen === "import" && (
         <ImportScreen 
           onBack={goBack}

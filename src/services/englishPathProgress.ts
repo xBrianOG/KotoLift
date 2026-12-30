@@ -22,7 +22,7 @@ export function readPathProgress(owner: string): PathProgress {
     const raw = JSON.parse(localStorage.getItem(pathProgressKey(owner)) || 'null');
     if (!raw || typeof raw !== 'object') return emptyPathProgress();
     const result = emptyPathProgress();
-    result.level = raw.level === 'A2' ? 'A2' : 'A1';
+    result.level = raw.level === 'A2' || raw.level === 'B1' ? raw.level : 'A1';
     for (const lesson of englishLearningPath) {
       const completed = raw.lessons?.[lesson.id];
       if (completed) result.lessons[lesson.id] = { sessions: validCount(completed.sessions), lastCompleted: validCount(completed.lastCompleted) };

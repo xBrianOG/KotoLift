@@ -11,9 +11,9 @@ import {CourseProgressLabel,CourseTotal} from './CourseLibrary';
 import './learning-design.css';
 
 type Question={id:string;prompt:string;options:readonly string[];answer:string;explanation:string;explanationJa:string;vocab?:VocabularyItem};
-type Lesson={id:string;title:string;titleJa:string;passage?:string;skill?:'reading'|'grammar';items:Question[]};
+type Lesson={id:string;title:string;titleJa:string;passage?:string;passageJa?:string;skill?:'reading'|'grammar';items:Question[]};
 type PracticeCourseId=Extract<ExtraCourseId,'work-vocabulary'|'reading'>;
-const lessonsFor=(course:PracticeCourseId):Lesson[]=>course==='work-vocabulary'?workVocabulary.map(l=>({id:l.id,title:l.title,titleJa:l.titleJa,items:l.items.map(w=>({id:w.id,prompt:w.word,options:w.options,answer:w.meaning,explanation:w.example,explanationJa:w.exampleJa,vocab:w}))})):readingLessons.map(l=>({id:l.id,title:l.title,titleJa:l.titleJa,passage:l.passage,skill:l.skill??'reading',items:l.questions.map(q=>({id:q.id,prompt:q.question,options:q.options,answer:q.answer,explanation:q.explanation,explanationJa:q.explanationJa}))}));
+const lessonsFor=(course:PracticeCourseId):Lesson[]=>course==='work-vocabulary'?workVocabulary.map(l=>({id:l.id,title:l.title,titleJa:l.titleJa,items:l.items.map(w=>({id:w.id,prompt:w.word,options:w.options,answer:w.meaning,explanation:w.example,explanationJa:w.exampleJa,vocab:w}))})):readingLessons.map(l=>({id:l.id,title:l.title,titleJa:l.titleJa,passage:l.passage,passageJa:l.passageJa,skill:l.skill??'reading',items:l.questions.map(q=>({id:q.id,prompt:q.question,options:q.options,answer:q.answer,explanation:q.explanation,explanationJa:q.explanationJa}))}));
 
 /** First-party, pre-generated Kokoro Bella learning audio. Never invokes a device/paid fallback. */
 function CourseWordAudio({word}: {word:VocabularyItem}) {
@@ -115,6 +115,7 @@ function ScopedCoursePractice({kind,pair,owner,onBack}:{kind:PracticeCourseId;pa
       <section className={`course-question-panel ${kind==='reading'?'course-reading':''}`}>
         <span className="learn-kicker">{t(kind==='work-vocabulary'?'Choose the Japanese meaning.':session.lesson.skill==='grammar'?'Study the rule and complete the sentence.':'Read the text and choose the best answer.')}</span>
         {session.lesson.passage&&<p className="course-reading-passage" lang="en">{session.lesson.passage}</p>}
+        {session.lesson.passageJa&&<details className="grammar-explanation" open key={session.lesson.id}><summary>{t('Grammar explanation (Japanese)')}</summary><p lang="ja">{session.lesson.passageJa}</p></details>}
         <div className="course-word-row"><h2 lang="en">{q.prompt}</h2>{q.vocab&&<CourseWordAudio key={q.id} word={q.vocab}/>}</div>
         {q.vocab&&<p lang="en" className="learn-muted">{q.vocab.pronunciation}</p>}
       </section>

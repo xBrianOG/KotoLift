@@ -56,3 +56,6 @@
 .guided-path-menu{gap:7px}
 .guided-path-menu .guided-recommendation{gap:6px;padding:10px}
 .guided-path-menu .guided-recommendation .english-kicker{font-size:12px}
+
+.guided-path-menu .guided-levels{grid-template-columns:repeat(3,minmax(0,1fr))}
+.guided-levels button{line-height:1.25;overflow-wrap:anywhere}

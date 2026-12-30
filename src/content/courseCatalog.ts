@@ -4,15 +4,17 @@ import { englishLearningPath } from './englishLearningPath';
 import { additionalWorkVocabulary, additionalReadingLessons, grammarLessons } from './englishCurriculumExpansion';
 import { secondWaveWorkVocabulary } from './englishCurriculumWave2';
 import { englishListeningLessons } from './englishListeningWave2';
+import { englishGrammarExplainers } from './englishGrammarExplainers';
+import {everydayVocabularyDecks} from './everydayVocabularyDecks';
 
-export type CourseId = 'daily' | 'work-vocabulary' | 'reading' | 'japanese-foundations' | 'listening';
+export type CourseId = 'daily' | 'work-vocabulary' | 'reading' | 'japanese-foundations' | 'listening' | 'everyday-vocabulary';
 export type ExtraCourseId = Exclude<CourseId, 'daily'>;
 export type VocabularyItem = {
   id: string; word: string; pronunciation: string; meaning: string; options: [string, string, string, string];
   example: string; exampleJa: string;
 };
 type ReadingItem = { id: string; question: string; options: [string,string,string,string]; answer: string; explanation: string; explanationJa: string };
-export type ReadingLesson = { id: string; title: string; titleJa: string; passage: string; questions: ReadingItem[]; skill?: 'reading'|'grammar' };
+export type ReadingLesson = { id: string; title: string; titleJa: string; passage: string; passageJa?: string; questions: ReadingItem[]; skill?: 'reading'|'grammar' };
 
 function word(id: string, word: string, pronunciation: string, meaning: string, distractors: [string,string,string], example: string, exampleJa: string): VocabularyItem {
   return { id: 'work-'+id, word, pronunciation, meaning, options: [meaning,...distractors], example, exampleJa };
@@ -86,18 +88,20 @@ export const readingLessons: ReadingLesson[] = [
   },
   ...additionalReadingLessons,
   ...grammarLessons,
+  ...englishGrammarExplainers,
 ];
 
 export const supportsEnglishCourses = (pair?: DailyPair) => pair?.native === 'ja' && pair.target === 'en';
-export const COURSE_COVERS = {daily:'coral','work-vocabulary':'blue',reading:'yellow','japanese-foundations':'blue',listening:'coral'} as const;
+export const COURSE_COVERS = {daily:'coral','work-vocabulary':'blue',reading:'yellow','japanese-foundations':'blue',listening:'coral','everyday-vocabulary':'yellow'} as const;
 export type CourseCard = { id: CourseId; title: string; level: string; total: number; unit: 'lessons'|'words'|'questions'|'passages'; description: string; eyebrow: string; coverTitle: string; coverSubtitle: string; route:string };
 export function coursesFor(pair: DailyPair): CourseCard[] {
   const guided = supportsEnglishCourses(pair);
-  const daily: CourseCard = {id:'daily',title:guided?'Everyday English':DAILY_TITLE[pair.target],level:guided?'A1–A2':'A1–B1',total:guided?englishLearningPath.length:dailyPacks.length,unit:'lessons',description:guided?'Real conversations, listening and recall.':'Practical phrases for everyday conversations.',eyebrow:guided?'Guided lessons':'Phrase practice',coverTitle:guided?'EVERYDAY ENGLISH':`EVERYDAY ${LANGUAGE_NAME[pair.target].toUpperCase()}`,coverSubtitle:guided?'A1–A2':'PHRASES',route:'english'};
+  const daily: CourseCard = {id:'daily',title:guided?'Everyday English':DAILY_TITLE[pair.target],level:guided?'A1–B1':'A1–B1',total:guided?englishLearningPath.length:dailyPacks.length,unit:'lessons',description:guided?'Real conversations, listening and recall.':'Practical phrases for everyday conversations.',eyebrow:guided?'Guided lessons':'Phrase practice',coverTitle:guided?'EVERYDAY ENGLISH':`EVERYDAY ${LANGUAGE_NAME[pair.target].toUpperCase()}`,coverSubtitle:guided?'A1–B1':'PHRASES',route:'english'};
   if(pair.native==='en' && pair.target==='ja') return [daily,{id:'japanese-foundations',title:'Japanese foundations',level:'N5–N4',total:japaneseLessons.length+2,unit:'lessons',description:'Original grammar, kana, kanji, listening, recall and reading.',eyebrow:'Guided lessons',coverTitle:'JAPANESE',coverSubtitle:'N5–N4',route:'japaneseFoundations'}];
   if(!guided) return [daily];
   return [
     daily,
+    {id:'everyday-vocabulary',title:'Vocabulary decks',level:'A1–B1',total:everydayVocabularyDecks.reduce((n,d)=>n+d.items.length,0),unit:'words',description:'Themed everyday word decks with examples and usage explanations.',eyebrow:'Ready-made vocabulary decks',coverTitle:'VOCABULARY',coverSubtitle:'EVERYDAY ENGLISH',route:'everydayVocabulary'},
     {id:'work-vocabulary',title:'TOEIC-style vocabulary',level:'A2–B1',total:workVocabulary.reduce((n,l)=>n+l.items.length,0),unit:'words',description:'Original work and travel vocabulary, with meanings in context.',eyebrow:'Vocabulary quiz',coverTitle:'WORK ENGLISH',coverSubtitle:'TOEIC-STYLE VOCAB',route:'workVocabulary'},
     {id:'reading',title:'English reading & grammar',level:'A2–B1',total:readingLessons.length,unit:'lessons',description:'Read practical texts and practise grammar in context.',eyebrow:'Reading & sentence completion',coverTitle:'READING',coverSubtitle:'READING & GRAMMAR',route:'reading'},
     {id:'listening',title:'English listening',level:'A2–B1',total:englishListeningLessons.length,unit:'lessons',description:'Understand everyday messages, workplace notices and announcements.',eyebrow:'Listening comprehension',coverTitle:'LISTENING',coverSubtitle:'REAL-LIFE ENGLISH',route:'englishListening'},

@@ -1,0 +1,31 @@
+.everyday-vocab .everyday-search{display:flex;align-items:center;gap:9px;min-height:44px;background:white;border:1px solid var(--learn-line);border-radius:11px;padding:8px 11px;color:var(--learn-muted)}
+.everyday-search input{border:0;outline:0;background:transparent;width:100%;min-width:0;color:var(--learn-ink);font:inherit}
+.everyday-search:focus-within{outline:2px solid var(--learn-accent);outline-offset:2px}
+.everyday-deck-grid{display:grid;gap:12px;min-width:0}
+.everyday-deck{gap:9px}
+.everyday-deck-title{display:flex;gap:11px;align-items:center;min-width:0}
+.everyday-deck-title h2{font-size:18px;line-height:1.35}
+.everyday-deck-icon{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:11px;background:#ffe8d6;color:#a3431d}
+.everyday-sample{display:grid;gap:3px;padding:10px 12px;border-radius:11px;background:#fff8ee;color:var(--learn-ink);border:1px solid #f5dfc8}
+.everyday-sample strong{font-size:16px;overflow-wrap:anywhere}
+.everyday-sample span,.everyday-sample small{font-size:12px;line-height:1.5}
+.everyday-sample small{color:var(--learn-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.everyday-deck-status{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:24px}
+.everyday-deck-actions,.everyday-step-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.everyday-deck-actions .learn-primary,.everyday-step-actions .learn-primary{margin:0;min-width:0}
+.everyday-deck-actions .course-secondary,.everyday-step-actions .course-secondary{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+.everyday-session-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.everyday-word-card h2{overflow-wrap:anywhere;line-height:1.2}
+.everyday-meaning{font-size:20px;line-height:1.5;font-weight:650;color:var(--learn-ink)}
+.everyday-explanation{display:grid;gap:10px}
+.everyday-example,.everyday-usage{display:grid;gap:5px;border-radius:12px;padding:11px;background:#fff;line-height:1.55}
+.everyday-example p,.everyday-usage p{font-size:14px;color:var(--learn-ink);overflow-wrap:anywhere}
+.everyday-example .learn-muted{font-size:13px;color:var(--learn-muted)}
+.everyday-usage{border:1px solid #f2d8be;background:#fff8ee}
+.everyday-word-list{font-size:14px}
+.everyday-word-list summary{cursor:pointer;font-weight:650}
+.everyday-word-list button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;text-align:left;border-bottom:1px solid var(--learn-line);color:var(--learn-ink);padding:8px 0}
+.everyday-word-list button span:last-child{font-size:12px;color:var(--learn-muted)}
+.everyday-audio-status{max-width:84px;font-size:11px;text-align:right}
+@media(min-width:769px){.everyday-deck-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.everyday-deck-actions .learn-primary,.everyday-deck-actions .course-secondary{font-size:13px;padding:8px}.everyday-example,.everyday-usage{padding:9px}.everyday-deck-title h2{font-size:16px}}

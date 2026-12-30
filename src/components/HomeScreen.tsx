@@ -35,6 +35,7 @@ export function HomeScreen({onNavigate,pair,userName}:HomeScreenProps) {
   const courses=pair?coursesFor(pair):[];
   const daily=courses.find(c=>c.id==='japanese-foundations')||courses[0];
   const vocabularyDue=pair&&owner&&courses.some(c=>c.id==='work-vocabulary')?courseSnapshot(owner,pair,'work-vocabulary').due:0;
+  const everydayDue=pair&&owner&&courses.some(c=>c.id==='everyday-vocabulary')?courseSnapshot(owner,pair,'everyday-vocabulary').due:0;
   const snapshot=daily&&pair&&owner?courseSnapshot(owner,pair,daily.id):null;
   const answered=pair&&owner?dailyQuestionCount(owner,pair):0;
   const goalReached=answered>=DAILY_QUESTION_GOAL;
@@ -65,6 +66,7 @@ export function HomeScreen({onNavigate,pair,userName}:HomeScreenProps) {
       <span className="learn-muted">{totalCards===0?t('Add cards to get started'):due===undefined||due===null?t('Review your flashcards'):due===0?t('No review prompts due on this device'):t('{count} due review prompts on this device',{count:due})}</span>
       </span><ChevronRight size={20} className="learn-chevron"/></button>
     {!!vocabularyDue&&<button className="home-review-card" type="button" onClick={()=>onNavigate('workVocabulary')}><span className="home-card-icon"><BookOpen size={22}/></span><span className="home-review-copy"><strong>{t('Course vocabulary review')}</strong><span className="learn-muted">{t('{count} course words due',{count:vocabularyDue})}</span></span><ChevronRight size={20}/></button>}
+    {!!everydayDue&&<button className="home-review-card" type="button" onClick={()=>onNavigate('everydayVocabulary')}><span className="home-card-icon"><BookOpen size={22}/></span><span className="home-review-copy"><strong>{t('Everyday vocabulary review')}</strong><span className="learn-muted">{t('{count} course words due',{count:everydayDue})}</span></span><ChevronRight size={20}/></button>}
     {courses.length>1&&pair&&owner&&<section className="home-course-section">
       <div className="learn-section-heading"><h2>{t('Explore courses')}</h2><button className="learn-link" type="button" onClick={()=>onNavigate('study')}>{t('See all')} <ChevronRight size={15}/></button></div>
       <div className="home-course-grid">{courses.filter(c=>c.id!==daily?.id).map(course=><button key={course.id} className="home-course-tile" type="button" onClick={()=>onNavigate(course.route)}><CourseCover course={course} variant="landscape"/><strong>{t(course.title)}</strong><span className="learn-muted"><CourseTotal course={course}/></span></button>)}</div>

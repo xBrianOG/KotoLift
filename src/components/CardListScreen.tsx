@@ -26,8 +26,8 @@ function toAction(action: BulkAction, name: string): LibraryTagAction | null {
   return null;
 }
 
-export function CardListScreen({ onExplain, onPractice, initialView = 'all' }: {
-  onExplain?: (card: Card) => void; onPractice?: (cards: Card[]) => void; initialView?: 'all' | 'decks';
+export function CardListScreen({ onExplain, onPractice, onBrowseVocabularyDecks, initialView = 'all' }: {
+  onExplain?: (card: Card) => void; onPractice?: (cards: Card[]) => void; onBrowseVocabularyDecks?:()=>void; initialView?: 'all' | 'decks';
 } = {}) {
   const { t } = useInterfaceLanguage();
   const owner = getStoredUser()?.id;
@@ -200,6 +200,7 @@ export function CardListScreen({ onExplain, onPractice, initialView = 'all' }: {
       <h1>{t('My Cards')}</h1>
       <p className="text-secondary">{hasLoaded ? t('{count} cards', { count: view === 'decks' ? allCards.length : cards.length }) : t('Loading cards')}</p>
     </header>
+    {onBrowseVocabularyDecks&&<button type="button" className="btn btn-secondary" onClick={onBrowseVocabularyDecks} disabled={updating}><Layers size={18}/>{t('Browse ready-made decks')}<ArrowRight size={16}/></button>}
     <div className="library-tabs" role="group" aria-label={t('Library views')}>
       {viewButtons.map(item => <button key={item.key} type="button" className="btn btn-secondary" aria-pressed={view === item.key || (item.key === 'decks' && view === 'deck')} onClick={() => changeView(item.key)} disabled={updating}>
         {t(item.label)}{item.count !== undefined ? <span className="library-count">{item.count}</span> : null}

@@ -1,6 +1,7 @@
+import {guidedExpansion} from './englishGuidedExpansion';
 import type { Phrase } from './englishPhrases';
 
-export type PathLevel = 'A1' | 'A2';
+export type PathLevel = 'A1' | 'A2' | 'B1';
 export type PathPhrase = Phrase & {
   /** Additional, explicitly authored English equivalents for this exercise. */
   accepted: string[];
@@ -221,4 +222,5 @@ export const englishLearningPath: PathLesson[] = [
       phrase("support-and-boundaries-5", "I appreciate your patience.", "辛抱強く待ってくれてありがとう。", "I’m still learning. I appreciate your patience.", "まだ勉強中です。辛抱強く待ってくれてありがとう。", "appreciate + 名詞で「〜に感謝する」。patience は忍耐や辛抱強さです。", ["Thank you for your patience.", "Thanks for your patience."]),
     ],
   },
+  ...guidedExpansion,
 ];

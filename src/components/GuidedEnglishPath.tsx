@@ -139,8 +139,8 @@ function GuidedEnglishPath({ owner, onSessionChange }: { owner: string; onSessio
     return <section className="english-pack guided-path-menu" aria-label={t('Guided English path')}>
       <h2>{t('Guided English path')}</h2>
       <p className="english-muted">{t('5–10 minutes · Listen, choose, type')}</p>
-      <div className="english-segment" role="group" aria-label={t('Choose your level')}>
-        {(['A1', 'A2'] as const).map((level: PathLevel) => <button key={level} type="button" aria-pressed={progress.level === level} onClick={() => persist(current => ({ ...current, level }))}>{t(level === 'A1' ? 'A1 · Beginner' : 'A2 · Elementary')}</button>)}
+      <div className="english-segment guided-levels" role="group" aria-label={t('Choose your level')}>
+        {(['A1', 'A2', 'B1'] as const).map((level: PathLevel) => <button key={level} type="button" aria-pressed={progress.level === level} onClick={() => persist(current => ({ ...current, level }))}>{t(level === 'A1' ? 'A1 · Beginner' : level === 'A2' ? 'A2 · Elementary' : 'B1 · Intermediate')}</button>)}
       </div>
       {recommended ? <div className="guided-recommendation">
         <span className="english-kicker">{t(recommended.review ? 'Recommended review' : 'Next lesson')}</span>
@@ -152,7 +152,7 @@ function GuidedEnglishPath({ owner, onSessionChange }: { owner: string; onSessio
       </div> : <div className="guided-recommendation">
         <h3>{t('Level practice complete')}</h3>
         <p>{t('You matched every phrase on its latest typed recall. Keep practising to remember them longer.')}</p>
-        {progress.level === 'A1' && <button type="button" className="btn btn-primary btn-full" onClick={() => persist(current => ({ ...current, level: 'A2' }))}>{t('Explore A2')}</button>}
+        {progress.level !== 'B1' && <button type="button" className="btn btn-primary btn-full" onClick={() => persist(current => ({ ...current, level: current.level==='A1'?'A2':'B1' }))}>{t(progress.level==='A1'?'Explore A2':'Explore B1')}</button>}
       </div>}
       <p className="english-muted">{t('Levels are a guide, not a placement test.')}</p>
       <div className="guided-path-progress">
@@ -205,7 +205,7 @@ function GuidedEnglishPath({ owner, onSessionChange }: { owner: string; onSessio
     <h1 className="guided-stage-heading">{t(phaseLabel)}</h1>
     {session.stage === 'preview' ? <section className="english-prompt guided-preview">
       <h2 lang="en">{phrase.en}</h2><p lang="ja">{phrase.ja}</p>
-      <AudioControls key={`preview-${phrase.id}`} text={phrase.en} lang="en" showPractice={false} allowCloud={false} publicText={true}/>
+      <AudioControls key={`preview-${phrase.id}`} text={phrase.en} lang="en" showPractice={false} allowCloud={false} publicText={true} naturalOnly={true}/>
       <p className="english-muted" lang="ja">{phrase.tip}</p>
       <div className="english-example"><p lang="en">{phrase.example}</p><p lang="ja">{phrase.exampleJa}</p></div>
       <button type="button" className="btn btn-primary btn-full" onClick={next}>{t(session.index + 1 === session.queue.length ? 'Start listening' : 'Next phrase')} <ArrowRight size={16}/></button>
@@ -214,14 +214,14 @@ function GuidedEnglishPath({ owner, onSessionChange }: { owner: string; onSessio
       {!answer.correct && answer.value && <p className="english-muted" lang={answer.skill === 'recall' ? 'en' : 'ja'}>{t('Your answer: {answer}', { answer: answer.value })}</p>}
       <h2 lang="en">{phrase.en}</h2><p lang="ja">{phrase.ja}</p>
       <p className="english-muted" lang="ja">{phrase.tip}</p>
-      <AudioControls key={`guided-feedback-${phrase.id}`} text={phrase.en} lang="en" showPractice={false} allowCloud={false} publicText={true}/>
+      <AudioControls key={`guided-feedback-${phrase.id}`} text={phrase.en} lang="en" showPractice={false} allowCloud={false} publicText={true} naturalOnly={true}/>
       <button type="button" className="btn btn-primary btn-full" onClick={next}>{t('Next')} <ArrowRight size={16}/></button>
     </section> : session.stage === 'choice' ? <>
       <section className="english-prompt guided-listening">
         <div className="english-kicker"><Headphones size={16}/>{t('Listen first, then choose the Japanese meaning.')}</div>
         {textFallback && <h2 lang="en">{phrase.en}</h2>}
         <div className="guided-audio-row">
-          <AudioControls key={`listen-${phrase.id}`} text={phrase.en} lang="en" showPractice={false} allowCloud={false} publicText={true} onPlaybackComplete={() => setAudioComplete(true)}/>
+          <AudioControls key={`listen-${phrase.id}`} text={phrase.en} lang="en" showPractice={false} allowCloud={false} publicText={true} naturalOnly={true} onPlaybackComplete={() => setAudioComplete(true)}/>
           <button type="button" className="btn btn-subtle" onClick={() => setTextFallback(true)} disabled={textFallback}>{t('Show text instead')}</button>
         </div>
         {textFallback && <p className="english-muted">{t('Text shown: this counts as reading, not listening.')}</p>}

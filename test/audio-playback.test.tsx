@@ -23,6 +23,17 @@ beforeEach(()=>{
 });
 afterEach(()=>{act(()=>root.unmount());container.remove();vi.useRealTimers();vi.unstubAllGlobals();});
 describe('audio recovery',()=>{
+  it('does not use device or cloud audio when an authored natural-only lesson recording is missing',async()=>{
+    await act(async()=>root.render(<AudioControls text="Unknown authored supplemental test phrase" lang="en" publicText={true} naturalOnly={true} allowCloud={false}/>));
+    expect(btn('Listen').disabled).toBe(true);expect(container.textContent).toContain('Lesson pronunciation is unavailable');
+    await tap('Listen');expect(spoken).toHaveLength(0);expect(btn('Try device voice')).toBeNull();expect(btn('Try browser voice')).toBeNull();expect(fetch).not.toHaveBeenCalled();
+  });
+  it('keeps strict natural lesson playback retryable after a recorded clip error without alternative voices',async()=>{
+    class FailedPlayer {currentTime=0;onended:(()=>void)|null=null;onerror:(()=>void)|null=null;onplaying:(()=>void)|null=null;play=vi.fn().mockRejectedValue(new Error('unavailable'));pause=vi.fn();removeAttribute=vi.fn();constructor(public src:string){}}
+    vi.stubGlobal('Audio',FailedPlayer);
+    await act(async()=>root.render(<AudioControls text="もったいない" lang="ja" publicText={true} naturalOnly={true} allowCloud={false}/>));
+    await tap('Listen');expect(container.textContent).toContain('Selected voice could not play. Tap Listen to retry.');expect(btn('Try device voice')).toBeNull();expect(spoken).toHaveLength(0);expect(btn('Listen').disabled).toBe(false);expect(fetch).not.toHaveBeenCalled();
+  });
   it('lets the browser choose the proper language in a public lesson with an empty voice list',async()=>{
     voices=[];const done=vi.fn();await act(async()=>root.render(<AudioControls text="架空テスト用日本語" lang="ja" allowCloud={false} publicText={true} onPlaybackComplete={done}/>));
     await tap('Listen');expect(spoken[0].lang).toBe('ja-JP');expect(spoken[0].voice).toBeUndefined();expect(spoken[0].volume).toBe(1);

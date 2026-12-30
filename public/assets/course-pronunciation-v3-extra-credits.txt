@@ -1,0 +1,7 @@
+Sumitomo Benkyō supplemental English pronunciation (synthetic reference audio)
+
+English: Kokoro v1.0 Bella af_bella, full-precision ONNX, speed .90, Apache 2.0 weights.
+https://huggingface.co/hexgrad/Kokoro-82M
+https://github.com/thewh1teagle/kokoro-onnx
+24kHz mono MP3, 64kbps, offline model synthesis from original authored public learning material.
+No user card text, external inference, paid API, or live device speech fallback.

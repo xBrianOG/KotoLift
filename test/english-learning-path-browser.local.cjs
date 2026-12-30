@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
     page.on('pageerror', e => errors.push(e.message));
     await page.route('**/*', async route => {
       const url = new URL(route.request().url()), method = route.request().method();
-      if (url.origin === new URL(app).origin) { if (url.pathname.endsWith('.mp3')) return route.fulfill({status:503,body:'fixture unavailable'}); return route.continue(); }
+      if (url.origin === new URL(app).origin) { if (url.pathname.endsWith('/45a60eb3e4100847a500.mp3')) return route.fulfill({status:503,body:'fixture unavailable'}); return route.continue(); }
       if (url.hostname !== 'kotolift.onrender.com') return route.abort();
       const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
       if (method === 'OPTIONS') return route.fulfill({ status: 204, headers });
@@ -59,7 +59,7 @@ const assert = require('node:assert/strict');
     await page.getByRole('heading', { name: '待ち合わせの会話' }).waitFor();
     await page.getByRole('button', { name: 'A1・初級' }).click();
     await page.getByRole('heading', { name: '初対面の会話' }).waitFor();
-    await page.getByText('直近の入力練習で0/50表現が一致').waitFor();
+    await page.getByText('直近の入力練習で0/85表現が一致').waitFor();
     await fit('guided menu', page.getByRole('button', { name: 'レッスンを始める' }));
     await page.screenshot({ path: `/tmp/sumi-guided-menu-${viewport.width}.png`, animations: 'disabled' });
     await page.getByRole('button', { name: 'レッスンを始める' }).click();
@@ -77,21 +77,12 @@ const assert = require('node:assert/strict');
       assert(await option.isDisabled(), 'meaning option must wait for sound or text');
       assert(!await page.getByRole('heading', { name: english[i], exact: true }).isVisible(), 'audio-only question leaked source');
       await page.getByRole('button', { name: '音声を聞く' }).click();
-      await page.getByRole('button',{name:'端末音声を試す'}).waitFor();
-      assert(await option.isDisabled(), 'failed recording must not count as listening');
-      if (i === 1) {
-        await page.evaluate(() => { window.__noVoice = true; window.__failVoice = true; });
-        await page.getByRole('button', { name: '端末音声を試す' }).click();
-        await page.getByText('端末で音声を再生できませんでした。声に出して読む練習はできます。').waitFor();
+      if(i===1){
+        await page.getByText('選択した音声を再生できませんでした。もう一度タップしてください。').waitFor();
+        assert(await option.isDisabled(), 'failed recording must not count as listening');
+        assert.equal(await page.getByRole('button',{name:'端末音声を試す'}).count(),0);
         await page.getByRole('button', { name: '文字で確認する' }).click();
         await page.getByText('文字を表示したため、聞き取りではなく読解として記録します。').waitFor();
-        await page.evaluate(() => { window.__noVoice = false; window.__failVoice = false; });
-      } else {
-        if (i === 2) await page.evaluate(() => { window.__noVoice = true; });
-        const before = await page.evaluate(() => window.__voiceCalls.length);
-        await page.getByRole('button', { name: '端末音声を試す' }).click();
-        await page.waitForFunction(count => window.__voiceCalls.length === count + 1, before);
-        if (i === 2) await page.evaluate(() => { window.__noVoice = false; });
       }
       await option.click();
       await page.getByText('正解！', { exact: true }).waitFor();
@@ -99,7 +90,7 @@ const assert = require('node:assert/strict');
       await fit('choice feedback ' + i, next);
       await next.click();
     }
-    assert.equal(await page.evaluate(() => window.__voiceCalls.length), 5, 'only explicit audio clicks, including one failed device attempt');
+    assert.equal(await page.evaluate(() => window.__voiceCalls.length), 0, 'no device voice fallback');
     await page.getByRole('heading', { name: '思い出して入力' }).waitFor();
     for (let i = 0; i < english.length; i++) {
       await page.getByRole('heading', { name: japanese[i], exact: true }).waitFor();
@@ -126,7 +117,7 @@ const assert = require('node:assert/strict');
     await page.getByRole('button', { name: '苦手な1表現を復習' }).waitFor();
     await page.reload();
     await open();
-    await page.getByText('直近の入力練習で4/50表現が一致').waitFor();
+    await page.getByText('直近の入力練習で4/85表現が一致').waitFor();
     await page.getByText('学習完了：1回').waitFor();
     await page.getByRole('button', { name: '苦手な1表現を復習' }).click();
     await page.getByRole('heading', { name: '日本出身です。', exact: true }).waitFor();
@@ -137,7 +128,7 @@ const assert = require('node:assert/strict');
     await page.getByText('入力練習：1/1問').waitFor();
     await page.getByRole('button', { name: 'ステップ学習に戻る' }).click();
     await page.getByRole('heading', { name: 'お出かけ英会話' }).waitFor();
-    await page.getByText('直近の入力練習で5/50表現が一致').waitFor();
+    await page.getByText('直近の入力練習で5/85表現が一致').waitFor();
     await page.getByRole('button', { name: '英語に切り替える' }).click();
     await page.getByRole('heading', { name: 'Guided English path' }).waitFor();
     await page.getByRole('button', { name: 'A2 · Elementary' }).click();
@@ -178,7 +169,7 @@ const assert = require('node:assert/strict');
     for(let i=0;i<5;i++){
       const opt=page.getByRole('button',{name:newJapanese[i],exact:true});
       assert(await opt.isDisabled());
-      await page.getByRole('button',{name:'音声を聞く'}).click();await page.getByRole('button',{name:'端末音声を試す'}).click();await opt.click();
+      await page.getByRole('button',{name:'音声を聞く'}).click();await opt.click();
       await page.getByText('正解！',{exact:true}).waitFor();
       await page.getByRole('button',{name:'次へ',exact:true}).click();
     }
@@ -191,7 +182,18 @@ const assert = require('node:assert/strict');
     await page.getByText('聞き取り：5/5問').waitFor();
     await page.getByText('入力練習：5/5問').waitFor();
     await page.getByRole('button',{name:'ステップ学習に戻る'}).click();
-    await page.getByText('直近の入力練習で10/50表現が一致').waitFor();
+    await page.getByText('直近の入力練習で10/85表現が一致').waitFor();
+    await page.getByRole('button',{name:'B1・中級'}).click();
+    await page.getByRole('heading',{name:'気持ちの意図を正確に伝える'}).waitFor();
+    await page.getByRole('button',{name:'レッスンを始める'}).click();
+    await page.getByRole('heading',{name:'I didn’t mean to upset you.',exact:true}).waitFor();
+    await page.getByText('mean to + 動詞は意図する。mean -ing は「〜することを意味する」。didn’t mean は過去の意図の否定。').waitFor();
+    await page.locator('main').evaluate(el=>el.scrollBy(0,el.scrollHeight));
+    await fit('new B1 first preview (after scroll on shortest viewport)',page.getByRole('button',{name:'次のフレーズ'}));
+    await page.screenshot({path:`/tmp/sumi-guided-b1-${viewport.width}.png`,animations:'disabled'});
+    await page.getByRole('button',{name:'ステップ学習に戻る'}).click();
+    await page.reload();await open();
+    await page.getByRole('heading',{name:'気持ちの意図を正確に伝える'}).waitFor();
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('english-phrase-practice:v1:guided-fixture:recognize'))['daily-1'].attempts), 7);
     assert.deepEqual(errors, []);
     assert(!external.some(p => /tts|explain/.test(p)), 'paid provider was called');

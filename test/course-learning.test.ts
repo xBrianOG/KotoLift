@@ -15,13 +15,13 @@ const owner='alice',pair={native:'ja',target:'en'} as const,otherPair={native:'e
 beforeEach(()=>{localStorage.clear();localStorage.setItem('auth.user',JSON.stringify({id:owner,name:'Learner'}));});
 describe('original scoped curriculum',()=>{
   it('only offers relevant Japanese-to-English pilots, with honest material counts',()=>{
-    expect(coursesFor(pair).map(c=>[c.id,c.total])).toEqual([['daily',20],['work-vocabulary',200],['reading',22],['listening',10]]);
+    expect(coursesFor(pair).map(c=>[c.id,c.total])).toEqual([['daily',42],['everyday-vocabulary',216],['work-vocabulary',200],['reading',36],['listening',10]]);
     for(const native of ['ja','en','es'] as const)for(const target of ['ja','en','es'] as const)if(native!==target&&!(native==='ja'&&target==='en'))expect(coursesFor({native,target}).map(c=>c.id)).toEqual(native==='en'&&target==='ja'?['daily','japanese-foundations']:['daily']);
     for(const lesson of workVocabulary)for(const q of lesson.items){
       expect(new Set(q.options).size).toBe(4);expect(q.options).toContain(q.meaning);expect(q.exampleJa).toMatch(/[ぁ-んァ-ン一-龯]/);expect(q.example.toLowerCase()).toContain(q.word.toLowerCase());
     }
     for(const lesson of readingLessons){
-      expect(lesson.questions).toHaveLength(lesson.skill==='grammar'?4:3);
+      expect(lesson.questions).toHaveLength(lesson.skill==='grammar'&&!lesson.passageJa?4:3);
       for(const q of lesson.questions){expect(new Set(q.options).size).toBe(4);expect(q.options).toContain(q.answer);expect(q.explanationJa).toMatch(/[ぁ-んァ-ン一-龯]/);}
     }
   });
@@ -31,7 +31,7 @@ describe('original scoped curriculum',()=>{
     expect(new Set(words.map(q=>q.id)).size).toBe(200);
     expect(new Set(words.map(q=>q.word)).size).toBe(200);
     expect(new Set(questions.map(q=>q.id)).size).toBe(questions.length);
-    expect(readingLessons.filter(l=>l.skill==='grammar')).toHaveLength(8);
+    expect(readingLessons.filter(l=>l.skill==='grammar')).toHaveLength(22);
     expect(readingLessons.filter(l=>l.skill!=='grammar')).toHaveLength(14);
     const packed=new Set<string>();
     for(const [pack,entries] of Object.entries(packManifest)){
@@ -48,7 +48,7 @@ describe('original scoped curriculum',()=>{
     let p=emptyPathProgress();for(const phrase of englishLearningPath[0].phrases)p=recordPathAnswer(p,phrase.id,'recall',true);
     localStorage.setItem(pathProgressKey(owner),JSON.stringify(p));
     const result=courseSnapshot(owner,pair,'daily');
-    expect(result.completed).toBe(1);expect(result.total).toBe(20);expect(result.nextTitle).toBe('Out and about');
+    expect(result.completed).toBe(1);expect(result.total).toBe(42);expect(result.nextTitle).toBe('Out and about');
     expect(courseSnapshot('other-user',pair,'daily').completed).toBe(0);
     expect(courseSnapshot(owner,otherPair,'daily').total).toBe(3);
   });
@@ -89,9 +89,9 @@ describe('original scoped curriculum',()=>{
     const qs=readingLessons[0].questions;
     for(const q of qs.slice(0,2))recordCourseAnswer(owner,'reading',q.id,true);
     recordCourseAnswer(owner,'reading',qs[2].id,false);
-    expect(courseSnapshot(owner,pair,'reading')).toMatchObject({completed:0,total:22,weak:1});
+    expect(courseSnapshot(owner,pair,'reading')).toMatchObject({completed:0,total:36,weak:1});
     recordCourseAnswer(owner,'reading',qs[2].id,true);
-    expect(courseSnapshot(owner,pair,'reading')).toMatchObject({completed:1,total:22,weak:0});
+    expect(courseSnapshot(owner,pair,'reading')).toMatchObject({completed:1,total:36,weak:0});
     localStorage.setItem(courseProgressKey(owner,'reading'),'{broken}');
     expect(readCourseProgress(owner,'reading')).toEqual({});
   });

@@ -207,3 +207,5 @@
 .listening-player .course-audio-credit{justify-self:end;font-size:10px}
 .listening-read-fallback{font-size:12px;text-align:left;justify-self:start;margin-top:-3px}
 @media(max-width:360px){.listening-player{padding:9px;gap:6px}.listening-player-top{gap:9px}.listening-copy strong{font-size:14px}.listening-copy .learn-muted{font-size:11px}}
+
+.grammar-explanation{border-radius:11px;background:var(--learn-paper,#fffcf8);border:1px solid var(--learn-peach-line,#f1d8c5);padding:11px 12px;color:var(--learn-ink,#17233a)}.grammar-explanation summary{font-weight:700;font-size:13px;color:var(--learn-accent,#c74e18);cursor:pointer}.grammar-explanation p{margin:8px 0 0;font-size:14px;line-height:1.75;overflow-wrap:anywhere}

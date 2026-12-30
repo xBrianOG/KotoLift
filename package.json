@@ -4,9 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/extract-pronunciation-bank.cjs && node scripts/extract-course-pronunciation.cjs && node scripts/extract-course-pronunciation-bank.cjs && node scripts/extract-english-wave2-audio.cjs",
+    "predev": "node scripts/extract-pronunciation-bank.cjs && node scripts/extract-course-pronunciation.cjs && node scripts/extract-course-pronunciation-bank.cjs && node scripts/extract-english-wave2-audio.cjs && node scripts/extract-english-extra-pronunciation.cjs",
     "dev": "concurrently \"vite\" \"cd server && npm run dev\"",
-    "prebuild": "node scripts/extract-pronunciation-bank.cjs && node scripts/extract-course-pronunciation.cjs && node scripts/extract-course-pronunciation-bank.cjs && node scripts/extract-english-wave2-audio.cjs",
+    "prebuild": "node scripts/extract-pronunciation-bank.cjs && node scripts/extract-course-pronunciation.cjs && node scripts/extract-course-pronunciation-bank.cjs && node scripts/extract-english-wave2-audio.cjs && node scripts/extract-english-extra-pronunciation.cjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
