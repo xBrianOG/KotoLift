@@ -21,6 +21,8 @@ import categoriesRouter from "./routes/categories.js";
 import progressRouter from "./routes/progress.js";
 import flashcardsRouter from "./routes/flashcards.js";
 import studyRouter from "./routes/study.js";
+import pronunciationRouter from './routes/pronunciation.js';
+import { wakePronunciationWorker } from './services/pronunciationWorker.js';
 import ttsRouter from "./routes/tts.js";
 import regenerateExamplesRouter from "./routes/regenerateExamples.js";
 import cors from "cors";
@@ -72,6 +74,7 @@ app.use("/api/assessment", assessmentRouter);
 app.use("/api/categories", categoriesRouter);
 app.use("/api/progress", progressRouter);
 app.use("/api/flashcards", flashcardsRouter);
+app.use("/api/pronunciation", pronunciationRouter);
 app.use("/api/tts", ttsRouter);
 app.use("/api/study", studyRouter);
 app.use("/api/regenerate-examples", regenerateExamplesRouter);
@@ -87,6 +90,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.listen(Number(PORT), '0.0.0.0', () => {
+  wakePronunciationWorker();
   console.log(`🚀 Server running on http://localhost:${PORT}`);
   console.log(`📹 Video analysis: POST /api/video/analyze`);
   console.log(`🔐 Auth: POST /api/auth/apple`);

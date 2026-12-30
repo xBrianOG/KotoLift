@@ -55,6 +55,8 @@ beforeAll(async()=>{
   await db.exec(await readFile(new URL('../migrations/005_study_sync.sql',import.meta.url),'utf8'));
   await db.exec(`INSERT INTO study_preferences VALUES ('${A}','nativeLang','"en"',1),('${A}','secondaryLang','"ja"',1),('${B}','nativeLang','"ja"',1),('${B}','secondaryLang','"en"',1),('${C}','nativeLang','"es"',1),('${C}','secondaryLang','"en"',1);`);
   await db.exec(await readFile(new URL('../migrations/006_chatgpt_plugin.sql',import.meta.url),'utf8'));
+  await db.exec(`CREATE SCHEMA storage; CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]); CREATE TABLE storage.objects(id uuid DEFAULT gen_random_uuid(),bucket_id text,name text); ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;`);
+  await db.exec(await readFile(new URL('../migrations/007_pronunciation_cache.sql',import.meta.url),'utf8'));
   setAccountStoreForTests(storeAdapter() as any);
   const app=express();server=await new Promise(resolve=>{const listening=app.listen(0,'127.0.0.1',()=>resolve(listening));});base=`http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   config={issuer:new URL(base+'/'),resource:new URL(base+'/mcp'),app:new URL('https://fixture-app.invalid/'),client:{client_id:CHATGPT_CLIENT_ID,client_secret:clientSecret,redirect_uris:[registeredRedirect],client_name:'ChatGPT',token_endpoint_auth_method:'client_secret_post',grant_types:['authorization_code','refresh_token'],response_types:['code']}};
@@ -99,6 +101,9 @@ describe('direct ChatGPT plugin with real isolated database and official MCP cli
       expect(saveCardSchema.safeParse({request_id:'empty',en:'only one'}).success).toBe(false);
       expect((await db.query("SELECT user_id,source_lang,notes FROM user_flashcards WHERE ja='猫' ORDER BY user_id")).rows).toEqual([{user_id:A,source_lang:'ja',notes:'fixture explanation'},{user_id:B,source_lang:'en',notes:'fixture explanation'}]);
       expect((await db.query("SELECT count(*)::int AS n FROM user_flashcards WHERE id='existing-b'")).rows).toEqual([{n:1}]);
+      // Plugin card insertion remains unchanged but the DB trigger queues one
+      // recording for each language and owner; idempotent replays add no jobs.
+      expect((await db.query("SELECT owner_id,language,phrase FROM card_pronunciation_jobs WHERE phrase IN ('猫','cat') ORDER BY owner_id,language")).rows).toEqual([{owner_id:A,language:'en',phrase:'cat'},{owner_id:A,language:'ja',phrase:'猫'},{owner_id:B,language:'en',phrase:'cat'},{owner_id:B,language:'ja',phrase:'猫'}]);
     }finally{await a.close();await b.close();}
   });
   it('returns account-specific languages and aggregate progress without individual card data',async()=>{

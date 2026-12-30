@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { getAccountStore } from '../services/accountStore.js';
+import { wakePronunciationWorker } from '../services/pronunciationWorker.js';
 import { requireSession, authenticatedUserId } from '../services/sessionAuth.js';
 
 const router = Router();
@@ -165,6 +166,7 @@ router.post('/', async (req, res) => {
 
     if (error) throw error;
     res.json({ flashcard: data });
+    wakePronunciationWorker();
   } catch (err: any) {
     console.error('Flashcard create error:', err);
     res.status(500).json({ error: 'Failed to create flashcard' });
@@ -224,6 +226,7 @@ router.put('/:id', async (req, res) => {
     if (error) throw error;
     if (!data) return res.status(404).json({ error: 'Card not found' });
     res.json({ flashcard: data });
+    wakePronunciationWorker();
   } catch (err: any) {
     console.error('Flashcard update error:', err);
     res.status(500).json({ error: 'Failed to update flashcard' });
@@ -247,6 +250,7 @@ router.delete('/:id', async (req, res) => {
     if (error) throw error;
     if (!data) return res.status(404).json({ error: 'Card not found' });
     res.json({ success: true });
+    wakePronunciationWorker();
   } catch (err: any) {
     console.error('Flashcard delete error:', err);
     res.status(500).json({ error: 'Failed to delete flashcard' });

@@ -7,6 +7,7 @@ import { ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { toJsonSchemaCompat } from '@modelcontextprotocol/sdk/server/zod-json-schema-compat.js';
 import { ServerError } from '@modelcontextprotocol/sdk/server/auth/errors.js';
 import { mcpAuthRouter, getOAuthProtectedResourceMetadataUrl } from '@modelcontextprotocol/sdk/server/auth/router.js';
+import { wakePronunciationWorker } from '../services/pronunciationWorker.js';
 import { getAccountStore } from '../services/accountStore.js';
 import { requireSession, authenticatedUserId } from '../services/sessionAuth.js';
 import { ChatgptOAuthProvider, hashCredential } from './chatgptOAuth.js';
@@ -51,6 +52,7 @@ export function createChatgptMcpServer(config:ChatgptConfig, accessToken:string)
       if(data.status==='request_conflict')return {isError:true,content:[{type:'text',text:'That save identifier belongs to a different card. Ask the learner before starting a new save.'}]};
       if(data.status==='rate_limited')return {isError:true,content:[{type:'text',text:'Too many saves this hour. Please try later.'}]};
       if(!['saved','already_saved'].includes(data.status)||!languages.includes(data.front_language))throw new Error('Save not confirmed');
+      if(data.status==='saved')wakePronunciationWorker();
       const result={status:data.status,front_language:data.front_language,ja:card.ja,en:card.en,es:card.es,message:data.status==='saved'?'Saved to My Cards.':'Already in My Cards. No duplicate was created.'};
       return {structuredContent:result,content:[{type:'text',text:JSON.stringify(result)}]};
     }catch{return {isError:true,content:[{type:'text',text:'Could not confirm the save. Retry only with the same request ID and unchanged card content.'}]};}

@@ -117,6 +117,7 @@ export function DrillScreen({ cards: initialCards, onAddCard, onBack, backLabel 
             </p>
             <div style={{ display: 'flex', justifyContent: 'center', marginTop: 'var(--space-md)' }}>
               <AudioControls
+                  cardId={currentCard.id}
                 text={ttsText}
                 lang={ttsLang}
                 showPractice={true}

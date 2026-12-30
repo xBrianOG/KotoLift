@@ -117,6 +117,7 @@ export function AddCardScreen({ onSave, onImportDraft, importedDraft, expectedOw
         </div>
         {error&&<p role="alert" style={{color:'var(--danger)',fontSize:'var(--font-sm)'}}>{t(error,{language:t(LANGS[sourceLang].label)})}</p>}
         <button type="submit" className="btn btn-primary btn-full" disabled={saving} aria-busy={saving}>{t(saving?'Saving...':importedDraft?'Confirm and save card':'Save Card')}</button>
+        <p className="text-secondary text-sm" style={{textAlign:'center'}}>{t('English and Japanese pronunciation is prepared after saving. You can study while it is being generated.')}</p>
         {importedDraft ? <button type="button" className="btn btn-secondary btn-full" disabled={saving} onClick={onDismissDraft}>{t('Discard draft')}</button> : <>
           <button type="button" className="btn btn-secondary btn-full" disabled aria-disabled="true" aria-describedby="video-import-unavailable" style={{opacity:0.65,cursor:'not-allowed'}}>{t('Import from video — Coming soon')}</button>
           <p id="video-import-unavailable" className="text-secondary text-sm" style={{textAlign:'center'}}>{t('Video import is temporarily unavailable. Manual flashcards still work.')}</p>

@@ -583,6 +583,7 @@ export const ReviewScreen: React.FC<{ onExplain?: (card: Card) => void; onNaviga
                 justifyContent: 'center'
               }}>
                 <AudioControls
+                  cardId={currentCard.card.id}
                   text={answerText}
                   lang={answerLang === 'en' ? 'en' : answerLang === 'es' ? 'es' : 'ja'}
                   showPractice={practiceMode}
