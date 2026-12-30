@@ -22,6 +22,9 @@ declare global {
 // has hundreds of methods; we only use a handful.
 export interface YTPlayer {
   playVideo: () => void;
+  mute?: () => void;
+  unMute?: () => void;
+  isMuted?: () => boolean;
   pauseVideo: () => void;
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   getCurrentTime: () => number;
@@ -55,6 +58,7 @@ interface YTPlayerOptions {
     onReady?: (event: { target: YTPlayer }) => void;
     onStateChange?: (event: { data: number; target: YTPlayer }) => void;
     onError?: (event: { data: number }) => void;
+    onAutoplayBlocked?: (event: { target: YTPlayer }) => void;
   };
 }
 

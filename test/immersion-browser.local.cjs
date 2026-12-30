@@ -27,6 +27,10 @@ const assert=require('node:assert/strict');
   if(target==='en'){
    await page.locator('.immersion-nav button').nth(1).click();await page.locator('.immersion-search input').fill('Getting around');await page.locator('.immersion-clip-row').click();
   }
+  assert.equal(await page.locator('video.immersion-video,.immersion-youtube iframe').count(),0);
+  await page.locator('.immersion-start-gate button').click();
+  await page.locator('video.immersion-video').waitFor();
+  await page.waitForFunction(()=>document.querySelector('video.immersion-video').currentTime>.15);
   if(target==='ja'){
    const viewport=page.locator('.immersion-feed');const first=await page.locator('.immersion-clip h2').innerText(),box=await viewport.boundingBox();const cdp=await context.newCDPSession(page);
    // Real touch drag with snap; only one video can be mounted.
@@ -36,7 +40,8 @@ const assert=require('node:assert/strict');
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    await page.waitForFunction(title=>document.querySelector('.immersion-clip h2')?.textContent!==title&&document.querySelectorAll('.immersion-slide .immersion-clip').length===1,first,{timeout:8000});
    await page.locator('.immersion-clip-pager button').first().click();await page.waitForFunction(title=>document.querySelector('.immersion-clip h2')?.textContent===title,first);
-   assert.equal(await page.locator('video.immersion-video').count(),1);
+   assert.equal(await page.locator('video.immersion-video').count(),1);assert.equal(await page.locator('.immersion-start-gate').count(),0);
+   await page.waitForFunction(()=>document.querySelector('video.immersion-video').currentTime>.15);
    await page.locator('.immersion-caption-controls button').nth(1).click();await page.locator('.immersion-word ruby rt').first().waitFor({timeout:10000});
    assert.match(await page.locator('.immersion-word ruby rt').first().innerText(),/^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u);
    await page.locator('.immersion-caption-controls button').nth(1).click();console.log('PASS real vertical touch swipe, one mounted player, contextual kana furigana');
@@ -57,7 +62,7 @@ const assert=require('node:assert/strict');
   assert.equal(writes,1);assert.equal(cards[0].source_lang,target);assert.equal(cards[0].tags[0],'immersion');assert.match(cards[0].notes,/Immersion clip:/);assert.match(cards[0].notes,/Context:/);
   await page.locator('.immersion-word-header button').click();
   await page.locator('.bottom-tab').getByRole('button',{name:ui==='ja'?'マイカード':'My Cards',exact:true}).click();
-  await page.locator('.immersion-card-replay').first().click();await page.locator('video.immersion-video').waitFor();
+  await page.locator('.immersion-card-replay').first().click();if(await page.locator('.immersion-start-gate button').count())await page.locator('.immersion-start-gate button').click();await page.locator('video.immersion-video').waitFor();
   await page.waitForFunction(()=>document.querySelector('video').readyState>=1);
   // Explore search and absence of horizontal overflow on the smallest viewport.
   await page.locator('.immersion-nav button').nth(1).click();await page.locator('.immersion-search input').fill(target==='ja'?'日本':'station');assert(await page.locator('.immersion-clip-row').count()>0);
@@ -68,7 +73,7 @@ const assert=require('node:assert/strict');
    const files=page.locator('.immersion-import input[type=file]');await files.nth(0).setInputFiles('public/assets/immersion/ja-introductions.mp4');
    await files.nth(1).setInputFiles({name:'ja.srt',mimeType:'text/plain',buffer:Buffer.from('1\n00:00:00,000 --> 00:00:02,000\nはじめまして。')});
    await files.nth(2).setInputFiles({name:'en.vtt',mimeType:'text/vtt',buffer:Buffer.from('WEBVTT\n\n00:00.000 --> 00:02.000\nNice to meet you.')});
-   await page.locator('.immersion-consent input').check();await page.locator('.immersion-import button[type=submit]').click();await page.locator('video.immersion-video').waitFor();
+   await page.locator('.immersion-consent input').check();await page.locator('.immersion-import button[type=submit]').click();if(await page.locator('.immersion-start-gate button').count())await page.locator('.immersion-start-gate button').click();await page.locator('video.immersion-video').waitFor();
    assert.match(await page.locator('video').getAttribute('src'),/^blob:/);await page.locator('video').evaluate(async v=>await v.play());await page.waitForFunction(()=>document.querySelector('video').currentTime>.2);assert.match(await page.locator('.immersion-transcript').innerText(),/Nice to meet you/);
    console.log('PASS local authorized SRT and VTT import, no external request');
   }
