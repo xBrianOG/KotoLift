@@ -5,6 +5,7 @@ import os
 import threading
 import unicodedata
 from .audio import InvalidText
+from .diagnostics import phase
 
 MAX_TEXT_CHARS = 240
 MAX_BODY_BYTES = 4096
@@ -73,8 +74,10 @@ def make_app(language, create_engine):
             return fail("503 Service Unavailable", "generator_busy", (("Retry-After", "10"),))
         try:
             if engine is None:
-                engine = create_engine()
-            audio = engine.render(text)
+                with phase(language + "_init"):
+                    engine = create_engine()
+            with phase(language + "_render"):
+                audio = engine.render(text)
             return response(start_response, "200 OK", audio, "audio/mpeg",
                             (("X-Pronunciation-Voice", SUPPORTED[language]),))
         except InvalidText:

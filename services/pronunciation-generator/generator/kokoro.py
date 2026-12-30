@@ -3,6 +3,7 @@ import os
 import re
 from .assets import prepare_kokoro
 from .audio import RATE, MAX_SECONDS, InvalidText, encode_pcm
+from .diagnostics import phase
 
 VOICE = "kokoro-bella-v3"
 MAX_CHUNK_TOKENS = 100
@@ -14,19 +15,21 @@ class Bella:
         os.environ["OPENBLAS_NUM_THREADS"] = "1"
         os.environ["OMP_NUM_THREADS"] = "1"
         os.environ["MKL_NUM_THREADS"] = "1"
-        import onnxruntime as rt
-        from kokoro_onnx import Kokoro
-        model, voices = prepare_kokoro()
+        with phase("kokoro_import"):
+            import onnxruntime as rt
+            from kokoro_onnx import Kokoro
+        with phase("kokoro_prepare"):
+            model, voices = prepare_kokoro()
         opts = rt.SessionOptions()
         opts.intra_op_num_threads = 1
         opts.inter_op_num_threads = 1
         opts.enable_cpu_mem_arena = False
         opts.enable_mem_pattern = False
         opts.log_severity_level = 3
-        self.model = Kokoro.from_session(
-            rt.InferenceSession(str(model), sess_options=opts, providers=["CPUExecutionProvider"]),
-            str(voices),
-        )
+        with phase("kokoro_create_session"):
+            session = rt.InferenceSession(str(model), sess_options=opts, providers=["CPUExecutionProvider"])
+        with phase("kokoro_create_tokenizer"):
+            self.model = Kokoro.from_session(session, str(voices))
         inputs = {i.name: i.type for i in self.model.sess.get_inputs()}
         if inputs != {"input_ids": "tensor(int64)", "style": "tensor(float)", "speed": "tensor(float)"}:
             raise RuntimeError("unexpected Kokoro model inputs")
@@ -96,4 +99,5 @@ class Bella:
             samples.append(audio)
         merged = np.concatenate(samples) if len(samples) > 1 else samples[0]
         pcm = np.clip(merged * 32767, -32768, 32767).astype("<i2").tobytes()
-        return encode_pcm(pcm, artist="Kokoro / Bella")
+        with phase("mp3_encode"):
+            return encode_pcm(pcm, artist="Kokoro / Bella")

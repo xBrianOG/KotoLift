@@ -11,6 +11,7 @@ import time
 import urllib.parse
 import urllib.request
 import zipfile
+from .diagnostics import phase
 
 NEMO = (
     "https://github.com/VOICEVOX/voicevox_nemo_engine/releases/download/0.26.0/voicevox_engine-linux-cpu-x64-0.26.0.vvpp",
@@ -79,7 +80,9 @@ def download(spec, destination, deadline):
             raise ModelUnavailable("model download deadline")
         h = hashlib.sha256()
         total = 0
-        with opener.open(request, timeout=min(20, remaining)) as source, part.open("xb") as target:
+        with phase("artifact_open"):
+            source = opener.open(request, timeout=min(20, remaining))
+        with source, part.open("xb") as target, phase("artifact_copy"):
             # Even without Content-Length, the read loop enforces the exact bound.
             if source.headers.get("Content-Length", str(size)) != str(size):
                 raise ModelUnavailable("unexpected model artifact size")
@@ -91,9 +94,11 @@ def download(spec, destination, deadline):
                     raise ModelUnavailable("model artifact too large")
                 h.update(chunk)
                 target.write(chunk)
-        if total != size or h.hexdigest() != expected_hash:
-            raise ModelUnavailable("model artifact verification failed")
-        os.replace(part, destination)
+        with phase("artifact_verify"):
+            if total != size or h.hexdigest() != expected_hash:
+                raise ModelUnavailable("model artifact verification failed")
+        with phase("artifact_publish"):
+            os.replace(part, destination)
     except Exception as exc:
         # Keep internal error details (URLs, traces) out of endpoint responses.
         if part.exists():
@@ -152,7 +157,8 @@ def prepare_nemo():
             if not verified_file(archive, NEMO):
                 download(NEMO, archive, time.monotonic() + 85)
             temporary.mkdir(mode=0o700)
-            extract_nemo(archive, temporary)
+            with phase("nemo_archive_extract"):
+                extract_nemo(archive, temporary)
             (temporary / ".verified").write_text(NEMO[2])
             os.replace(temporary, target)
             return target

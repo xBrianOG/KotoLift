@@ -4,6 +4,7 @@ import json
 import os
 from .assets import prepare_nemo, DICT
 from .audio import InvalidText, encode_pcm, read_pcm
+from .diagnostics import phase
 
 STYLE_ID = 10001
 VOICE = "voicevox-nemo-male1-v3"
@@ -36,26 +37,32 @@ class Nemo:
     def __init__(self):
         # Do not let native engine debug/error logs print card contents.
         os.environ["RUST_LOG"] = "off"
-        root = prepare_nemo()
-        self.lib = C.CDLL(str(root / "libvoicevox_core.so"))
-        if self.fn("get_version", [], S)() != b"0.17.0":
-            raise RuntimeError("unexpected VOICEVOX core version")
+        with phase("nemo_prepare"):
+            root = prepare_nemo()
+        with phase("nemo_load_library"):
+            self.lib = C.CDLL(str(root / "libvoicevox_core.so"))
+            if self.fn("get_version", [], S)() != b"0.17.0":
+                raise RuntimeError("unexpected VOICEVOX core version")
         ort, jtalk, self._synth, model = P(), P(), P(), P()
         opts = self.fn("make_default_load_onnxruntime_options", [], OrtOptions)()
         opts.filename = os.fsencode(root / "libvoicevox_onnxruntime.so")
-        self.call("onnxruntime_load_once", [OrtOptions, Pp], opts, C.byref(ort))
-        self.call("open_jtalk_rc_new", [S, Pp], os.fsencode(root / DICT), C.byref(jtalk))
+        with phase("nemo_load_ort"):
+            self.call("onnxruntime_load_once", [OrtOptions, Pp], opts, C.byref(ort))
+        with phase("nemo_open_jtalk"):
+            self.call("open_jtalk_rc_new", [S, Pp], os.fsencode(root / DICT), C.byref(jtalk))
         try:
             opts = self.fn("make_default_initialize_options", [], InitOptions)()
             opts.acceleration_mode = 1  # CPU
             opts.cpu_num_threads = 1
-            self.call("synthesizer_new", [P, P, InitOptions, Pp], ort, jtalk, opts, C.byref(self._synth))
+            with phase("nemo_create_synth"):
+                self.call("synthesizer_new", [P, P, InitOptions, Pp], ort, jtalk, opts, C.byref(self._synth))
         finally:
             self.fn("open_jtalk_rc_delete", [P], None)(jtalk)
         try:
-            self.call("voice_model_file_open", [S, Pp], os.fsencode(root / "model/n0.vvm"), C.byref(model))
-            opts = self.fn("make_default_load_voice_model_options", [], ModelOptions)()
-            self.call("synthesizer_load_voice_model", [P, P, ModelOptions], self._synth, model, opts)
+            with phase("nemo_load_model"):
+                self.call("voice_model_file_open", [S, Pp], os.fsencode(root / "model/n0.vvm"), C.byref(model))
+                opts = self.fn("make_default_load_voice_model_options", [], ModelOptions)()
+                self.call("synthesizer_load_voice_model", [P, P, ModelOptions], self._synth, model, opts)
         except Exception:
             self.fn("synthesizer_delete", [P], None)(self._synth)
             self._synth = P()
@@ -101,7 +108,8 @@ class Nemo:
             pcm = read_pcm(C.string_at(wav, n.value))
         finally:
             self.fn("wav_free", [P], None)(wav)
-        return encode_pcm(pcm, artist="VOICEVOX Nemo")
+        with phase("mp3_encode"):
+            return encode_pcm(pcm, artist="VOICEVOX Nemo")
 
     def close(self):
         if self._synth:

@@ -11,5 +11,6 @@
       "maxDuration": 180,
       "excludeFiles": "{tests/**,**/__pycache__/**}"
     }
-  }
+  },
+  "outputDirectory": "public"
 }
