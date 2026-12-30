@@ -1,5 +1,6 @@
 import practice from './immersionPractice.json';
 import moreClips from './immersionMore.json';
+import entertainmentClips from './immersionEntertainment.json';
 import type {Cue} from '../services/immersion';
 import type {DailyLanguage} from './dailyPhrases';
 import type {MediaSource} from '../components/ImmersionPlayer';
@@ -33,8 +34,10 @@ const authenticClips:ImmersionClip[]=[
   [113460,118020,'通訳チャンネルについては画面に出ていると思うんですけれども。','Regarding interpretation channels, I believe they appear on your screen.'],[118020,122399,'リスニングというツールバーの中の右の端に日本語というのがあります。','In the toolbar called “Listening”, on the far right you will see “Japanese”.'],[122399,128700,'それからその左側に英語というものがありますのでそれを切り替えますと、','And on the left there is English; when you switch it,'],[128700,132360,'チャンネルが変わります。','the channel changes.']])},
 ];
 
-// Original practice recordings supplement authentic clips at beginner and intermediate levels.
-export const immersionClips:ImmersionClip[]=[...authenticClips,...(moreClips as ImmersionClip[]),...(practice as ImmersionClip[])];
+// The original catalogue is retained for existing saved-card context, not discovery.
+// Brian requested a fresh entertainment-first catalogue, without the repetitive lessons.
+export const legacyImmersionClips:ImmersionClip[]=[...authenticClips,...(moreClips as ImmersionClip[]),...(practice as ImmersionClip[])];
+export const immersionClips:ImmersionClip[]=[...legacyImmersionClips.map(clip=>({...clip,archived:true})),...(entertainmentClips as ImmersionClip[])];
 
 
 // Keep recommended clips varied as the library grows. Local, authentic excerpts

@@ -136,3 +136,6 @@
 .immersion-future-topics summary{cursor:pointer;font-weight:650;padding:4px 0}
 .immersion-future-topics .immersion-interest-options{margin-top:7px}
 .immersion-future-topics button:disabled{opacity:.6;cursor:default;border-style:dashed}
+
+.immersion-preferences-button[aria-pressed=true]{color:#b7efac!important;background:#355441!important;border-radius:10px}
+.immersion-preferences-panel .immersion-selection-count{font-weight:750;color:#286142;background:#e6f4dd;border-radius:10px;padding:8px 10px}

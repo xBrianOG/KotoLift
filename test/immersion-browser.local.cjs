@@ -25,6 +25,41 @@ const assert=require('node:assert/strict');
   await page.goto('http://127.0.0.1:4191/');await page.locator('.daily-goal').waitFor({timeout:20000});
   await page.locator('.bottom-tab').getByRole('button',{name:ui==='ja'?'学習':'Study',exact:true}).click();
   await page.locator('.study-choice--immersion').click();await page.locator('.immersion-screen').waitFor();
+  // A fresh entertainment catalogue may deliberately be empty while clips are
+  // verified. Exercise the real empty experience and saved legacy references.
+  if(await page.locator('.immersion-empty').count()){
+   const settings=page.locator('.immersion-preferences-dialog');await settings.waitFor({state:'visible'});
+   const topic=target==='ja'?'Anime':'VTubers';
+   await settings.locator('.immersion-interest-options button').filter({hasText:target==='ja'?'Anime':'VTuber'}).click();
+   assert.match(await settings.locator('.immersion-selection-count').innerText(),/0/);
+   await settings.locator('.immersion-preferences-actions .btn-primary').click();
+   assert.equal(await page.locator('.immersion-slide').count(),0);
+   assert.equal(await page.locator('.immersion-preferences-button').first().getAttribute('aria-pressed'),'true');
+   const key='sumitomo.immersion.preferences.v1:'+owner+':'+native+':'+target;
+   assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).interests,key),[topic]);
+   await page.locator('.immersion-nav button').nth(1).click();assert.equal(await page.locator('.immersion-slide').count(),0);
+   assert.equal(externalRequests,0);
+   // A saved card can still open its archived source, but that video never
+   // leaks into discovery or a subsequent explicit category filter.
+   const clipId=target==='ja'?'ja-introductions':'en-john-intro';
+   const clips=[...require('../src/content/immersionMore.json'),...require('../src/content/immersionPractice.json')];
+   const legacy=clips.find(c=>c.id===clipId);assert(legacy,clipId);
+   cards.push({id:'archived-fixture',user_id:owner,source_lang:target,front:target==='ja'?'はじめまして':'Hello',back:JSON.stringify({en:'Hello',ja:'はじめまして'}),en:'Hello',ja:'はじめまして',tags:['immersion'],notes:`Immersion clip: ${clipId} @ ${legacy.startMs}`,created_at:new Date().toISOString()});
+   await page.locator('.bottom-tab').getByRole('button',{name:ui==='ja'?'マイカード':'My Cards',exact:true}).click();
+   await page.locator('.immersion-card-replay').first().click();await page.locator('.immersion-start-gate button').click();
+   await page.locator('video.immersion-video').waitFor();await page.waitForFunction(()=>document.querySelector('video')?.currentTime>.15);
+   assert.equal(await page.locator('.immersion-slide').count(),1);
+   assert.equal(await page.locator('.immersion-slide').getAttribute('data-clip-id'),clipId);
+   await page.locator('.immersion-preferences-button').first().click();await settings.waitFor({state:'visible'});await settings.locator('.immersion-preferences-actions .btn-primary').click();
+   assert.equal(await page.locator('.immersion-slide').count(),0);
+   await page.locator('.immersion-nav button').nth(2).click();await page.locator('.immersion-import .immersion-levels button').nth(1).click();
+   const files=page.locator('.immersion-import input[type=file]');await files.nth(0).setInputFiles('public/assets/immersion/ja-introductions.mp4');
+   await files.nth(1).setInputFiles({name:'ja.srt',mimeType:'text/plain',buffer:Buffer.from('1\n00:00:00,000 --> 00:00:02,000\nはじめまして。')});
+   await page.locator('.immersion-consent input').check();await page.locator('.immersion-import button[type=submit]').click();await page.locator('video.immersion-video').waitFor();
+   assert.match(await page.locator('video').getAttribute('src'),/^blob:/);
+   assert.equal(externalRequests,0);assert.equal(unexpected,0);assert.deepEqual(errors,[]);
+   console.log('PASS',width,target,ui,'new categories, empty discovery, legacy save/replay, and personal media import');await context.close();continue;
+  }
   // First visit offers interests without loading video. Choose real available
   // local practice categories and verify Explore remains independent.
   const settings=page.locator('.immersion-preferences-dialog');

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import {describe,it,expect,beforeEach} from 'vitest';
-import {immersionCategory,immersionClips,type ImmersionClip} from '../src/content/immersionClips';
-import {applyImmersionSignal,immersionWatchDelta,initialImmersionPreferences,readImmersionPreferences,recommendImmersion,writeImmersionPreferences} from '../src/services/immersionPreferences';
+import {immersionCategory,immersionClips,legacyImmersionClips,type ImmersionClip} from '../src/content/immersionClips';
+import {applyImmersionSignal,immersionWatchDelta,initialImmersionPreferences,readImmersionPreferences,recommendImmersion,recentImmersionClips,rememberImmersionClip,writeImmersionPreferences} from '../src/services/immersionPreferences';
 const pair={native:'ja',target:'en'} as const;
-const base=immersionClips.find(c=>c.id==='en-john-intro')!;
+const base=legacyImmersionClips.find(c=>c.id==='en-john-intro')!;
 const clip=(id:string,topic:string,category?:ImmersionClip['category'],sourcePage=id):ImmersionClip=>({...base,id,topic,category,sourcePage});
 const examples=[clip('lecture','Daily life'),clip('gaming-a','Gameplay','Gaming','creator-a'),clip('gaming-b','Gameplay','Gaming','creator-a'),clip('anime-a','Anime','Anime','creator-b'),clip('horror','Horror games','Horror games','creator-c'),clip('gaming-c','Gameplay','Gaming','creator-d'),clip('teacher','Work & daily life'),{...clip('hidden','Anime'),archived:true},{...clip('not-available','Anime'),unavailable:true},{...clip('japanese','Anime'),language:'ja' as const}];
 beforeEach(()=>localStorage.clear());
@@ -41,6 +41,30 @@ describe('interest-based immersion feed',()=>{
   expect(applyImmersionSignal(preferences,{...gaming,archived:true},'save')).toBe(preferences);
   expect(applyImmersionSignal(preferences,{...gaming,unavailable:true},'save')).toBe(preferences);
   expect(Object.keys(preferences.affinity).sort()).toEqual(['Gaming','Horror games']);
+ });
+ it('puts unseen matching clips first without introducing unrelated videos',()=>{
+  const preferences={...initialImmersionPreferences(),interests:['Gaming' as const]};
+  expect(recommendImmersion(examples,'en',preferences,'feed',['gaming-a','gaming-c']).map(c=>c.id)).toEqual(['gaming-b','gaming-c','gaming-a']);
+  expect(recommendImmersion(examples,'en',preferences,'feed',['gaming-a','gaming-b','gaming-c']).length).toBe(3);
+ });
+ it('tracks only ephemeral scoped clip recency, not persistent history',()=>{
+  const owner='fresh-feed-owner';
+  rememberImmersionClip(owner,pair,examples[1]);rememberImmersionClip(owner,pair,examples[2]);rememberImmersionClip(owner,pair,examples[1]);
+  expect(recentImmersionClips(owner,pair)).toEqual(['gaming-b','gaming-a']);
+  expect(recentImmersionClips(owner,{native:'en',target:'ja'})).toEqual([]);
+  expect(recentImmersionClips('other-owner',pair)).toEqual([]);
+  expect(localStorage.getItem('sumitomo.immersion.preferences.v1:'+owner+':ja:en')).toBeNull();
+ });
+ it('filters the real English hobby catalogue without other categories or duplicate ids',()=>{
+  const preferences={...initialImmersionPreferences(),interests:['Interests & hobbies' as const]};
+  const hobby=recommendImmersion(legacyImmersionClips,'en',preferences,'feed');
+  expect(hobby.length).toBe(9);expect(hobby.every(c=>immersionCategory(c)==='Interests & hobbies')).toBe(true);
+  expect(new Set(hobby.map(c=>c.id)).size).toBe(hobby.length);
+  expect(recommendImmersion(legacyImmersionClips,'en',preferences,'feed',[hobby[0].id])[0].id).not.toBe(hobby[0].id);
+ });
+ it('keeps every old clip out of discovery after the entertainment reset',()=>{
+  const archivedIds=new Set(legacyImmersionClips.map(c=>c.id));
+  for(const lang of ['en','ja'] as const)for(const mode of ['feed','explore'] as const)expect(recommendImmersion(immersionClips,lang,initialImmersionPreferences(),mode).every(c=>!archivedIds.has(c.id))).toBe(true);
  });
  it('shows no matches when none of the chosen interests are available',()=>{
   expect(recommendImmersion(examples,'en',{...initialImmersionPreferences(),interests:['VTubers']},'feed')).toHaveLength(0);

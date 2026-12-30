@@ -30,6 +30,15 @@ export function applyImmersionSignal(preferences:ImmersionPreferences,clip:Immer
  const weight:Record<ImmersionSignal,number>={finish:1,replay:1.5,save:2,skip:-.6};
  return {...preferences,affinity:{...preferences.affinity,[category]:clamp((preferences.affinity[category]??0)+weight[signal])}};
 }
+// A bounded, tab-memory-only list avoids restarting at the same clip whenever
+// the learner changes interests or reopens Immersion. Never written to storage.
+const recentSessions=new Map<string,string[]>();
+export function recentImmersionClips(owner:string,pair:DailyPair):string[]{return [...(recentSessions.get(storageKey(owner,pair)??'')??[])];}
+export function rememberImmersionClip(owner:string,pair:DailyPair,clip:ImmersionClip){
+ const key=storageKey(owner,pair);if(!key||clip.imported||clip.archived||clip.unavailable)return;
+ const previous=recentSessions.get(key)??[];recentSessions.delete(key);recentSessions.set(key,[...previous.filter(id=>id!==clip.id),clip.id].slice(-128));
+ while(recentSessions.size>8)recentSessions.delete(recentSessions.keys().next().value!);
+}
 const entertainment=new Set<ImmersionCategory>(['Horror games','Gaming','VTubers','Anime','Comedy & TV','Lifestyle']);
 function isEntertainment(clip:ImmersionClip){
  // Explicit entertainment topics or classifications supplied by a curator.
@@ -38,16 +47,19 @@ function isEntertainment(clip:ImmersionClip){
  return entertainment.has(immersionCategory(clip));
 }
 /** Stable for a viewing session. Re-rank on entering/changing the feed, never mid-swipe. */
-export function recommendImmersion(clips:ImmersionClip[],target:DailyLanguage,preferences:ImmersionPreferences,mode:'feed'|'explore'):ImmersionClip[]{
+export function recommendImmersion(clips:ImmersionClip[],target:DailyLanguage,preferences:ImmersionPreferences,mode:'feed'|'explore',recent:readonly string[]=[]):ImmersionClip[]{
  const ordered=orderImmersionCatalogue(clips,target);
  const wanted=mode==='feed'?new Set(preferences.interests):new Set<ImmersionCategory>();
  const matching=ordered.filter(c=>!wanted.size||wanted.has(immersionCategory(c)));
  // An explicitly selected category never silently degrades to unrelated lessons.
  const pool=matching;
+ const watched=new Set(recent);
+ const fresh=pool.filter(c=>!watched.has(c.id)),seen=pool.filter(c=>watched.has(c.id));
+ const presenter=(clip:ImmersionClip)=>clip.credit.split(' / ')[0];
  const results:ImmersionClip[]=[];
  // Entertainment-first for both surfaces: Explore ignores preference score and
  // chosen categories but still surfaces interesting videos before lesson content.
- for(const tier of [pool.filter(isEntertainment),pool.filter(c=>!isEntertainment(c))]){
+ for(const tier of [fresh.filter(isEntertainment),fresh.filter(c=>!isEntertainment(c)),seen.filter(isEntertainment),seen.filter(c=>!isEntertainment(c))]){
   const groups=new Map<ImmersionCategory,ImmersionClip[]>();
   for(const clip of tier){const category=immersionCategory(clip),group=groups.get(category)??[];group.push(clip);groups.set(category,group);}
   const groupOrder=[...groups.keys()].sort((a,b)=>mode==='feed'?(preferences.affinity[b]??0)-(preferences.affinity[a]??0):0);
@@ -56,8 +68,9 @@ export function recommendImmersion(clips:ImmersionClip[],target:DailyLanguage,pr
   while(groupOrder.some(key=>groups.get(key)!.length))for(const key of groupOrder){
    const group=groups.get(key)!;if(!group.length)continue;
    const previous=results.at(-1),source=previous?.sourcePage;
+   const distinctPresenter=previous?group.findIndex(c=>c.sourcePage!==source&&presenter(c)!==presenter(previous)):-1;
    const distinctSource=source?group.findIndex(c=>c.sourcePage!==source):-1;
-   results.push(group.splice(Math.max(0,distinctSource),1)[0]);
+   results.push(group.splice(Math.max(0,distinctPresenter>=0?distinctPresenter:distinctSource),1)[0]);
   }
  }
  return results;
