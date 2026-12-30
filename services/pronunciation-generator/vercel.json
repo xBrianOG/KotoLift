@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "fluid": true,
+  "functions": {
+    "api/pronunciation-generate-ja.py": {
+      "maxDuration": 180,
+      "excludeFiles": "{tests/**,**/__pycache__/**}"
+    },
+    "api/pronunciation-generate-en.py": {
+      "maxDuration": 180,
+      "excludeFiles": "{tests/**,**/__pycache__/**}"
+    }
+  }
+}

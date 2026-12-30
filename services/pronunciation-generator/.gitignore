@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.vercel/
+.env*
+*.onnx
+*.vvpp
+*.vvm
+*.mp3
+*.wav

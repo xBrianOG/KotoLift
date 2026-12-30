@@ -1,0 +1,11 @@
+tests/
+__pycache__/
+**/__pycache__/
+*.pyc
+.venv/
+.env*
+*.onnx
+*.vvpp
+*.vvm
+*.mp3
+*.wav
