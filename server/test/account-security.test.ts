@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { getJwtSigningSecret, requireSession, authenticatedUserId, verifyAuthenticatedSession } from '../src/services/sessionAuth.js';
 import { authMiddleware } from '../src/middleware/auth.js';
 import { privateAudioCacheKey } from '../src/services/privateAudioCache.js';
-import { makeGoogleState, verifyGoogleState } from '../src/services/oauthState.js';
+import { IMMERSION_PREVIEW_ORIGIN, makeGoogleState, verifyGoogleFlow, verifyGoogleState } from '../src/services/oauthState.js';
 import { setAccountStoreForTests } from '../src/services/accountStore.js';
 import flashcards from '../src/routes/flashcards.js';
 import progress from '../src/routes/progress.js';
@@ -158,6 +158,42 @@ describe('Google provider callback on isolated HTTP server',()=>{
       expect(callback.status).toBe(302);expect(new URLSearchParams(new URL(callback.headers.get('location')!).hash.slice(1)).get('auth_error')).toBe('invalid_state');
     }
     const state=await makeGoogleState(nonce),cancel=await fetch(`${base}/auth/google/callback?state=${encodeURIComponent(state)}&error=access_denied`,{redirect:'manual'});const fragment=new URLSearchParams(new URL(cancel.headers.get('location')!).hash.slice(1));expect(fragment.get('auth_error')).toBe('access_denied');expect(fragment.get('auth_state')).toBe(nonce);
+  });
+  it.each([IMMERSION_PREVIEW_ORIGIN, 'https://fixture-app.invalid', 'https://evil.vercel.app', IMMERSION_PREVIEW_ORIGIN + '.evil.invalid'])('binds only the exact preview origin in the real initiation and cancellation flow (%s)', async(origin)=>{
+    const nonce='d'.repeat(64);
+    const started=await fetch(base+'/auth/google',{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify({nonce,redirectTo:'https://evil.invalid'})});
+    expect(started.status).toBe(200);
+    const result=await started.json();
+    const state=new URL(result.authUrl).searchParams.get('state')!;
+    const expected=origin===IMMERSION_PREVIEW_ORIGIN?IMMERSION_PREVIEW_ORIGIN:'https://fixture-app.invalid';
+    expect((await verifyGoogleFlow(state))?.previewOrigin).toBe(origin===IMMERSION_PREVIEW_ORIGIN?origin:undefined);
+    const canceled=await fetch(base+'/auth/google/callback?state='+encodeURIComponent(state)+'&error=access_denied&redirectTo=https://evil.invalid',{redirect:'manual'});
+    const url=new URL(canceled.headers.get('location')!);
+    expect(url.origin).toBe(expected);
+    expect(url.search).toBe('');
+    expect(new URLSearchParams(url.hash.slice(1)).get('auth_state')).toBe(nonce);
+  });
+  it('returns a verified account token only to the signed preview destination', async()=>{
+    const realFetch=globalThis.fetch;
+    vi.spyOn(globalThis,'fetch').mockImplementation(async(input,init)=>{
+      const url=String(input);if(url==='https://oauth2.googleapis.com/token')return new Response(JSON.stringify({access_token:'fixture-provider-token'}));
+      if(url==='https://www.googleapis.com/oauth2/v2/userinfo')return new Response(JSON.stringify({id:'fixture-subject-a',email:'fixture-a@example.invalid',verified_email:true,name:'Provider A'}));
+      if(!url.startsWith(base))throw Error('Unexpected non-fixture request');return realFetch(input,init);
+    });
+    const nonce='e'.repeat(64);
+    const started=await fetch(base+'/auth/google',{method:'POST',headers:{'Content-Type':'application/json',Origin:IMMERSION_PREVIEW_ORIGIN},body:JSON.stringify({nonce})});
+    const result=await started.json();
+    const state=new URL(result.authUrl).searchParams.get('state')!;
+    const r=await fetch(base+'/auth/google/callback?state='+encodeURIComponent(state)+'&code=fixture-code',{redirect:'manual'});
+    const url=new URL(r.headers.get('location')!);
+    expect(url.origin).toBe(IMMERSION_PREVIEW_ORIGIN);expect(url.search).toBe('');
+    const fragment=new URLSearchParams(url.hash.slice(1));
+    expect(fragment.get('auth_state')).toBe(nonce);
+    expect((await verifyAuthenticatedSession(fragment.get('auth_token')!))?.sub).toBe(A);
+    const forged=await new SignJWT({nonce,purpose:'google-oauth-callback',previewOrigin:'https://evil.invalid'}).setProtectedHeader({alg:'HS256'}).setIssuer('sumitomo-benkyou').setAudience('google-oauth-callback').setIssuedAt().setExpirationTime('10m').sign(key);
+    const rejected=await fetch(base+'/auth/google/callback?state='+encodeURIComponent(forged)+'&code=fixture-code',{redirect:'manual'});
+    const bad=new URL(rejected.headers.get('location')!);
+    expect(bad.origin).toBe('https://fixture-app.invalid');expect(new URLSearchParams(bad.hash.slice(1)).has('auth_token')).toBe(false);
   });
   it('keeps linked provider subject and app ID, returns only a fragment token, and verifies via bearer without echo', async()=>{
     const realFetch=globalThis.fetch;vi.spyOn(globalThis,'fetch').mockImplementation(async (input,init)=>{

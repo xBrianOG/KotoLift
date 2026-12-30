@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { makeGoogleState, validGoogleNonce, verifyGoogleState } from '../services/oauthState.js';
+import { allowedPreviewOrigin, makeGoogleState, validGoogleNonce, verifyGoogleFlow } from '../services/oauthState.js';
 import { getJwtSigningSecret } from '../services/sessionAuth.js';
 import { verifyAppleToken, createSessionToken, createGenericSessionToken, verifySessionToken, registerEmailUser, verifyEmailUser, createEmailSessionToken, findOrCreateGoogleUser } from '../services/auth.js';
 
@@ -65,7 +65,7 @@ router.post('/google', async (req, res) => {
 
     const nonce = req.body?.nonce;
     if (!validGoogleNonce(nonce)) return res.status(400).json({ error: 'Refresh the app and start Google sign in again.' });
-    const state = await makeGoogleState(nonce);
+    const state = await makeGoogleState(nonce, allowedPreviewOrigin(req.get('Origin')));
     
     // Build Google OAuth URL
     const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
@@ -90,8 +90,8 @@ router.post('/google', async (req, res) => {
 
 // Google OAuth - Handle callback. A server-signed state must match a pending
 // browser nonce on the app's return; session tokens are fragments, never URL queries.
-function googleRedirect(values: Record<string,string>): string {
-  const url = new URL(APP_URL);
+function googleRedirect(values: Record<string,string>, previewOrigin?: string): string {
+  const url = new URL(allowedPreviewOrigin(previewOrigin) || APP_URL);
   url.search = '';
   url.hash = new URLSearchParams(values).toString();
   return url.toString();
@@ -99,11 +99,14 @@ function googleRedirect(values: Record<string,string>): string {
 
 router.get('/google/callback', async (req, res) => {
   let nonce: string | null = null;
+  let previewOrigin: string | undefined;
   try {
     const { code, state, error } = req.query;
-    nonce = await verifyGoogleState(state);
-    if (!nonce) return res.redirect(googleRedirect({ auth_error: 'invalid_state' }));
-    if (error || typeof code !== 'string' || !code) return res.redirect(googleRedirect({ auth_error: error === 'access_denied' ? 'access_denied' : 'auth_failed', auth_state: nonce }));
+    const flow = await verifyGoogleFlow(state);
+    if (!flow) return res.redirect(googleRedirect({ auth_error: 'invalid_state' }));
+    nonce = flow.nonce;
+    previewOrigin = flow.previewOrigin;
+    if (error || typeof code !== 'string' || !code) return res.redirect(googleRedirect({ auth_error: error === 'access_denied' ? 'access_denied' : 'auth_failed', auth_state: nonce }, previewOrigin));
     const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ client_id: GOOGLE_CLIENT_ID, client_secret: GOOGLE_CLIENT_SECRET, code, grant_type: 'authorization_code', redirect_uri: GOOGLE_REDIRECT_URI })
@@ -117,11 +120,11 @@ router.get('/google/callback', async (req, res) => {
     if (typeof provider.id !== 'string' || !provider.id || typeof provider.email !== 'string' || !provider.email || provider.verified_email !== true) throw new Error('Unverified Google identity');
     const user = await findOrCreateGoogleUser({ googleId: provider.id, email: provider.email, name: typeof provider.name === 'string' ? provider.name : undefined, picture: typeof provider.picture === 'string' ? provider.picture : undefined });
     const sessionToken = await createGenericSessionToken({ id: user.id, email: user.email, name: user.name });
-    return res.redirect(googleRedirect({ auth_token: sessionToken, auth_state: nonce }));
+    return res.redirect(googleRedirect({ auth_token: sessionToken, auth_state: nonce }, previewOrigin));
   } catch (error) {
     console.error('Google callback failed');
     const code = error instanceof Error && error.message === 'google_link_required' ? 'link_required' : 'auth_failed';
-    return res.redirect(googleRedirect({ auth_error: code, ...(nonce ? { auth_state: nonce } : {}) }));
+    return res.redirect(googleRedirect({ auth_error: code, ...(nonce ? { auth_state: nonce } : {}) }, previewOrigin));
   }
 });
 
