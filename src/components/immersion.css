@@ -6,3 +6,60 @@
 
 .immersion-swipe-hint{display:block;color:#56765c;font-size:.68rem;margin-top:3px}.immersion-transcript-pages{display:flex;justify-content:space-between;align-items:center;padding:3px 8px;gap:3px}.immersion-transcript-pages .btn{font-size:.72rem;padding:5px;min-height:32px}
 .immersion-context-gloss{background:#e8f4e3;color:#294a36;padding:10px 11px;border-radius:10px}.immersion-context-gloss strong{font-size:.98rem;line-height:1.35}.immersion-context-gloss p{margin:4px 0 0;font-size:.81rem;line-height:1.45}.immersion-raw-dictionary{font-size:.73rem;color:#546a58}.immersion-raw-dictionary p{overflow-wrap:anywhere;margin:6px 0}
+
+/* A vertical feed occupies the actual safe-area-adjusted app viewport. Only
+   the settled slide mounts a player; adjacent slides remain cheap previews. */
+.main-scroll--immersion{display:flex;flex-direction:column;min-height:0;overscroll-behavior-y:contain}
+.immersion-screen--feed{height:100%;min-height:0;flex:none;overflow:hidden;padding:10px 12px 8px;max-width:760px}
+.immersion-screen--feed .immersion-heading{flex:none;align-items:center;margin:0 0 7px;gap:8px}
+.immersion-screen--feed .immersion-heading h1{font-size:clamp(1.25rem,3dvh,1.8rem);margin:0}
+.immersion-screen--feed .immersion-heading p{display:none}
+.immersion-screen--feed .immersion-back{margin-top:0}
+.immersion-screen--feed .immersion-nav{flex:none;margin-bottom:8px;padding:3px}
+.immersion-screen--feed .immersion-nav button{min-height:36px;font-size:.85rem}
+.immersion-feed{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none;outline-offset:-2px;touch-action:pan-y}
+.immersion-feed::-webkit-scrollbar{display:none}
+.immersion-feed--locked{overflow:hidden}
+.immersion-slide{height:100%;width:100%;min-height:0;scroll-snap-align:start;scroll-snap-stop:always;box-sizing:border-box;padding-bottom:4px;display:flex;flex-direction:column}
+.immersion-slide-placeholder{height:100%;border-radius:18px;background:#233b30;color:#e6f4db;position:relative;display:grid;place-content:center;justify-items:center;gap:8px;overflow:hidden;text-align:center;padding:20px;isolation:isolate}
+.immersion-slide-placeholder img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34;z-index:-1}
+.immersion-slide .immersion-clip{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative;box-shadow:none;border-radius:18px}
+.immersion-slide .immersion-clip-heading{flex:none;padding:7px 84px 7px 12px;touch-action:pan-y;background:linear-gradient(115deg,#e1f3dd,#f3f6e5)}
+.immersion-slide .immersion-clip-heading h2{font-size:clamp(1rem,2.4dvh,1.25rem);margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.immersion-slide .immersion-clip-pager{flex-direction:row;right:4px;gap:2px}
+.immersion-slide .immersion-clip-pager button{min-width:34px;min-height:36px;padding:5px!important}
+.immersion-slide .immersion-swipe-hint{margin-top:2px}
+.immersion-slide .immersion-player-frame{flex:none;display:flex;justify-content:center;max-height:46%;min-height:0;overflow:hidden}
+.immersion-slide .immersion-video,.immersion-slide .immersion-youtube,.immersion-slide .immersion-media-gate{height:100%;width:100%;min-height:0;max-height:clamp(116px,32dvh,320px);aspect-ratio:16/9}
+.immersion-slide .immersion-youtube iframe{height:100%;min-height:0}
+.immersion-slide .immersion-media-gate{gap:4px;padding:8px;box-sizing:border-box}
+.immersion-slide .immersion-video-meta{flex:none;padding:4px 10px}
+.immersion-slide .immersion-toggles{flex:none;padding:3px 9px 5px}
+.immersion-slide .immersion-toggles .tag{min-height:30px;font-size:.7rem;padding:4px 7px}
+.immersion-slide .immersion-transcript{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior-y:auto;scrollbar-width:thin;margin:0 8px 4px;scroll-padding:5px}
+.immersion-slide .immersion-cue{padding:5px 8px 7px;scroll-margin:5px}
+.immersion-slide .immersion-cue-meta{margin:0;gap:2px}
+.immersion-slide .immersion-cue-meta button{min-height:28px}
+.immersion-slide .immersion-cue-text{font-size:clamp(1rem,2.6dvh,1.2rem);line-height:1.75}
+.immersion-slide .immersion-cue.active{background:#e2f4d5;box-shadow:inset 4px 0 #319369}
+.immersion-word.speaking{background:#2e8158;color:white;border-radius:4px;text-decoration:none}
+.immersion-word.speaking rt{color:white}
+.immersion-slide .immersion-translation{margin:1px 0 0}
+.immersion-clip-credits{flex:none;padding:3px 10px;font-size:.65rem;line-height:1.3;color:#526455;max-height:20%;overflow:auto}
+.immersion-clip-credits summary{cursor:pointer}
+.immersion-clip-credits .immersion-credit{padding:5px 0 0}
+.immersion-word-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,600px);max-width:100%;max-height:min(85dvh,700px);padding:0 0 env(safe-area-inset-bottom,0px);border:0;border-radius:22px 22px 0 0;background:#fff;box-shadow:0 -16px 70px #162b3140;overflow-y:auto;overscroll-behavior:contain;color:#23372c}
+.immersion-word-sheet::backdrop{background:#13251c99}
+.immersion-word-sheet .immersion-word-panel{margin:0;border:0;border-radius:0;padding:16px;box-shadow:none}
+@media(max-width:768px){.main-scroll--immersion{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}.immersion-screen--feed{padding:6px 6px 4px}.immersion-screen:not(.immersion-screen--feed){padding-bottom:12px}.immersion-slide .immersion-clip-heading{padding-left:9px}.immersion-slide .immersion-clip-pager button{min-width:32px}.immersion-slide .immersion-media-gate p{font-size:.72rem}}
+@media(max-height:650px){.immersion-screen--feed .immersion-heading{margin-bottom:3px}.immersion-screen--feed .immersion-nav{margin-bottom:5px}.immersion-screen--feed .immersion-nav button{min-height:30px}.immersion-slide .immersion-swipe-hint{display:none}.immersion-slide .immersion-clip-heading{padding-top:4px;padding-bottom:4px}.immersion-slide .immersion-player-frame{max-height:38%}.immersion-slide .immersion-media-gate strong{font-size:.95rem}.immersion-slide .immersion-media-gate .btn{min-height:34px;padding:4px 12px}.immersion-slide .immersion-video-meta{padding:1px 9px}.immersion-slide .immersion-toggles{padding:2px 6px 4px}.immersion-slide .immersion-toggles .tag{min-height:28px}.immersion-slide .immersion-cue-text{line-height:1.65}.immersion-slide .immersion-clip-credits{padding:2px 7px}}
+.immersion-caption-controls{flex:none;display:flex;justify-content:space-between;align-items:center;margin:0 10px 3px;color:#577463}
+.immersion-caption-controls .btn{font-size:.7rem;min-height:25px;padding:2px 6px}
+.immersion-caption-controls .btn[aria-pressed=true]{background:#e2f5dd;color:#225c3e}
+.immersion-slide .immersion-transcript--current{overflow:hidden;display:flex;align-items:stretch;touch-action:pan-y}
+.immersion-transcript--current .immersion-cue{width:100%;overflow:auto;overscroll-behavior-y:auto;scrollbar-width:thin}
+.immersion-transcript--current .immersion-cue-text{font-size:clamp(1.05rem,3dvh,1.38rem)}
+@media(max-height:650px){.immersion-caption-controls{margin-bottom:1px}.immersion-caption-controls .btn{min-height:22px;font-size:.65rem}.immersion-transcript--current .immersion-cue-text{font-size:1rem}}
+@media(max-width:768px){.main-content-minimal:has(.immersion-screen--feed)>.mobile-header{display:none}.immersion-screen--feed{padding-top:calc(6px + env(safe-area-inset-top,0px))}}
+@media(max-height:650px){.immersion-screen--feed .immersion-heading .immersion-back{min-height:30px;padding:4px!important}.immersion-slide .immersion-video-meta select{min-height:26px;padding:1px 5px}.immersion-slide .immersion-player-frame{max-height:34%}.immersion-slide .immersion-video,.immersion-slide .immersion-youtube,.immersion-slide .immersion-media-gate{max-height:clamp(100px,25dvh,155px)}}
+@media(max-height:650px){.immersion-transcript--current .immersion-cue{position:relative;padding-right:64px;padding-top:8px}.immersion-transcript--current .immersion-cue-meta{position:absolute;top:3px;right:3px}.immersion-transcript--current .immersion-timecode{display:none}.immersion-transcript--current .immersion-small{min-width:28px;min-height:28px}.immersion-transcript--current .immersion-translation{font-size:.77rem;line-height:1.35}}

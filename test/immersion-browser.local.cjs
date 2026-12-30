@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
  const browser=await chromium.launch({executablePath:'/tmp/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']});
  for(const [width,native,target,ui] of [[393,'en','ja','en'],[320,'ja','en','ja']]){
   const owner='immersion-fixture-'+width,cards=[];let writes=0,unexpected=0;
-  const context=await browser.newContext({viewport:{width,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true,serviceWorkers:'block'});const page=await context.newPage();
+  const context=await browser.newContext({viewport:{width,height:width===320?568:844},deviceScaleFactor:1,hasTouch:true,isMobile:true,serviceWorkers:'block'});const page=await context.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',async r=>{
    const u=new URL(r.request().url()),method=r.request().method();
@@ -27,14 +27,30 @@ const assert=require('node:assert/strict');
   if(target==='en'){
    await page.locator('.immersion-nav button').nth(1).click();await page.locator('.immersion-search input').fill('Getting around');await page.locator('.immersion-clip-row').click();
   }
+  if(target==='ja'){
+   const viewport=page.locator('.immersion-feed');const first=await page.locator('.immersion-clip h2').innerText(),box=await viewport.boundingBox();const cdp=await context.newCDPSession(page);
+   // Real touch drag with snap; only one video can be mounted.
+   const x=Math.floor(box.x+box.width*.5),start=Math.floor(box.y+65),end=Math.floor(box.y+box.height-35);
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:end}]});
+   for(let i=1;i<=12;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:Math.round(end+(start-end)*i/12)}]});}
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await page.waitForFunction(title=>document.querySelector('.immersion-clip h2')?.textContent!==title&&document.querySelectorAll('.immersion-slide .immersion-clip').length===1,first,{timeout:8000});
+   await page.locator('.immersion-clip-pager button').first().click();await page.waitForFunction(title=>document.querySelector('.immersion-clip h2')?.textContent===title,first);
+   assert.equal(await page.locator('video.immersion-video').count(),1);
+   await page.locator('.immersion-caption-controls button').nth(1).click();await page.locator('.immersion-word ruby rt').first().waitFor({timeout:10000});
+   assert.match(await page.locator('.immersion-word ruby rt').first().innerText(),/^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u);
+   await page.locator('.immersion-caption-controls button').nth(1).click();console.log('PASS real vertical touch swipe, one mounted player, contextual kana furigana');
+  }
+  const bounds=await page.evaluate(()=>({feed:document.querySelector('.immersion-feed').getBoundingClientRect().bottom,nav:document.querySelector('.bottom-tab').getBoundingClientRect().top,caption:document.querySelector('.immersion-transcript').clientHeight}));assert(bounds.feed<=bounds.nav+1&&bounds.caption>30,JSON.stringify(bounds));
   await page.locator('video.immersion-video').waitFor();await page.locator('video').evaluate(async v=>{await v.play();});
   await page.waitForFunction(()=>document.querySelector('video').currentTime>0.3&&document.querySelector('video').readyState>=2);
   await page.locator('.immersion-cue.active').waitFor();
   await page.locator('video').evaluate(v=>v.pause());
   await page.screenshot({path:`/tmp/immersion-feed-${width}.png`,animations:'disabled'});
   // Actual timed subtitles, dictionary asset requests, and explicit bilingual card creation.
+  if(target==='ja')await page.locator('.immersion-caption-controls button').nth(1).click();
   const word=target==='ja'?page.locator('.immersion-word').filter({hasText:'日本'}).first():page.locator('.immersion-word').filter({hasText:'station'}).first();
-  await word.click();if(await page.locator('.immersion-context-gloss').count()){await page.locator('.immersion-word-panel').getByRole('button',{name:ui==='ja'?'辞書のほかの意味':'More dictionary meanings'}).click();}await page.locator('.immersion-definition').first().waitFor({timeout:12000});await page.locator('.immersion-definition').first().click();
+  await word.click();assert(await page.locator('dialog.immersion-word-sheet').evaluate(d=>d.open));if(await page.locator('.immersion-context-gloss').count()){await page.locator('.immersion-word-panel').getByRole('button',{name:ui==='ja'?'辞書のほかの意味':'More dictionary meanings'}).click();}await page.locator('.immersion-definition').first().waitFor({timeout:12000});await page.locator('.immersion-definition').first().click();
   await page.screenshot({path:`/tmp/immersion-dictionary-${width}.png`,animations:'disabled'});
   await page.locator('.immersion-word-panel textarea').fill(target==='ja'?'Japan':'駅');await page.locator('.immersion-save-actions .btn-primary').click();
   await page.waitForFunction(()=>document.querySelector('.immersion-save-actions .btn-primary')?.disabled&&/Saved to My Cards|マイカードに保存しました/.test(document.querySelector('.immersion-save-actions .btn-primary')?.textContent));

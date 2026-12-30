@@ -1,8 +1,9 @@
 import practice from './immersionPractice.json';
+import moreClips from './immersionMore.json';
 import type {Cue} from '../services/immersion';
 import type {DailyLanguage} from './dailyPhrases';
 import type {MediaSource} from '../components/ImmersionPlayer';
-export type ImmersionClip={id:string;title:string;titleJa:string;level:'Beginner'|'Intermediate'|'Advanced';language:DailyLanguage;translationLanguage:DailyLanguage;topic:string;source:MediaSource;sourcePage?:string;poster?:string;credit:string;license?:string;captionSource?:string;startMs:number;endMs?:number;cues:Cue[];translations:Cue[];imported?:boolean;};
+export type ImmersionClip={id:string;title:string;titleJa:string;level:'Beginner'|'Intermediate'|'Advanced';language:DailyLanguage;translationLanguage:DailyLanguage;topic:string;source:MediaSource;sourcePage?:string;poster?:string;credit:string;license?:string;captionSource?:string;startMs:number;endMs?:number;cues:Cue[];translations:Cue[];imported?:boolean;archived?:boolean;accent?:'American English';};
 type Line=[number,number,string,string];
 function rows(lines:Line[]){return {cues:lines.map(([startMs,endMs,text],i)=>({id:`cue-${i}`,startMs,endMs,text})),translations:lines.flatMap(([startMs,endMs,,text],i)=>text?[{id:`tr-${i}`,startMs,endMs,text}]:[])};}
 const cakePage='https://commons.wikimedia.org/wiki/File:Day_5_Cheese_cake.webm';
@@ -18,13 +19,13 @@ const meeting={language:'ja' as const,translationLanguage:'en' as const,credit:'
 // captions are original translations. Community captions may contain imperfections.
 // These are short virtual ranges in the original player, not rehosted video files.
 const authenticClips:ImmersionClip[]=[
- {...sandra,id:'en-sandra-intro',title:'A childhood dream',titleJa:'子どもの頃の夢',startMs:550,endMs:11400,...rows([
+ {...sandra,archived:true,id:'en-sandra-intro',title:'A childhood dream',titleJa:'子どもの頃の夢',startMs:550,endMs:11400,...rows([
   [600,1900,'My name is Sandra.','サンドラといいます。'],[2000,3100,'I came from Guyana','ガイアナから来ました。'],[3300,7100,'in 1995.','1995年のことです。'],[7500,11300,'And when I was little, I always wanted to come to America.','小さい頃から、ずっとアメリカに来たいと思っていました。']])},
  {...cake,id:'en-cake-intro',title:'Birthday cheesecake',titleJa:'誕生日のチーズケーキ',startMs:7200,endMs:17000,...rows([
   [7299,9090,'Hello, welcome to Beautiful Kitchen.','こんにちは。Beautiful Kitchenへようこそ。'],[9090,12800,'We are on September, and the 24th is my birthday!','9月ですね。24日は私の誕生日です！'],[12800,15260,"So I think it's the perfect moment for cooking",'だから料理をするのにぴったりのタイミングだと思います。'],[15260,16960,'a nice cheesecake!','おいしいチーズケーキを！']])},
  {...cake,id:'en-cake-method',title:'Mix and bake',titleJa:'混ぜて焼く',startMs:70450,endMs:92300,...rows([
   [70560,72260,'Now: the soft cheese.','次は柔らかいチーズです。'],[79940,81300,'Mix everything a bit.','全部を少し混ぜます。'],[81940,84140,"And pass the blender until it's smooth.",'なめらかになるまでミキサーにかけます。'],[87280,89780,'Pour the mixture into the mold.','混ぜた生地を型に流し入れます。'],[89780,92200,'And put in the oven 25 minutes.','オーブンで25分焼きます。']])},
- {...sandra,id:'en-sandra-travel',title:'Flying to another country',titleJa:'飛行機で海外へ',startMs:13900,endMs:28000,...rows([
+ {...sandra,archived:true,id:'en-sandra-travel',title:'Flying to another country',titleJa:'飛行機で海外へ',startMs:13900,endMs:28000,...rows([
   [14000,16700,'And I came to America.','そしてアメリカに来ました。'],[16900,18000,'And when we was little,','私たちが小さかった頃、'],[18100,24000,'we always wanted to fly in a plane to come to America or go to a different country.','飛行機に乗ってアメリカや別の国に行きたいといつも思っていました。'],[24100,27900,'And it came true. It went through.','そして夢がかないました。実現したのです。']])},
  {...meeting,id:'ja-meeting-intro',title:'Opening a meeting',titleJa:'会議の始まり',startMs:69300,endMs:88100,...rows([
   [69380,77240,'では本日17名ということで始めたいと思います。皆さんこんにちは。','Now, we have 17 participants today, so I would like to begin. Hello everyone.'],[78900,81420,'運動憲章に関する','Regarding the Movement Charter,'],[81420,84659,'質問を受けるセッションを始めたいと思います。','I would like to start a session to take questions.'],[84659,88040,'私はビビアン・チャンと言います。','My name is Vivian Chang.']])},
@@ -33,4 +34,4 @@ const authenticClips:ImmersionClip[]=[
 ];
 
 // Original practice recordings supplement authentic clips at beginner and intermediate levels.
-export const immersionClips:ImmersionClip[]=[...authenticClips,...(practice as ImmersionClip[])];
+export const immersionClips:ImmersionClip[]=[...authenticClips,...(moreClips as ImmersionClip[]),...(practice as ImmersionClip[])];

@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {readFileSync,existsSync} from 'node:fs';
-import {alignedTranslation,cardMeaningCandidates,dictionaryShard,findCueAt,formatTime,normalizeWord,parseSubtitles,splitSubtitle,youtubeId,youtubeTimestampLink} from '../src/services/immersion';
+import {alignedTranslation,cardMeaningCandidates,dictionaryShard,findCueAt,formatTime,furiganaParts,isTimedWordActive,normalizeWord,parseSubtitles,splitSubtitle,youtubeId,youtubeTimestampLink} from '../src/services/immersion';
 import {immersionClips} from '../src/content/immersionClips';
 import {readImmersionReplay,readImmersionYouTube} from '../src/services/immersionReplay';
 
@@ -9,6 +9,18 @@ describe('timed caption import and synchronized study',()=>{
   const cues=parseSubtitles('\uFEFFWEBVTT\r\n\r\nNOTE test\r\nignore\r\n\r\nsecond\r\n00:03.000 --> 00:04.500 align:start\r\n<v Speaker>猫 &amp; 犬</v>\r\n\r\n1\r\n00:00:01,000 --> 00:00:03,100\r\n<b>Nice\r\nto meet you.</b>');
   expect(cues.map(c=>[c.startMs,c.endMs,c.text])).toEqual([[1000,3100,'Nice to meet you.'],[3000,4500,'猫 & 犬']]);
   expect(findCueAt(cues,0)).toBeUndefined();expect(findCueAt(cues,3000)?.text).toBe('猫 & 犬');expect(findCueAt(cues,4500)).toBeUndefined();
+ });
+ it('preserves actual WebVTT inline word times without inventing timing for plain SRT',()=>{
+  const cue=parseSubtitles('WEBVTT\n\n00:00.000 --> 00:03.000\nHello <00:01.000>world <00:02.000>again.')[0];
+  expect(cue.text).toBe('Hello world again.');
+  expect(isTimedWordActive(cue,500,0,'Hello')).toBe(true);
+  expect(isTimedWordActive(cue,1500,6,'world')).toBe(true);
+  expect(isTimedWordActive(cue,1500,0,'Hello')).toBe(false);
+  expect(isTimedWordActive(cue,2500,12,'again')).toBe(true);
+  const plain=parseSubtitles('1\n00:00:00,000 --> 00:00:02,000\nHello world')[0];
+  expect(plain.timedRuns).toBeUndefined();expect(isTimedWordActive(plain,1000,0,'Hello')).toBe(false);
+  const invalid=parseSubtitles('WEBVTT\n\n00:00.000 --> 00:03.000\nHello <00:04.000>world')[0];
+  expect(invalid.timedRuns).toBeUndefined();
  });
  it('handles overlap, empty gaps and unsupported captions without fabricating a transcript',()=>{
   const cues=parseSubtitles('1\n00:00:00,000 --> 00:00:04,000\nlong\n\n2\n00:00:01,000 --> 00:00:02,000\nshort');
@@ -20,6 +32,12 @@ describe('timed caption import and synchronized study',()=>{
  });
  it('segments Japanese rather than whitespace-only and preserves the exact sentence',()=>{
   const text='私は日本語を勉強しています。';const tokens=splitSubtitle(text,'ja');expect(tokens.map(x=>x.text).join('')).toBe(text);expect(tokens.filter(x=>x.word).length).toBeGreaterThan(2);expect(splitSubtitle("I'm learning English!",'en').filter(x=>x.word).map(x=>x.text)).toContain('English');
+ });
+ it('renders kana readings over kanji only without adding romaji or duplicating okurigana',()=>{
+  expect(furiganaParts('はじめまして','はじめまして')).toEqual([{text:'はじめまして'}]);
+  expect(furiganaParts('払える','はらえる')).toEqual([{text:'払',reading:'はら'},{text:'える'}]);
+  expect(furiganaParts('取り扱い','とりあつかい')).toEqual([{text:'取',reading:'と'},{text:'り'},{text:'扱',reading:'あつか'},{text:'い'}]);
+  expect(furiganaParts('日本','nihon')).toEqual([{text:'日本'}]);
  });
  it('allows only canonical YouTube IDs and creates safe timestamp links',()=>{
   const id='192WARvBmLg';for(const link of [`https://www.youtube.com/watch?v=${id}`,`https://youtu.be/${id}`,`https://www.youtube.com/shorts/${id}`])expect(youtubeId(link)).toBe(id);
@@ -33,6 +51,10 @@ describe('timed caption import and synchronized study',()=>{
  it('ships bilingual, bounded, attributed clip ranges, including local playable practice',()=>{
   expect(immersionClips.filter(c=>c.language==='ja').length).toBeGreaterThanOrEqual(4);expect(immersionClips.filter(c=>c.language==='en').length).toBeGreaterThanOrEqual(4);
   for(const c of immersionClips){expect(c.cues.length).toBeGreaterThan(0);for(const row of c.cues){expect(row.startMs).toBeGreaterThanOrEqual(c.startMs);expect(row.endMs).toBeLessThanOrEqual(c.endMs!);expect(alignedTranslation(row,c.translations)).not.toBe('');}if(c.source.kind==='video'&&!c.source.external)expect(existsSync('public'+c.source.url)).toBe(true);else expect(c.sourcePage&&c.license&&c.captionSource).toBeTruthy();}
+ });
+ it('archives the original dialect clips without breaking saved context replay',()=>{
+  expect(immersionClips.filter(c=>c.archived).map(c=>c.id).sort()).toEqual(['en-sandra-intro','en-sandra-travel']);
+  expect(readImmersionReplay('Immersion clip: en-sandra-intro @ 7500')).not.toBeNull();
  });
  it('replays only known clip IDs and bounded timestamps parsed from structured notes',()=>{
   expect(readImmersionReplay('Immersion clip: en-sandra-intro @ 7500\nContext: hello')).toEqual({clipId:'en-sandra-intro',startMs:7500});expect(readImmersionReplay('Immersion clip: en-sandra-intro @ 999999')).toBeNull();expect(readImmersionReplay('Immersion clip: attacker @ 0')).toBeNull();

@@ -1,0 +1,560 @@
+[
+  {
+    "language": "en",
+    "translationLanguage": "ja",
+    "id": "en-john-intro",
+    "title": "Three languages at home",
+    "titleJa": "家族で話す3つの言語",
+    "level": "Beginner",
+    "topic": "Introductions",
+    "source": {
+      "kind": "youtube",
+      "id": "22HBqPN8Oco"
+    },
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:WIKITONGUES-_John_speaking_English%2C_Spanish%2C_and_Greek.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:WIKITONGUES-_John_speaking_English%2C_Spanish%2C_and_Greek.webm.en.srt?oldid=333965289",
+    "credit": "Wikitongues / John Kazaklis · CC BY-SA 4.0; captions: Amara.org community via Commons; Japanese translation: original",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "startMs": 810,
+    "endMs": 10857,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 860,
+        "endMs": 4837,
+        "text": "Hi, my name is John and I want to share this video"
+      },
+      {
+        "id": "cue-1",
+        "startMs": 4837,
+        "endMs": 7777,
+        "text": "to speak in three different languages to you,"
+      },
+      {
+        "id": "cue-2",
+        "startMs": 7777,
+        "endMs": 10777,
+        "text": "all of which are native to myself and my family."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 860,
+        "endMs": 4837,
+        "text": "こんにちは、ジョンです。この動画を共有したいと思います。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 4837,
+        "endMs": 7777,
+        "text": "皆さんに3つの異なる言語で話すためです。"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 7777,
+        "endMs": 10777,
+        "text": "どれも私と家族にとって母語です。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "language": "en",
+    "translationLanguage": "ja",
+    "id": "en-john-family",
+    "title": "Where my parents are from",
+    "titleJa": "両親の出身地",
+    "level": "Beginner",
+    "topic": "Family",
+    "source": {
+      "kind": "youtube",
+      "id": "22HBqPN8Oco"
+    },
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:WIKITONGUES-_John_speaking_English%2C_Spanish%2C_and_Greek.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:WIKITONGUES-_John_speaking_English%2C_Spanish%2C_and_Greek.webm.en.srt?oldid=333965289",
+    "credit": "Wikitongues / John Kazaklis · CC BY-SA 4.0; captions: Amara.org community via Commons; Japanese translation: original",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "startMs": 12677,
+    "endMs": 22307,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 12727,
+        "endMs": 15097,
+        "text": "Ehm, I was born in the USA,"
+      },
+      {
+        "id": "cue-1",
+        "startMs": 15667,
+        "endMs": 18807,
+        "text": "I was born and raised specifically in the D.C. Metro Area"
+      },
+      {
+        "id": "cue-2",
+        "startMs": 18817,
+        "endMs": 22227,
+        "text": "but my father is from Greece and my mother is from Bolivia, so..."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 12727,
+        "endMs": 15097,
+        "text": "ええと、私はアメリカで生まれました。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 15667,
+        "endMs": 18807,
+        "text": "正確にはワシントンD.C.都市圏で生まれ育ちました。"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 18817,
+        "endMs": 22227,
+        "text": "でも父はギリシャ出身で、母はボリビア出身なんです。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "language": "ja",
+    "translationLanguage": "en",
+    "credit": "TCappelletto (Wikimedia Foundation) · CC BY-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:MCDC_Onboarding_%22Ask_me_Anything%22_session_-_Japanese_language.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:MCDC_Onboarding_%22Ask_me_Anything%22_session_-_Japanese_language.webm.ja.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/MCDC_Onboarding_%22Ask_me_Anything%22_session_-_Japanese_language.webm",
+      "external": true
+    },
+    "poster": "/assets/immersion/meeting.jpg",
+    "id": "ja-meeting-pronunciation",
+    "title": "How to pronounce your name",
+    "titleJa": "名前の発音",
+    "topic": "Introductions",
+    "level": "Intermediate",
+    "startMs": 172140,
+    "endMs": 185780,
+    "cues": [
+      {
+        "id": "cue-29",
+        "startMs": 172140,
+        "endMs": 178319,
+        "text": "それぞれの皆さんのお名前ですね正しい発音をしたいので"
+      },
+      {
+        "id": "cue-30",
+        "startMs": 178319,
+        "endMs": 181680,
+        "text": "チャットのチャンネルでご自分の名前の発音を"
+      },
+      {
+        "id": "cue-31",
+        "startMs": 181680,
+        "endMs": 185780,
+        "text": "ローマ字などで表示していただければ助かります"
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-29",
+        "startMs": 172140,
+        "endMs": 178319,
+        "text": "As for everyone’s names, I would like to pronounce them correctly, so"
+      },
+      {
+        "id": "tr-30",
+        "startMs": 178319,
+        "endMs": 181680,
+        "text": "in the chat channel, please indicate how your name is pronounced"
+      },
+      {
+        "id": "tr-31",
+        "startMs": 181680,
+        "endMs": 185780,
+        "text": "using roman letters or something similar. That would be helpful."
+      }
+    ]
+  },
+  {
+    "language": "ja",
+    "translationLanguage": "en",
+    "credit": "TCappelletto (Wikimedia Foundation) · CC BY-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:MCDC_Onboarding_%22Ask_me_Anything%22_session_-_Japanese_language.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:MCDC_Onboarding_%22Ask_me_Anything%22_session_-_Japanese_language.webm.ja.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/MCDC_Onboarding_%22Ask_me_Anything%22_session_-_Japanese_language.webm",
+      "external": true
+    },
+    "poster": "/assets/immersion/meeting.jpg",
+    "id": "ja-meeting-questions",
+    "title": "Asking questions in a meeting",
+    "titleJa": "会議で質問する",
+    "topic": "Work & meetings",
+    "level": "Advanced",
+    "startMs": 199739,
+    "endMs": 221720,
+    "cues": [
+      {
+        "id": "cue-35",
+        "startMs": 199739,
+        "endMs": 203940,
+        "text": "ZOOMの手を挙げる発言するという"
+      },
+      {
+        "id": "cue-36",
+        "startMs": 203940,
+        "endMs": 207780,
+        "text": "ボタンを押すもしくはチャットの"
+      },
+      {
+        "id": "cue-37",
+        "startMs": 207780,
+        "endMs": 211280,
+        "text": "画面に入力してください"
+      },
+      {
+        "id": "cue-38",
+        "startMs": 214019,
+        "endMs": 217140,
+        "text": "英語で質問する必要はございませんので"
+      },
+      {
+        "id": "cue-39",
+        "startMs": 217140,
+        "endMs": 221720,
+        "text": "英語でなさっても結構ですし日本語で書いてくださっても結構です"
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-35",
+        "startMs": 199739,
+        "endMs": 203940,
+        "text": "In Zoom, use the raise-hand / speak"
+      },
+      {
+        "id": "tr-36",
+        "startMs": 203940,
+        "endMs": 207780,
+        "text": "button, or enter your question in the chat"
+      },
+      {
+        "id": "tr-37",
+        "startMs": 207780,
+        "endMs": 211280,
+        "text": "window."
+      },
+      {
+        "id": "tr-38",
+        "startMs": 214019,
+        "endMs": 217140,
+        "text": "You do not need to ask your questions in English."
+      },
+      {
+        "id": "tr-39",
+        "startMs": 217140,
+        "endMs": 221720,
+        "text": "English is fine, and writing in Japanese is fine too."
+      }
+    ]
+  },
+  {
+    "language": "ja",
+    "translationLanguage": "en",
+    "credit": "TCappelletto (Wikimedia Foundation) · CC BY-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:MCDC_Onboarding_%22Ask_me_Anything%22_session_-_Japanese_language.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:MCDC_Onboarding_%22Ask_me_Anything%22_session_-_Japanese_language.webm.ja.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/MCDC_Onboarding_%22Ask_me_Anything%22_session_-_Japanese_language.webm",
+      "external": true
+    },
+    "poster": "/assets/immersion/meeting.jpg",
+    "id": "ja-meeting-greeting",
+    "title": "Welcome, everyone",
+    "titleJa": "皆さん、こんにちは",
+    "topic": "Introductions",
+    "level": "Beginner",
+    "startMs": 281580,
+    "endMs": 291440,
+    "cues": [
+      {
+        "id": "cue-52",
+        "startMs": 281580,
+        "endMs": 286340,
+        "text": "こんにちはこんばんは皆さん今日はよくお越しくださいました"
+      },
+      {
+        "id": "cue-53",
+        "startMs": 286340,
+        "endMs": 291440,
+        "text": "マナブですインドにおります"
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-52",
+        "startMs": 281580,
+        "endMs": 286340,
+        "text": "Hello, good evening, everyone. Thank you for coming today."
+      },
+      {
+        "id": "tr-53",
+        "startMs": 286340,
+        "endMs": 291440,
+        "text": "I’m Manabu. I’m in India."
+      }
+    ]
+  },
+  {
+    "language": "en",
+    "translationLanguage": "ja",
+    "credit": "NASA Johnson / Scott Kelly · U.S. public domain; captions via Wikimedia Commons",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:At_Home_with_Commander_Scott_Kelly.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:At_Home_with_Commander_Scott_Kelly.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/At_Home_with_Commander_Scott_Kelly.webm",
+      "external": true
+    },
+    "id": "en-kelly-routine",
+    "title": "Daily routines in space",
+    "titleJa": "宇宙での日課",
+    "topic": "Daily life",
+    "level": "Intermediate",
+    "startMs": 86016,
+    "endMs": 106946,
+    "cues": [
+      {
+        "id": "cue-14",
+        "startMs": 86016,
+        "endMs": 92766,
+        "text": "In here we sleep, this is where we get our, change clothes, we brush our teeth"
+      },
+      {
+        "id": "cue-15",
+        "startMs": 92926,
+        "endMs": 95456,
+        "text": "and shave and those kind of things."
+      },
+      {
+        "id": "cue-16",
+        "startMs": 95526,
+        "endMs": 97816,
+        "text": "We also take a little sponge bath."
+      },
+      {
+        "id": "cue-17",
+        "startMs": 98206,
+        "endMs": 104276,
+        "text": "We don't have a shower here onboard the International Space Station"
+      },
+      {
+        "id": "cue-18",
+        "startMs": 104276,
+        "endMs": 106946,
+        "text": "so we have to use a sponge bath."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-14",
+        "startMs": 86016,
+        "endMs": 92766,
+        "text": "ここで寝たり、着替えたり、歯を磨いたり"
+      },
+      {
+        "id": "tr-15",
+        "startMs": 92926,
+        "endMs": 95456,
+        "text": "ひげをそったりします。"
+      },
+      {
+        "id": "tr-16",
+        "startMs": 95526,
+        "endMs": 97816,
+        "text": "スポンジで体を洗うこともあります。"
+      },
+      {
+        "id": "tr-17",
+        "startMs": 98206,
+        "endMs": 104276,
+        "text": "国際宇宙ステーションの中にはシャワーがないので、"
+      },
+      {
+        "id": "tr-18",
+        "startMs": 104276,
+        "endMs": 106946,
+        "text": "スポンジで体を洗わなければなりません。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "language": "en",
+    "translationLanguage": "ja",
+    "credit": "NASA Johnson / Scott Kelly · U.S. public domain; captions via Wikimedia Commons",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:At_Home_with_Commander_Scott_Kelly.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:At_Home_with_Commander_Scott_Kelly.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/At_Home_with_Commander_Scott_Kelly.webm",
+      "external": true
+    },
+    "id": "en-kelly-sleep",
+    "title": "Getting used to a new bed",
+    "titleJa": "新しい寝床に慣れる",
+    "topic": "Daily life",
+    "level": "Intermediate",
+    "startMs": 158056,
+    "endMs": 180646,
+    "cues": [
+      {
+        "id": "cue-31",
+        "startMs": 158056,
+        "endMs": 162036,
+        "text": "Sleeping is done on the wall here in a sleeping bag."
+      },
+      {
+        "id": "cue-32",
+        "startMs": 162036,
+        "endMs": 166186,
+        "text": "It's a very comfortable way to sleep once you get used to it."
+      },
+      {
+        "id": "cue-33",
+        "startMs": 166226,
+        "endMs": 170656,
+        "text": "At first it can be rather difficult, but once you get the hang"
+      },
+      {
+        "id": "cue-34",
+        "startMs": 170656,
+        "endMs": 172096,
+        "text": "of it it's actually really comfortable."
+      },
+      {
+        "id": "cue-35",
+        "startMs": 172166,
+        "endMs": 174726,
+        "text": "More comfortable than on earth for me at least."
+      },
+      {
+        "id": "cue-36",
+        "startMs": 174726,
+        "endMs": 180646,
+        "text": "I sleep much better up here than I do in my own bed at home."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-31",
+        "startMs": 158056,
+        "endMs": 162036,
+        "text": "ここでは壁に取り付けた寝袋で寝ます。"
+      },
+      {
+        "id": "tr-32",
+        "startMs": 162036,
+        "endMs": 166186,
+        "text": "慣れれば、とても快適な寝方です。"
+      },
+      {
+        "id": "tr-33",
+        "startMs": 166226,
+        "endMs": 170656,
+        "text": "最初はかなり難しいこともありますが、コツをつかむと"
+      },
+      {
+        "id": "tr-34",
+        "startMs": 170656,
+        "endMs": 172096,
+        "text": "本当に快適です。"
+      },
+      {
+        "id": "tr-35",
+        "startMs": 172166,
+        "endMs": 174726,
+        "text": "少なくとも私にとっては地上よりも快適です。"
+      },
+      {
+        "id": "tr-36",
+        "startMs": 174726,
+        "endMs": 180646,
+        "text": "ここでは家のベッドよりもずっとよく眠れます。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "language": "en",
+    "translationLanguage": "ja",
+    "credit": "NASA Johnson / Scott Kelly · U.S. public domain; captions via Wikimedia Commons",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:At_Home_with_Commander_Scott_Kelly.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:At_Home_with_Commander_Scott_Kelly.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/At_Home_with_Commander_Scott_Kelly.webm",
+      "external": true
+    },
+    "id": "en-kelly-books",
+    "title": "Finding time to read",
+    "titleJa": "読書の時間",
+    "topic": "Daily life",
+    "level": "Beginner",
+    "startMs": 337096,
+    "endMs": 347696,
+    "cues": [
+      {
+        "id": "cue-67",
+        "startMs": 337096,
+        "endMs": 339976,
+        "text": "I also have some books."
+      },
+      {
+        "id": "cue-68",
+        "startMs": 340316,
+        "endMs": 344586,
+        "text": "It's kind of nice to be able to read in space."
+      },
+      {
+        "id": "cue-69",
+        "startMs": 344586,
+        "endMs": 347696,
+        "text": "Something you don't really get to do on a shuttle mission."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-67",
+        "startMs": 337096,
+        "endMs": 339976,
+        "text": "本も何冊か持っています。"
+      },
+      {
+        "id": "tr-68",
+        "startMs": 340316,
+        "endMs": 344586,
+        "text": "宇宙で本が読めるのは、ちょっといいですよね。"
+      },
+      {
+        "id": "tr-69",
+        "startMs": 344586,
+        "endMs": 347696,
+        "text": "スペースシャトルのミッションではなかなかできないことです。"
+      }
+    ],
+    "accent": "American English"
+  }
+]

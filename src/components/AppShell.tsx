@@ -269,7 +269,7 @@ onClick={() => {
           <button type="button" className="interface-language-toggle" aria-label={t(language === 'en' ? 'Switch to Japanese' : 'Switch to English')} onClick={() => setLanguage(language === 'en' ? 'ja' : 'en')} lang={language === 'en' ? 'ja' : 'en'}>{language === 'en' ? '日本語' : 'EN'}</button>
         </header>
 
-        <main ref={mainRef} className={`main-scroll ${current === "drill" ? "main-scroll--practice" : ""}`}>
+        <main ref={mainRef} className={`main-scroll ${current === "drill" ? "main-scroll--practice" : current === "immersion" ? "main-scroll--immersion" : ""}`}>
           {children}
         </main>
       </div>

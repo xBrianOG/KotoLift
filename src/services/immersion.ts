@@ -1,5 +1,6 @@
 import type {DailyLanguage} from '../content/dailyPhrases';
-export type Cue={id:string;startMs:number;endMs:number;text:string};
+export type TimedTextRun={startMs:number;endMs:number;startChar:number;endChar:number};
+export type Cue={id:string;startMs:number;endMs:number;text:string;timedRuns?:TimedTextRun[]};
 export const MAX_SUBTITLE_BYTES=2_000_000;
 export const MAX_CUES=10_000;
 const timestamp=(value:string):number=>{
@@ -20,9 +21,21 @@ export function parseSubtitles(raw:string):Cue[]{
   const i=lines.findIndex(line=>line.includes('-->'));if(i<0||i>1)continue;
   const match=/^\s*(\S+)\s+-->\s+(\S+)(?:\s+.*)?$/.exec(lines[i]);if(!match)continue;
   const startMs=timestamp(match[1]),endMs=timestamp(match[2]);
-  const content=plainText(lines.slice(i+1).join(' '));
+  const rawCaption=lines.slice(i+1).join(' ');
+  const content=plainText(rawCaption);
   if(startMs<0||endMs<=startMs||!content||content.length>2000)continue;
-  result.push({id:`cue-${result.length}`,startMs,endMs,text:content});
+  const markers=[...rawCaption.matchAll(/<(\d{2}:\d{2}(?::\d{2})?\.\d{3})>/gu)];
+  const timedRuns:TimedTextRun[]=[];
+  if(markers.length){
+   const points=[{time:startMs,offset:0},...markers.map(marker=>({time:timestamp(marker[1]),offset:marker.index!})),{time:endMs,offset:rawCaption.length}];
+   if(points.every((point,i)=>point.time>=startMs&&point.time<=endMs&&(i===0||point.time>=points[i-1].time))){
+    for(let n=0;n<points.length-1;n++){
+     const a=points[n],b=points[n+1],startChar=plainText(rawCaption.slice(0,a.offset)).length,endChar=plainText(rawCaption.slice(0,b.offset)).length;
+     if(b.time>a.time&&endChar>startChar)timedRuns.push({startMs:a.time,endMs:b.time,startChar,endChar});
+    }
+   }
+  }
+  result.push({id:`cue-${result.length}`,startMs,endMs,text:content,...(timedRuns.length?{timedRuns}:{})});
   if(result.length>MAX_CUES)throw Error('Subtitle file has too many lines.');
  }
  if(!result.length)throw Error('No valid timed subtitles found. Use an SRT or WebVTT file.');
@@ -34,6 +47,9 @@ export function findCueAt(cues:readonly Cue[],ms:number):Cue|undefined{
  while(lo<hi){const mid=(lo+hi)>>1;if(cues[mid].startMs<=ms)lo=mid+1;else hi=mid;}
  for(let i=lo-1;i>=0;i--)if(ms<cues[i].endMs)return cues[i];
  return undefined;
+}
+export function isTimedWordActive(cue:Cue,ms:number,index:number,text:string):boolean{
+ return !!cue.timedRuns?.some(run=>ms>=run.startMs&&ms<run.endMs&&index>=run.startChar&&index+text.length<=run.endChar);
 }
 export function alignedTranslation(cue:Cue,translations:readonly Cue[]):string{
  return translations.filter(row=>Math.min(row.endMs,cue.endMs)-Math.max(row.startMs,cue.startMs)>0).map(row=>row.text).join(' ');
@@ -60,6 +76,23 @@ export function splitSubtitle(text:string,language:DailyLanguage):WordToken[]{
  }
  // An older device without the segmenter still offers selectable words/characters.
  return Array.from(text.matchAll(language==='ja'?/[\p{L}\p{N}]|[^\p{L}\p{N}]+/gu:/[\p{L}\p{N}]+(?:['’][\p{L}]+)*|[^\p{L}\p{N}]+/gu),m=>({text:m[0],word:/[\p{L}\p{N}]/u.test(m[0]),index:m.index!}));
+}
+export type RubyPart={text:string;reading?:string};
+/** Place kana only over the kanji spans when the reading can be aligned unambiguously. */
+export function furiganaParts(text:string,reading:string):RubyPart[]{
+ if(!/\p{Script=Han}/u.test(text)||!reading||!/^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u.test(reading))return [{text}];
+ const normal=(v:string)=>v.replace(/[ァ-ヶ]/gu,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+ const parts=text.match(/\p{Script=Han}+|[^\p{Script=Han}]+/gu)??[text];const matches:RubyPart[][]=[];let attempts=0;
+ function solve(i:number,offset:number,acc:RubyPart[]){
+  if(matches.length>1||++attempts>2000)return;
+  if(i===parts.length){if(offset===reading.length)matches.push(acc);return;}
+  const part=parts[i];if(!/\p{Script=Han}/u.test(part)){
+   if(normal(reading.slice(offset,offset+part.length))===normal(part))solve(i+1,offset+part.length,[...acc,{text:part}]);return;
+  }
+  for(let end=offset+1;end<=reading.length;end++)solve(i+1,end,[...acc,{text:part,reading:reading.slice(offset,end)}]);
+ }
+ if(parts.length<=16&&reading.length<=40)solve(0,0,[]);
+ return matches.length===1&&attempts<=2000?matches[0]:[{text,reading}];
 }
 export type DictionaryEntry={form:string;reading:string;meaning:string};
 export const normalizeWord=(word:string)=>word.normalize('NFKC').toLowerCase().replace(/’/g,"'").trim();
