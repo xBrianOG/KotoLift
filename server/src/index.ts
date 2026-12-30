@@ -54,8 +54,10 @@ app.use(cors({
 
 // Private, disabled by default until the registered OAuth client is configured.
 app.use(createChatgptPluginRouter());
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+// Study sync allows up to 1000 small records; video/audio upload is disabled.
+// Bound request parsing well below the free instance's memory ceiling.
+app.use(express.json({ limit: '2mb' }));
+app.use(express.urlencoded({ extended: true, limit: '256kb', parameterLimit: 200 }));
 // Accept raw text/plain bodies (used by the YouTube cookies upload
 // endpoint, where the user POSTs a cookies.txt file directly).
 app.use(express.text({ type: 'text/plain', limit: '5mb' }));

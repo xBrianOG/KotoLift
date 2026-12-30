@@ -98,7 +98,7 @@ router.post('/analyze', authMiddleware, async (req: any, res: any, next: any) =>
     if (err.name === 'ZodError') {
       return res.status(400).json({
         error: 'Validation Error',
-        details: err.errors
+        details: err.issues
       });
     }
 
@@ -160,7 +160,7 @@ router.post('/translate', authMiddleware, async (req: any, res: any) => {
     res.json({ translation });
   } catch (err: any) {
     if (err.name === 'ZodError') {
-      return res.status(400).json({ error: 'Validation Error', details: err.errors });
+      return res.status(400).json({ error: 'Validation Error', details: err.issues });
     }
     console.error('Translate error:', err);
     res.status(500).json({ error: err.message || 'Translation failed' });

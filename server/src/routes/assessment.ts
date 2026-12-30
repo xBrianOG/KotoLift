@@ -1,11 +1,10 @@
 import { Router } from 'express';
-import OpenAI from 'openai';
+import { requireSession } from '../services/sessionAuth.js';
 
 const router = Router();
 
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-
-const openai = OPENAI_API_KEY ? new OpenAI({ apiKey: OPENAI_API_KEY }) : null;
+// A saved deterministic quiz and matching answer key: no paid generation.
+router.use(requireSession);
 
 const assessmentQuestions = [
   {
@@ -101,52 +100,6 @@ const assessmentQuestions = [
 ];
 
 router.get('/quiz', async (req, res) => {
-  if (openai) {
-    try {
-      const completion = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
-        messages: [
-          {
-            role: "system",
-            content: `You are an English language assessment expert. Generate a 10-question English level assessment quiz. 
-Questions should mix B1 and B2 level and cover:
-- Grammar (verb tenses, conditionals, articles)
-- Vocabulary in context
-- Idioms and expressions
-- Relative clauses
-- Prepositions
-
-Return a JSON array with questions. Each question should have:
-- id: number (1-10)
-- question: string
-- options: array of 4 strings (only one correct)
-- correctAnswer: string (the exact text of the correct option)
-- level: "B1" or "B2"
-- explanation: string (brief explanation of why this is the correct answer)
-
-Format: {"questions": [...]}
-Do NOT include the correct answer in the options in a way that makes it obvious. Make distractors plausible but clearly incorrect.`
-          },
-          {
-            role: "user",
-            content: "Generate a 10-question English level assessment quiz. Mix B1 and B2 questions. Return as JSON."
-          }
-        ],
-        response_format: { type: "json_object" },
-        max_tokens: 4000,
-        temperature: 0.8
-      });
-
-      const content = completion.choices[0]?.message?.content;
-      if (content) {
-        const parsed = JSON.parse(content);
-        return res.json(parsed);
-      }
-    } catch (err: any) {
-      console.error('OpenAI assessment error:', err);
-    }
-  }
-
   res.json({
     questions: assessmentQuestions.map(q => ({
       id: q.id,
@@ -161,8 +114,11 @@ router.post('/submit', async (req, res) => {
   try {
     const { answers } = req.body;
 
-    if (!answers || !Array.isArray(answers)) {
-      return res.status(400).json({ error: 'Answers array required' });
+    if (!Array.isArray(answers) || answers.length !== assessmentQuestions.length ||
+        answers.some(a => !a || typeof a !== 'object' || !Number.isInteger(a.questionId) || typeof a.answer !== 'string' ||
+          !assessmentQuestions.some(q => q.id === a.questionId && q.options.includes(a.answer))) ||
+        new Set(answers.map(a => a.questionId)).size !== assessmentQuestions.length) {
+      return res.status(400).json({ error: 'A complete set of unique valid quiz answers is required' });
     }
 
     let score = 0;
@@ -171,7 +127,7 @@ router.post('/submit', async (req, res) => {
     let b1Total = 0;
     let b2Total = 0;
 
-    answers.forEach((answer: { questionId: number; answer: string }, index: number) => {
+    answers.forEach((answer: { questionId: number; answer: string }) => {
       const question = assessmentQuestions.find(q => q.id === answer.questionId);
       if (question) {
         if (question.level === 'B1') b1Total++;

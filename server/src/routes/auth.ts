@@ -45,7 +45,7 @@ router.post('/apple', async (req, res) => {
     if (err.name === 'ZodError') {
       return res.status(400).json({
         error: 'Validation Error',
-        details: err.errors
+        details: err.issues
       });
     }
 
@@ -187,7 +187,7 @@ router.post('/register', async (req, res) => {
     if (err.name === 'ZodError') {
       return res.status(400).json({
         error: 'Validation Error',
-        details: err.errors
+        details: err.issues
       });
     }
 
@@ -228,7 +228,7 @@ router.post('/login', async (req, res) => {
     if (err.name === 'ZodError') {
       return res.status(400).json({
         error: 'Validation Error',
-        details: err.errors
+        details: err.issues
       });
     }
 
