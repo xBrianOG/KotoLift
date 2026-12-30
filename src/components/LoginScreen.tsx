@@ -111,6 +111,7 @@ export function LoginScreen({ onLogin, pendingChatDraft, onDismissChatDraft, cha
       <div style={{ width: '100%', maxWidth: 400 }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 'var(--space-2xl)' }}>
+          <img src="/assets/sumitomo-logo-v2.webp" alt="" aria-hidden="true" width={76} height={68} style={{display:'block',objectFit:'contain',margin:'0 auto var(--space-sm)'}} />
           <h1 style={{ 
             fontSize: 'var(--font-3xl)', 
             fontWeight: 700, 

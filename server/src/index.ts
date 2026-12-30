@@ -22,7 +22,7 @@ import progressRouter from "./routes/progress.js";
 import flashcardsRouter from "./routes/flashcards.js";
 import studyRouter from "./routes/study.js";
 import pronunciationRouter from './routes/pronunciation.js';
-import { wakePronunciationWorker } from './services/pronunciationWorker.js';
+import { getPronunciationConfig, wakePronunciationWorker } from './services/pronunciationWorker.js';
 import ttsRouter from "./routes/tts.js";
 import regenerateExamplesRouter from "./routes/regenerateExamples.js";
 import cors from "cors";
@@ -90,6 +90,13 @@ app.get("/api/health", (req, res) => {
 });
 
 app.listen(Number(PORT), '0.0.0.0', () => {
+  // Log only validation flags; never disclose the shared credential or origin.
+  const configured = getPronunciationConfig();
+  const enabled = process.env.PRONUNCIATION_ENABLED === 'true';
+  let originValid = false;
+  try { const url = new URL(process.env.PRONUNCIATION_GENERATOR_ORIGIN || ''); originValid = url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash && url.pathname === '/'; } catch { /* not configured */ }
+  const key = process.env.PRONUNCIATION_GENERATOR_SECRET || '';
+  console.info('Pronunciation worker configuration', { configured: !!configured, enabled, originValid, secretValid: key.length >= 32 && !/\s/.test(key) });
   wakePronunciationWorker();
   console.log(`🚀 Server running on http://localhost:${PORT}`);
   console.log(`📹 Video analysis: POST /api/video/analyze`);

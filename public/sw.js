@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sumi-study-shell-v8';
+const CACHE_NAME = 'sumi-study-shell-v9';
 const SHELL = '/';
 const isPublicAsset = url => url.origin===self.location.origin && (url.pathname.startsWith('/assets/') || ['/manifest.json','/Logo.png','/favicon.ico'].includes(url.pathname));
 async function cacheShell(response) {

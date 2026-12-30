@@ -124,9 +124,7 @@ export function AppShell({ current, onNavigate, children, userName, settings, bl
         <div className="sidebar-inner">
           {/* Logo */}
           <div className="sidebar-header-minimal">
-            <div className="sidebar-logo-icon">
-              住
-            </div>
+            <img className="sidebar-logo-icon" src="/assets/sumitomo-logo-v2.webp" alt="" aria-hidden="true" />
             <motion.span 
               className="sidebar-logo-text"
               variants={textVariants}
@@ -267,7 +265,7 @@ onClick={() => {
               <path d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <span className="mobile-header-logo"><span className="mobile-brand-mark" aria-hidden="true">住</span><span className="mobile-brand-text">Sumitomo Benkyō</span></span>
+          <span className="mobile-header-logo"><img className="mobile-brand-mark" src="/assets/sumitomo-logo-v2.webp" alt="" aria-hidden="true" /><span className="mobile-brand-text" lang="ja">住友勉強</span></span>
           <button type="button" className="interface-language-toggle" aria-label={t(language === 'en' ? 'Switch to Japanese' : 'Switch to English')} onClick={() => setLanguage(language === 'en' ? 'ja' : 'en')} lang={language === 'en' ? 'ja' : 'en'}>{language === 'en' ? '日本語' : 'EN'}</button>
         </header>
 

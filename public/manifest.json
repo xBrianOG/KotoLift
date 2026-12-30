@@ -7,9 +7,9 @@
   "theme_color": "#1a1a2e",
   "icons": [
     {
-      "src": "Logo.png",
+      "src": "/assets/sumitomo-icon-v2.png",
       "sizes": "1024x1024",
-      "type": "image/svg+xml"
+      "type": "image/png"
     }
   ]
 }
