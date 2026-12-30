@@ -67,3 +67,40 @@
 .immersion-autoplay-fallback{flex:none;min-height:28px;border:0;background:#254939;color:white;font-size:.75rem;font-weight:650;cursor:pointer;padding:4px 8px}
 .immersion-player-stack:has(.immersion-autoplay-fallback) .immersion-video,.immersion-player-stack:has(.immersion-autoplay-fallback) .immersion-youtube{max-height:calc(clamp(116px,32dvh,320px) - 28px)}
 @media(max-height:650px){.immersion-player-stack:has(.immersion-autoplay-fallback) .immersion-video,.immersion-player-stack:has(.immersion-autoplay-fallback) .immersion-youtube{max-height:calc(clamp(100px,25dvh,155px) - 28px)}}
+
+/* Continuous video-first surface: the header belongs to the player, with a
+   slim control strip and readable captions beneath, not a card around a video. */
+.immersion-integrated-nav{display:flex;align-items:center;gap:12px;flex-shrink:0;margin-bottom:12px}
+.immersion-integrated-nav .immersion-back{margin:0;min-width:40px;min-height:40px}
+.immersion-integrated-nav .immersion-nav{flex:1;margin:0}
+.immersion-screen--feed{padding:0!important;background:#101815;color:#fff;max-width:760px;overflow:hidden}
+.immersion-screen--feed .immersion-integrated-nav{background:#101815;margin:0;padding:4px 10px 0;gap:8px}
+.immersion-screen--feed .immersion-integrated-nav .immersion-back{color:#eaf1ea;background:transparent!important;min-height:40px}
+.immersion-screen--feed .immersion-nav{border:0;background:transparent;padding:0;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:0}
+.immersion-screen--feed .immersion-nav button{color:#b4c3b9;background:transparent;border-radius:0;font-size:.88rem;min-height:42px}
+.immersion-screen--feed .immersion-nav button.selected{color:#f3fff2;background:transparent;box-shadow:none;border-bottom:2px solid #9ed58b}
+.immersion-screen--feed .immersion-slide{padding:0;overflow:hidden;background:#101815}
+.immersion-screen--feed .immersion-slide .immersion-clip{border:0;border-radius:0;background:#f8faf5;color:#23372c}
+.immersion-screen--feed .immersion-slide .immersion-player-frame{background:#101815;max-height:none;min-height:0;flex:none;display:flex;justify-content:center;height:clamp(200px,43dvh,350px)}
+.immersion-screen--feed .immersion-player-stack{width:100%;height:100%;justify-content:center;overflow:hidden}
+.immersion-screen--feed .immersion-video,.immersion-screen--feed .immersion-youtube,.immersion-screen--feed .immersion-media-gate{width:100%;height:100%;max-height:none;min-height:0;aspect-ratio:auto;object-fit:contain;background:#101815}
+.immersion-screen--feed .immersion-youtube iframe{height:100%;width:100%;min-height:200px}
+.immersion-screen--feed .immersion-player-stack:has(.immersion-autoplay-fallback) .immersion-video,.immersion-screen--feed .immersion-player-stack:has(.immersion-autoplay-fallback) .immersion-youtube{max-height:calc(100% - 28px)}
+.immersion-screen--feed .immersion-video-meta{height:40px;padding:2px 9px;background:#101815;color:#e6efe7;gap:8px;display:flex;align-items:center;flex:none}
+.immersion-player-button{background:transparent;border:0;color:#e6efe7;min-width:34px;min-height:34px;display:grid;place-items:center;cursor:pointer;flex:none}
+.immersion-player-button:disabled{opacity:.4}
+.immersion-relative-time{font-size:.68rem;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+.immersion-progress-bar{flex:1;min-width:0;height:18px;accent-color:#a6d68d;cursor:pointer;padding:0;border:none;background:none;box-shadow:none}
+.immersion-speed select{background:#27352c!important;color:#fff!important;border:0!important;min-height:28px!important;font-size:.75rem!important;padding:2px 5px!important}
+.immersion-screen--feed .immersion-toggles{background:#f8faf5;border-top:1px solid #e1e9df;padding:5px 9px}
+.immersion-screen--feed .immersion-caption-controls{margin:0 10px 3px}
+.immersion-screen--feed .immersion-transcript{margin:0 0 2px;border-radius:0;border:0;background:#f8faf5}
+.immersion-screen--feed .immersion-cue.active{background:#edf5e6;box-shadow:inset 4px 0 #72a65f}
+.immersion-screen--feed .immersion-slide-placeholder{height:clamp(200px,43dvh,350px);padding:0;border-radius:0;background:#101815}
+.immersion-screen--feed .immersion-slide-placeholder img{opacity:1;object-fit:contain}
+.immersion-screen--feed .immersion-start-gate{background:#101815}
+@media(max-width:768px){.immersion-screen--feed{padding-top:env(safe-area-inset-top,0px)!important}}
+@media(max-height:650px){.immersion-screen--feed .immersion-integrated-nav{padding-top:0}.immersion-screen--feed .immersion-nav button{min-height:36px}.immersion-screen--feed .immersion-integrated-nav .immersion-back{min-height:36px}.immersion-screen--feed .immersion-slide .immersion-player-frame,.immersion-screen--feed .immersion-slide-placeholder{height:200px}.immersion-screen--feed .immersion-video-meta{height:34px;padding:0 5px;gap:4px}.immersion-player-button{min-width:28px;min-height:30px}.immersion-screen--feed .immersion-toggles{padding:2px 7px}.immersion-screen--feed .immersion-caption-controls{margin-bottom:1px}}
+
+.immersion-screen--feed .immersion-player-stack:has(.immersion-youtube):has(.immersion-autoplay-fallback) .immersion-youtube{min-height:200px;flex-shrink:0}
+.immersion-screen--feed .immersion-player-frame:has(.immersion-youtube):has(.immersion-autoplay-fallback){min-height:228px}

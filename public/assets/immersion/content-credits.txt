@@ -67,3 +67,60 @@ Source: https://commons.wikimedia.org/wiki/File:At_Home_with_Commander_Scott_Kel
 Captions: https://commons.wikimedia.org/wiki/TimedText:At_Home_with_Commander_Scott_Kelly.webm.en.srt
 License: https://www.nasa.gov/nasa-brand-center/images-and-media/
 Japanese translations independently authored; source line breaks normalized.
+
+John Kazaklis / Wikitongues: en-john-intro.mp4 excerpt 00:00.810–00:10.857; rescaled and transcoded to MP4, first-frame poster extracted; both CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Original: https://commons.wikimedia.org/wiki/File:WIKITONGUES-_John_speaking_English%2C_Spanish%2C_and_Greek.webm . Captions: attributed Commons/Amara contributors; translation original.
+Additional MCDC meeting excerpts: same TCappelletto / Wikimedia Foundation CC BY-SA 4.0 and Japanese TimedText contributors listed above; original English translation.
+
+NASA Johnson / Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original
+Source: https://commons.wikimedia.org/wiki/File:Space_station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_%E2%80%93_May_5%2C_2025_%28iss073m261251438%29.webm
+Captions: https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505.srt
+License: https://www.nasa.gov/nasa-brand-center/images-and-media/
+Selected timed excerpts; original Japanese translations.
+
+NASA Johnson / Anne McClain and Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original
+Source: https://commons.wikimedia.org/wiki/File:Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_%E2%80%93_June_23%2C_2025_%28iss073m261741529%29.webm
+Captions: https://images-assets.nasa.gov/video/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623.srt
+License: https://www.nasa.gov/nasa-brand-center/images-and-media/
+Selected timed excerpts; original Japanese translations.
+
+NASA Johnson / Zena Cardman and Mike Fincke (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original
+Source: https://commons.wikimedia.org/wiki/File:NASA_Astronauts_Discusses_Life_In_Space_With_Ohio_Students_%E2%80%93_August_27%2C_2025_%28iss073m262391414%29.webm
+Captions: https://images-assets.nasa.gov/video/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827.srt
+License: https://www.nasa.gov/nasa-brand-center/images-and-media/
+Selected timed excerpts; original Japanese translations.
+
+USGS Hawaiian Volcano Observatory · U.S. public domain; captions via Wikimedia Commons; Japanese translation original
+Source: https://commons.wikimedia.org/wiki/File:What%E2%80%99s_happening_at_K%C4%ABlauea_Volcano-.webm
+Captions: https://commons.wikimedia.org/wiki/TimedText:What%E2%80%99s_happening_at_K%C4%ABlauea_Volcano-.webm.en-us.srt
+License: https://www.usgs.gov/media/videos/whats-happening-kilauea-volcano
+Selected timed excerpts; original Japanese translations.
+
+en-texas-career-dream: NASA Johnson / Nichole Ayers (Expedition 73) · U.S. public domain; captions via Wikimedia Commons; Japanese translation original
+Source: https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505~medium.mp4
+Excerpt: 86753ms–93793ms. Trimmed original excerpt from official NASA source; rescaled and transcoded to H.264/AAC MP4; original audio preserved; no music added. Original NASA captions verified identical to Wikimedia SRT after normalizing BOM/newlines; Japanese translations original.
+
+en-texas-favorite-food: NASA Johnson / Nichole Ayers (Expedition 73) · U.S. public domain; captions via Wikimedia Commons; Japanese translation original
+Source: https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505~medium.mp4
+Excerpt: 859058ms–870336ms. Trimmed original excerpt from official NASA source; rescaled and transcoded to H.264/AAC MP4; original audio preserved; no music added. Original NASA captions verified identical to Wikimedia SRT after normalizing BOM/newlines; Japanese translations original.
+
+en-newyork-phone-call: NASA Johnson / Anne McClain and Nichole Ayers (Expedition 73) · U.S. public domain; captions via Wikimedia Commons; Japanese translation original
+Source: https://images-assets.nasa.gov/video/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623~medium.mp4
+Excerpt: 490423ms–503302ms. Trimmed original excerpt from official NASA source; rescaled and transcoded to H.264/AAC MP4; original audio preserved; no music added. Original NASA captions verified identical to Wikimedia SRT after normalizing BOM/newlines; Japanese translations original.
+
+en-newyork-childhood-world: NASA Johnson / Anne McClain and Nichole Ayers (Expedition 73) · U.S. public domain; captions via Wikimedia Commons; Japanese translation original
+Source: https://images-assets.nasa.gov/video/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623~medium.mp4
+Excerpt: 1106538ms–1125924ms. Trimmed original excerpt from official NASA source; rescaled and transcoded to H.264/AAC MP4; original audio preserved; no music added. Original NASA captions verified identical to Wikimedia SRT after normalizing BOM/newlines; Japanese translations original.
+
+en-ohio-weekend: NASA Johnson / Zena Cardman and Mike Fincke (Expedition 73) · U.S. public domain; captions via Wikimedia Commons; Japanese translation original
+Source: https://images-assets.nasa.gov/video/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827~medium.mp4
+Excerpt: 843709ms–861193ms. Trimmed original excerpt from official NASA source; rescaled and transcoded to H.264/AAC MP4; original audio preserved; no music added. Original NASA captions verified identical to Wikimedia SRT after normalizing BOM/newlines; Japanese translations original.
+
+en-ohio-internet: NASA Johnson / Zena Cardman and Mike Fincke (Expedition 73) · U.S. public domain; captions via Wikimedia Commons; Japanese translation original
+Source: https://images-assets.nasa.gov/video/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827~medium.mp4
+Excerpt: 861260ms–869301ms. Trimmed original excerpt from official NASA source; rescaled and transcoded to H.264/AAC MP4; original audio preserved; no music added. Original NASA captions verified identical to Wikimedia SRT after normalizing BOM/newlines; Japanese translations original.
+
+Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original
+Source: https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm
+Captions: https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt
+License: https://creativecommons.org/licenses/by/3.0/
+Author course: https://www.py4e.com/; original Japanese translations.

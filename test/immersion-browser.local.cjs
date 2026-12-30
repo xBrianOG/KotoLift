@@ -6,10 +6,10 @@ const assert=require('node:assert/strict');
  for(const [width,native,target,ui] of [[393,'en','ja','en'],[320,'ja','en','ja']]){
   const owner='immersion-fixture-'+width,cards=[];let writes=0,unexpected=0;
   const context=await browser.newContext({viewport:{width,height:width===320?568:844},deviceScaleFactor:1,hasTouch:true,isMobile:true,serviceWorkers:'block'});const page=await context.newPage();
-  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const localRequests=new Set();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',async r=>{
    const u=new URL(r.request().url()),method=r.request().method();
-   if(u.origin==='http://127.0.0.1:4191')return r.continue();
+   if(u.origin==='http://127.0.0.1:4191'){localRequests.add(u.pathname);return r.continue();}
    if(u.hostname!=='kotolift.onrender.com'){unexpected++;return r.abort();}
    const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
    if(method==='OPTIONS')return r.fulfill({status:204,headers});
@@ -25,21 +25,22 @@ const assert=require('node:assert/strict');
   await page.locator('.bottom-tab').getByRole('button',{name:ui==='ja'?'学習':'Study',exact:true}).click();
   await page.locator('.study-choice--immersion').click();await page.locator('.immersion-screen').waitFor();
   if(target==='en'){
-   await page.locator('.immersion-nav button').nth(1).click();await page.locator('.immersion-search input').fill('Getting around');await page.locator('.immersion-clip-row').click();
+   await page.locator('.immersion-nav button').nth(1).click();await page.locator('.immersion-search input').fill('Getting around');await page.locator('.immersion-clip-row').click();await page.waitForFunction(()=>document.querySelector('.immersion-clip')?.getAttribute('aria-label')==='道を聞く');await page.waitForTimeout(250);
   }
-  assert.equal(await page.locator('video.immersion-video,.immersion-youtube iframe').count(),0);
+  assert.equal(await page.locator('video.immersion-video,.immersion-youtube iframe').count(),0);assert.equal(await page.locator('.immersion-clip-heading,.immersion-clip-pager').count(),0);
   await page.locator('.immersion-start-gate button').click();
   await page.locator('video.immersion-video').waitFor();
+  assert.equal(await page.locator('video').evaluate(v=>v.controls),false);assert(await page.locator('.immersion-progress-bar').count());
   await page.waitForFunction(()=>document.querySelector('video.immersion-video').currentTime>.15);
   if(target==='ja'){
-   const viewport=page.locator('.immersion-feed');const first=await page.locator('.immersion-clip h2').innerText(),box=await viewport.boundingBox();const cdp=await context.newCDPSession(page);
+   const viewport=page.locator('.immersion-feed');const first=await page.locator('.immersion-clip').getAttribute('aria-label'),box=await viewport.boundingBox();const cdp=await context.newCDPSession(page);
    // Real touch drag with snap; only one video can be mounted.
    const x=Math.floor(box.x+box.width*.5),start=Math.floor(box.y+65),end=Math.floor(box.y+box.height-35);
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:end}]});
    for(let i=1;i<=12;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:Math.round(end+(start-end)*i/12)}]});}
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-   await page.waitForFunction(title=>document.querySelector('.immersion-clip h2')?.textContent!==title&&document.querySelectorAll('.immersion-slide .immersion-clip').length===1,first,{timeout:8000});
-   await page.locator('.immersion-clip-pager button').first().click();await page.waitForFunction(title=>document.querySelector('.immersion-clip h2')?.textContent===title,first);
+   await page.waitForFunction(title=>document.querySelector('.immersion-clip')?.getAttribute('aria-label')!==title&&document.querySelectorAll('.immersion-slide .immersion-clip').length===1,first,{timeout:8000});
+   await viewport.focus();await page.keyboard.press('PageUp');await page.waitForFunction(title=>document.querySelector('.immersion-clip')?.getAttribute('aria-label')===title,first);
    assert.equal(await page.locator('video.immersion-video').count(),1);assert.equal(await page.locator('.immersion-start-gate').count(),0);
    await page.waitForFunction(()=>document.querySelector('video.immersion-video').currentTime>.15);
    await page.locator('.immersion-caption-controls button').nth(1).click();await page.locator('.immersion-word ruby rt').first().waitFor({timeout:10000});
@@ -55,7 +56,7 @@ const assert=require('node:assert/strict');
   // Actual timed subtitles, dictionary asset requests, and explicit bilingual card creation.
   if(target==='ja')await page.locator('.immersion-caption-controls button').nth(1).click();
   const word=target==='ja'?page.locator('.immersion-word').filter({hasText:'日本'}).first():page.locator('.immersion-word').filter({hasText:'station'}).first();
-  await word.click();assert(await page.locator('dialog.immersion-word-sheet').evaluate(d=>d.open));if(await page.locator('.immersion-context-gloss').count()){await page.locator('.immersion-word-panel').getByRole('button',{name:ui==='ja'?'辞書のほかの意味':'More dictionary meanings'}).click();}await page.locator('.immersion-definition').first().waitFor({timeout:12000});await page.locator('.immersion-definition').first().click();
+  await word.scrollIntoViewIfNeeded();await word.click();assert(await page.locator('dialog.immersion-word-sheet').evaluate(d=>d.open));if(await page.locator('.immersion-context-gloss').count()){await page.locator('.immersion-word-panel').getByRole('button',{name:ui==='ja'?'辞書のほかの意味':'More dictionary meanings'}).click();}await page.locator('.immersion-definition').first().waitFor({timeout:12000});await page.locator('.immersion-definition').first().click();
   await page.screenshot({path:`/tmp/immersion-dictionary-${width}.png`,animations:'disabled'});
   await page.locator('.immersion-word-panel textarea').fill(target==='ja'?'Japan':'駅');await page.locator('.immersion-save-actions .btn-primary').click();
   await page.waitForFunction(()=>document.querySelector('.immersion-save-actions .btn-primary')?.disabled&&/Saved to My Cards|マイカードに保存しました/.test(document.querySelector('.immersion-save-actions .btn-primary')?.textContent));
@@ -68,6 +69,22 @@ const assert=require('node:assert/strict');
   await page.locator('.immersion-nav button').nth(1).click();await page.locator('.immersion-search input').fill(target==='ja'?'日本':'station');assert(await page.locator('.immersion-clip-row').count()>0);
   await page.screenshot({path:`/tmp/immersion-explore-${width}.png`,animations:'disabled'});
   const layout=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth,screen:document.querySelector('.immersion-screen').scrollWidth,client:document.querySelector('.immersion-screen').clientWidth}));assert(layout.body<=layout.viewport+1,JSON.stringify(layout));assert(layout.screen<=layout.client+1,JSON.stringify(layout));
+  if(target==='en'){
+   await page.locator('.immersion-search input').fill('Three languages at home');await page.locator('.immersion-clip-row').click();
+   await page.waitForFunction(()=>document.querySelector('.immersion-clip')?.getAttribute('aria-label')==='家族で話す3つの言語');await page.waitForTimeout(250);
+   if(await page.locator('.immersion-start-gate button').count())await page.locator('.immersion-start-gate button').click();
+   await page.waitForFunction(()=>document.querySelector('video')?.readyState>=2&&document.querySelector('video')?.currentTime>.15);
+   assert.match(await page.locator('video').getAttribute('src'),/en-john-intro.mp4/);
+   assert.equal(await page.locator('.immersion-progress-bar').getAttribute('max'),'10047');
+   await page.locator('video').evaluate(v=>v.pause());await page.screenshot({path:'/tmp/immersion-authentic-320.png',animations:'disabled'});
+   assert.match(await page.locator('.immersion-relative-time').innerText(),/00:10/);
+   console.log('PASS actual authored excerpt, physical duration and relative timeline');
+   const feed=page.locator('.immersion-feed');await page.waitForTimeout(500);assert(localRequests.has('/assets/immersion/en-newyork-phone-call.mp4'),'the next native excerpt was not prefetched: '+[...localRequests].filter(v=>v.includes('immersion/en-')).join(','));
+   await feed.focus();await page.keyboard.press('PageDown');await page.waitForFunction(()=>document.querySelector('.immersion-clip')?.getAttribute('aria-label')==='家族や友達に電話する');
+   await page.waitForFunction(()=>document.querySelector('video')?.readyState>=2&&document.querySelector('video')?.currentTime>.15);
+   assert.match(await page.locator('video').getAttribute('src'),/^blob:/);assert.equal(await page.locator('video').count(),1);
+   console.log('PASS preloaded next short clip plays from memory, previous player removed');
+  }
   if(width===393){
    await page.locator('.immersion-nav button').nth(2).click();await page.locator('.immersion-import .immersion-levels button').nth(1).click();
    const files=page.locator('.immersion-import input[type=file]');await files.nth(0).setInputFiles('public/assets/immersion/ja-introductions.mp4');

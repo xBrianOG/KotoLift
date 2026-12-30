@@ -49,8 +49,8 @@ describe('timed caption import and synchronized study',()=>{
   expect(cardMeaningCandidates('《名》【ǽpl】りんご / リンゴの木','en')).toEqual(['りんご','リンゴの木']);
  });
  it('ships bilingual, bounded, attributed clip ranges, including local playable practice',()=>{
-  expect(immersionClips.filter(c=>c.language==='ja').length).toBeGreaterThanOrEqual(4);expect(immersionClips.filter(c=>c.language==='en').length).toBeGreaterThanOrEqual(4);
-  for(const c of immersionClips){expect(c.cues.length).toBeGreaterThan(0);for(const row of c.cues){expect(row.startMs).toBeGreaterThanOrEqual(c.startMs);expect(row.endMs).toBeLessThanOrEqual(c.endMs!);expect(alignedTranslation(row,c.translations)).not.toBe('');}if(c.source.kind==='video'&&!c.source.external)expect(existsSync('public'+c.source.url)).toBe(true);else expect(c.sourcePage&&c.license&&c.captionSource).toBeTruthy();}
+  expect(new Set(immersionClips.map(c=>c.id)).size).toBe(immersionClips.length);expect(immersionClips.filter(c=>c.language==='en'&&c.accent==='American English').length).toBeGreaterThanOrEqual(26);expect(immersionClips.filter(c=>c.language==='ja').length).toBeGreaterThanOrEqual(4);expect(immersionClips.filter(c=>c.language==='en').length).toBeGreaterThanOrEqual(4);
+  for(const c of immersionClips){expect(c.cues.length).toBeGreaterThan(0);for(const row of c.cues){expect(row.startMs).toBeGreaterThanOrEqual(c.startMs);expect(row.endMs).toBeLessThanOrEqual(c.endMs!);expect(alignedTranslation(row,c.translations)).not.toBe('');}if(c.source.kind==='video'&&!c.source.external){expect(existsSync('public'+c.source.url)).toBe(true);if(c.source.sourceOffsetMs!==undefined){expect(c.source.sourceOffsetMs).toBe(c.startMs);expect(c.sourcePage&&c.license&&c.captionSource).toBeTruthy();}}else expect(c.sourcePage&&c.license&&c.captionSource).toBeTruthy();}
  });
  it('archives the original dialect clips without breaking saved context replay',()=>{
   expect(immersionClips.filter(c=>c.archived).map(c=>c.id).sort()).toEqual(['en-sandra-intro','en-sandra-travel']);

@@ -8,12 +8,13 @@
     "level": "Beginner",
     "topic": "Introductions",
     "source": {
-      "kind": "youtube",
-      "id": "22HBqPN8Oco"
+      "kind": "video",
+      "url": "/assets/immersion/en-john-intro.mp4",
+      "sourceOffsetMs": 810
     },
     "sourcePage": "https://commons.wikimedia.org/wiki/File:WIKITONGUES-_John_speaking_English%2C_Spanish%2C_and_Greek.webm",
     "captionSource": "https://commons.wikimedia.org/wiki/TimedText:WIKITONGUES-_John_speaking_English%2C_Spanish%2C_and_Greek.webm.en.srt?oldid=333965289",
-    "credit": "Wikitongues / John Kazaklis · CC BY-SA 4.0; captions: Amara.org community via Commons; Japanese translation: original",
+    "credit": "Wikitongues / John Kazaklis · CC BY-SA 4.0; captions: Amara.org community via Commons; Japanese translation: original; video excerpt trimmed, rescaled and transcoded under CC BY-SA 4.0",
     "license": "https://creativecommons.org/licenses/by-sa/4.0/",
     "startMs": 810,
     "endMs": 10857,
@@ -57,7 +58,8 @@
         "text": "どれも私と家族にとって母語です。"
       }
     ],
-    "accent": "American English"
+    "accent": "American English",
+    "poster": "/assets/immersion/en-john-intro.jpg"
   },
   {
     "language": "en",
@@ -68,8 +70,9 @@
     "level": "Beginner",
     "topic": "Family",
     "source": {
-      "kind": "youtube",
-      "id": "22HBqPN8Oco"
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/WIKITONGUES-_John_speaking_English%2C_Spanish%2C_and_Greek.webm",
+      "external": true
     },
     "sourcePage": "https://commons.wikimedia.org/wiki/File:WIKITONGUES-_John_speaking_English%2C_Spanish%2C_and_Greek.webm",
     "captionSource": "https://commons.wikimedia.org/wiki/TimedText:WIKITONGUES-_John_speaking_English%2C_Spanish%2C_and_Greek.webm.en.srt?oldid=333965289",
@@ -117,7 +120,8 @@
         "text": "でも父はギリシャ出身で、母はボリビア出身なんです。"
       }
     ],
-    "accent": "American English"
+    "accent": "American English",
+    "poster": "/assets/immersion/en-john-intro.jpg"
   },
   {
     "language": "ja",
@@ -553,6 +557,2155 @@
         "startMs": 344586,
         "endMs": 347696,
         "text": "スペースシャトルのミッションではなかなかできないことです。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "language": "ja",
+    "translationLanguage": "en",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/MCDC_Onboarding_%22Ask_me_Anything%22_session_-_Japanese_language.webm",
+      "external": true
+    },
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:MCDC_Onboarding_%22Ask_me_Anything%22_session_-_Japanese_language.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:MCDC_Onboarding_%22Ask_me_Anything%22_session_-_Japanese_language.webm.ja.srt",
+    "credit": "TCappelletto (Wikimedia Foundation) · CC BY-SA 4.0; Commons TimedText contributors; punctuation normalized and original English translation.",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "poster": "/assets/immersion/meeting.jpg",
+    "id": "ja-meeting-followup",
+    "title": "Following up after a meeting",
+    "titleJa": "会議後に回答する",
+    "level": "Advanced",
+    "topic": "Work & meetings",
+    "startMs": 221929,
+    "endMs": 244600,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 221959,
+        "endMs": 230180,
+        "text": "また、時間の配分によって質問にお答えができなかった場合には、"
+      },
+      {
+        "id": "cue-1",
+        "startMs": 230940,
+        "endMs": 234540,
+        "text": "会議の後にちょっと時間をいただきますけれども、"
+      },
+      {
+        "id": "cue-2",
+        "startMs": 234540,
+        "endMs": 240060,
+        "text": "文字でお返事をいたします。で、本日の会議の"
+      },
+      {
+        "id": "cue-3",
+        "startMs": 240060,
+        "endMs": 244580,
+        "text": "報告書をまとめます。そちらにお答えを載せます。"
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 221959,
+        "endMs": 230180,
+        "text": "Also, if time constraints prevent us from answering your questions,"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 230940,
+        "endMs": 234540,
+        "text": "please give us a little time after the meeting,"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 234540,
+        "endMs": 240060,
+        "text": "and we will reply in writing. As for today’s meeting,"
+      },
+      {
+        "id": "tr-3",
+        "startMs": 240060,
+        "endMs": 244580,
+        "text": "we will compile a report and include our answers there."
+      }
+    ]
+  },
+  {
+    "language": "ja",
+    "translationLanguage": "en",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/MCDC_Onboarding_%22Ask_me_Anything%22_session_-_Japanese_language.webm",
+      "external": true
+    },
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:MCDC_Onboarding_%22Ask_me_Anything%22_session_-_Japanese_language.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:MCDC_Onboarding_%22Ask_me_Anything%22_session_-_Japanese_language.webm.ja.srt",
+    "credit": "TCappelletto (Wikimedia Foundation) · CC BY-SA 4.0; Commons TimedText contributors; punctuation normalized and original English translation.",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "poster": "/assets/immersion/meeting.jpg",
+    "id": "ja-meeting-language-switch",
+    "title": "Speaking through an interpreter",
+    "titleJa": "通訳を通して話す",
+    "level": "Advanced",
+    "topic": "Work & meetings",
+    "startMs": 132360,
+    "endMs": 152500,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 132360,
+        "endMs": 137640,
+        "text": "日本語のチャンネルにしたまま質問をお話になりますと、"
+      },
+      {
+        "id": "cue-1",
+        "startMs": 137640,
+        "endMs": 142680,
+        "text": "そうすると通訳者に、"
+      },
+      {
+        "id": "cue-2",
+        "startMs": 142680,
+        "endMs": 149959,
+        "text": "皆さんの声が聞こえます。そして、通訳者の側でスイッチを変えて英語に変えて、"
+      },
+      {
+        "id": "cue-3",
+        "startMs": 151000,
+        "endMs": 152500,
+        "text": "説明いたします。"
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 132360,
+        "endMs": 137640,
+        "text": "If you ask a question while staying on the Japanese channel,"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 137640,
+        "endMs": 142680,
+        "text": "then the interpreter"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 142680,
+        "endMs": 149959,
+        "text": "will be able to hear you. The interpreter will switch over to English"
+      },
+      {
+        "id": "tr-3",
+        "startMs": 151000,
+        "endMs": 152500,
+        "text": "and explain what you have said."
+      }
+    ]
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_%E2%80%93_May_5%2C_2025_%28iss073m261251438%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505.srt",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/en-texas-career-dream.mp4",
+      "sourceOffsetMs": 86753
+    },
+    "id": "en-texas-career-dream",
+    "title": "What I wanted to be",
+    "titleJa": "なりたかった職業",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Careers",
+    "credit": "NASA Johnson / Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original; trimmed and transcoded excerpt",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 86753,
+    "endMs": 93793,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 86753,
+        "endMs": 93793,
+        "text": "You know, for me personally, I've always had an affinity for the sky and for space, and I knew I wanted to fly from an early age."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 86753,
+        "endMs": 93793,
+        "text": "私個人としては、昔から空や宇宙に心を引かれていて、幼い頃から空を飛びたいと思っていました。"
+      }
+    ],
+    "accent": "American English",
+    "poster": "/assets/immersion/en-texas-career-dream.jpg"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_%E2%80%93_June_23%2C_2025_%28iss073m261741529%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623.srt",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/en-newyork-phone-call.mp4",
+      "sourceOffsetMs": 490423
+    },
+    "id": "en-newyork-phone-call",
+    "title": "Calling family and friends",
+    "titleJa": "家族や友達に電話する",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Family & communication",
+    "credit": "NASA Johnson / Anne McClain and Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original; trimmed and transcoded excerpt",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 490423,
+    "endMs": 503302,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 490423,
+        "endMs": 493826,
+        "text": "Um, so we can communicate with our friends and families via the internet."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 493893,
+        "endMs": 496128,
+        "text": "Uh, we have the ability to call them on the phone as well."
+      },
+      {
+        "id": "cue-2",
+        "startMs": 496195,
+        "endMs": 501133,
+        "text": "So just, like, if you can imagine just picking up a cell phone and answering from the International Space Station."
+      },
+      {
+        "id": "cue-3",
+        "startMs": 501200,
+        "endMs": 503302,
+        "text": "You can't call us, but we can call you."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 490423,
+        "endMs": 493826,
+        "text": "インターネットを通じて友人や家族と連絡を取ることができます。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 493893,
+        "endMs": 496128,
+        "text": "電話をかけることもできます。"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 496195,
+        "endMs": 501133,
+        "text": "国際宇宙ステーションから携帯電話を取って話すところを想像してみてください。"
+      },
+      {
+        "id": "tr-3",
+        "startMs": 501200,
+        "endMs": 503302,
+        "text": "こちらへ電話することはできませんが、こちらからかけることはできます。"
+      }
+    ],
+    "accent": "American English",
+    "poster": "/assets/immersion/en-newyork-phone-call.jpg"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:NASA_Astronauts_Discusses_Life_In_Space_With_Ohio_Students_%E2%80%93_August_27%2C_2025_%28iss073m262391414%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827~medium.mp4",
+      "external": true
+    },
+    "id": "en-ohio-travel-time",
+    "title": "How long does it take?",
+    "titleJa": "どれくらい時間がかかる？",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Travel",
+    "credit": "NASA Johnson / Zena Cardman and Mike Fincke (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 108374,
+    "endMs": 118685,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 108374,
+        "endMs": 111845,
+        "text": "So it really depends on where the space station is and when we launch."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 111911,
+        "endMs": 118685,
+        "text": "But I'll tell you what. Just to get from Earth to space takes less than ten minutes. It's amazing."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 108374,
+        "endMs": 111845,
+        "text": "つまり、どれくらいかかるかは宇宙ステーションがどこにあるか、いつ打ち上げるかによります。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 111911,
+        "endMs": 118685,
+        "text": "でも地球から宇宙へ行くだけなら10分もかからないんですよ。すごいですよね。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:What%E2%80%99s_happening_at_K%C4%ABlauea_Volcano-.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:What%E2%80%99s_happening_at_K%C4%ABlauea_Volcano-.webm.en-us.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/What%E2%80%99s_happening_at_K%C4%ABlauea_Volcano-.webm",
+      "external": true
+    },
+    "id": "en-kilauea-remote-work",
+    "title": "Working from temporary offices",
+    "titleJa": "仮のオフィスで働く",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Work",
+    "credit": "USGS Hawaiian Volcano Observatory · U.S. public domain; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://www.usgs.gov/media/videos/whats-happening-kilauea-volcano",
+    "startMs": 105622,
+    "endMs": 113696,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 105622,
+        "endMs": 113696,
+        "text": "Besides working out of temporary facilities, at the present time most of us are also teleworking when we're not doing fieldwork."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 105622,
+        "endMs": 113696,
+        "text": "仮の施設で働いているだけでなく、現在は現地調査をしていないとき、私たちの多くがリモートワークをしています。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_%E2%80%93_May_5%2C_2025_%28iss073m261251438%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505~medium.mp4",
+      "external": true
+    },
+    "id": "en-texas-math-as-child",
+    "title": "I loved math growing up",
+    "titleJa": "子どもの頃から数学が好き",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "School & careers",
+    "credit": "NASA Johnson / Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 109943,
+    "endMs": 116950,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 109943,
+        "endMs": 114547,
+        "text": "I loved math growing up as well, so that was just kind of a natural path for me as well."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 114614,
+        "endMs": 116950,
+        "text": "And then the Air Force led me, uh, to NASA."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 109943,
+        "endMs": 114547,
+        "text": "子どもの頃は数学も大好きだったので、私にとっては自然な進路でもありました。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 114614,
+        "endMs": 116950,
+        "text": "そして空軍を経て、NASAにたどり着きました。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_%E2%80%93_June_23%2C_2025_%28iss073m261741529%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623~medium.mp4",
+      "external": true
+    },
+    "id": "en-newyork-comfortable-bed",
+    "title": "Getting used to sleeping in space",
+    "titleJa": "宇宙で寝ることに慣れる",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Daily life",
+    "credit": "NASA Johnson / Anne McClain and Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 274807,
+    "endMs": 286519,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 274807,
+        "endMs": 279245,
+        "text": "I love this question about sleeping because it's one of the first things that we have to get used to on space station."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 279312,
+        "endMs": 286519,
+        "text": "So first of all, when you lay down in your bed at night, think about where all your arms and your legs go. They kind of just flop back onto the bed, right?"
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 274807,
+        "endMs": 279245,
+        "text": "眠ることについてのこの質問、大好きです。宇宙ステーションで最初に慣れなければならないことの一つだからです。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 279312,
+        "endMs": 286519,
+        "text": "まず、夜ベッドに横になるとき、腕や脚がどうなるか考えてみてください。力が抜けてベッドに落ちますよね？"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:NASA_Astronauts_Discusses_Life_In_Space_With_Ohio_Students_%E2%80%93_August_27%2C_2025_%28iss073m262391414%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827~medium.mp4",
+      "external": true
+    },
+    "id": "en-ohio-adjusting",
+    "title": "Getting used to something new",
+    "titleJa": "新しいことに慣れる",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Daily life & work",
+    "credit": "NASA Johnson / Zena Cardman and Mike Fincke (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 130063,
+    "endMs": 140807,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 130063,
+        "endMs": 132499,
+        "text": "There are a lot of different things to adjust to."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 132565,
+        "endMs": 140807,
+        "text": "One of the biggest ones I noticed is you're switching from a training environment you've been practicing for so many years into finally actually doing the mission."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 130063,
+        "endMs": 132499,
+        "text": "慣れなければならないことがたくさんあります。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 132565,
+        "endMs": 140807,
+        "text": "大きな変化の一つは、何年も練習してきた訓練の環境から、ついに実際のミッションを遂行する環境へ移ることです。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:What%E2%80%99s_happening_at_K%C4%ABlauea_Volcano-.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:What%E2%80%99s_happening_at_K%C4%ABlauea_Volcano-.webm.en-us.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/What%E2%80%99s_happening_at_K%C4%ABlauea_Volcano-.webm",
+      "external": true
+    },
+    "id": "en-kilauea-virtual-events",
+    "title": "Virtual rather than in-person",
+    "titleJa": "対面ではなくオンライン",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Work & events",
+    "credit": "USGS Hawaiian Volcano Observatory · U.S. public domain; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://www.usgs.gov/media/videos/whats-happening-kilauea-volcano",
+    "startMs": 147864,
+    "endMs": 166082,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 147864,
+        "endMs": 155104,
+        "text": "First and foremost, all of our talks and even our field trips are virtual this year, instead of in-person."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 155104,
+        "endMs": 166082,
+        "text": "And this is because of the ongoing COVID-19 pandemic. So, we miss interacting with the community directly and we hope to do so again in the future."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 147864,
+        "endMs": 155104,
+        "text": "まず何より、今年の講演も現地見学会もすべて対面ではなくオンラインです。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 155104,
+        "endMs": 166082,
+        "text": "新型コロナウイルスの流行が続いているためです。地域の皆さんと直接交流できず寂しく思っていますが、また将来そうできることを願っています。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_%E2%80%93_May_5%2C_2025_%28iss073m261251438%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505~medium.mp4",
+      "external": true
+    },
+    "id": "en-texas-limited-resources",
+    "title": "Learning to live with less",
+    "titleJa": "限られたもので生活する",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Daily life",
+    "credit": "NASA Johnson / Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 264831,
+    "endMs": 278044,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 264831,
+        "endMs": 269569,
+        "text": "You know, I think one of the biggest things that I've learned up here is how to live and work with limited resources."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 269636,
+        "endMs": 278044,
+        "text": "You know, we get cargo vehicles that come up every six months or so, but we don't have running water, so we have to wear our clothes more often than you would on Earth."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 264831,
+        "endMs": 269569,
+        "text": "宇宙で学んだ最も大きなことの一つは、限られた資源で生活し、働く方法だと思います。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 269636,
+        "endMs": 278044,
+        "text": "半年くらいごとに補給船が来ますが、水道がないため、地上よりも同じ服を長く着る必要があります。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_%E2%80%93_June_23%2C_2025_%28iss073m261741529%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623~medium.mp4",
+      "external": true
+    },
+    "id": "en-newyork-smell",
+    "title": "The smell of your favorite food",
+    "titleJa": "好きな食べ物の香り",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Food & senses",
+    "credit": "NASA Johnson / Anne McClain and Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 964096,
+    "endMs": 971403,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 964096,
+        "endMs": 967333,
+        "text": "So let's think about your favorite food and how good it smells."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 967399,
+        "endMs": 971403,
+        "text": "Actually, what you're smelling is, like, little tiny particles of that food."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 964096,
+        "endMs": 967333,
+        "text": "大好きな食べ物と、そのいい香りを想像してみてください。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 967399,
+        "endMs": 971403,
+        "text": "実際に嗅いでいるのは、その食べ物のとても小さな粒子なのです。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:NASA_Astronauts_Discusses_Life_In_Space_With_Ohio_Students_%E2%80%93_August_27%2C_2025_%28iss073m262391414%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827.srt",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/en-ohio-weekend.mp4",
+      "sourceOffsetMs": 843709
+    },
+    "id": "en-ohio-weekend",
+    "title": "Taking a day off",
+    "titleJa": "休日を取る",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Work & daily life",
+    "credit": "NASA Johnson / Zena Cardman and Mike Fincke (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original; trimmed and transcoded excerpt",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 843709,
+    "endMs": 861193,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 843709,
+        "endMs": 851050,
+        "text": "Yeah, thankfully we do get breaks, and so do the teams on the ground who are working mostly around the clock to keep us safe."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 851116,
+        "endMs": 861193,
+        "text": "Up here, we usually get Sundays off, and we're working most days from about 7 a.m. to 7 p.m., but we can take time off in the evening, especially to share a meal."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 843709,
+        "endMs": 851050,
+        "text": "ありがたいことに私たちも休憩を取れますし、私たちの安全のためにほぼ24時間体制で働く地上チームも休憩を取れます。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 851116,
+        "endMs": 861193,
+        "text": "こちらでは通常、日曜日は休みです。ほとんどの日は朝7時から夜7時ごろまで働きますが、夕方には休憩を取れます。特にみんなで食事をする時間です。"
+      }
+    ],
+    "accent": "American English",
+    "poster": "/assets/immersion/en-ohio-weekend.jpg"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:What%E2%80%99s_happening_at_K%C4%ABlauea_Volcano-.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:What%E2%80%99s_happening_at_K%C4%ABlauea_Volcano-.webm.en-us.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/What%E2%80%99s_happening_at_K%C4%ABlauea_Volcano-.webm",
+      "external": true
+    },
+    "id": "en-kilauea-phone-alert",
+    "title": "An alert on my phone",
+    "titleJa": "スマートフォンに届いた通知",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Technology & work",
+    "credit": "USGS Hawaiian Volcano Observatory · U.S. public domain; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://www.usgs.gov/media/videos/whats-happening-kilauea-volcano",
+    "startMs": 436469,
+    "endMs": 461527,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 436469,
+        "endMs": 444677,
+        "text": "And for me personally, the first indication that I got of the eruption was an automated alert on my smartphone,"
+      },
+      {
+        "id": "cue-1",
+        "startMs": 444677,
+        "endMs": 458774,
+        "text": "because we have this thermal camera that's running and it has an algorithm that kind of detects anomalously high temperatures and I got an alert at dinnertime saying, hey, there could be lava, as you can see here."
+      },
+      {
+        "id": "cue-2",
+        "startMs": 458774,
+        "endMs": 461527,
+        "text": "And in this case, the computer was actually right."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 436469,
+        "endMs": 444677,
+        "text": "私個人の場合、噴火について最初に知ったのはスマートフォンへの自動通知でした。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 444677,
+        "endMs": 458774,
+        "text": "稼働中の熱画像カメラには異常な高温を検知するアルゴリズムがあり、夕食時に「溶岩があるかもしれない」という通知が届いたのです。"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 458774,
+        "endMs": 461527,
+        "text": "今回はコンピューターの判断が正しかったのです。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_%E2%80%93_May_5%2C_2025_%28iss073m261251438%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505~medium.mp4",
+      "external": true
+    },
+    "id": "en-texas-creative",
+    "title": "Being creative with resources",
+    "titleJa": "工夫して資源を使う",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Daily life",
+    "credit": "NASA Johnson / Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 286185,
+    "endMs": 291791,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 286185,
+        "endMs": 291791,
+        "text": "you know, I've learned how to be creative and use limited resources up here on the International Space Station."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 286185,
+        "endMs": 291791,
+        "text": "国際宇宙ステーションの中で、工夫して限られた資源を使う方法を学びました。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_%E2%80%93_June_23%2C_2025_%28iss073m261741529%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623~medium.mp4",
+      "external": true
+    },
+    "id": "en-newyork-little-breeze",
+    "title": "Feeling a little breeze",
+    "titleJa": "そよ風を感じる",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Daily life",
+    "credit": "NASA Johnson / Anne McClain and Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 992324,
+    "endMs": 1002601,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 992324,
+        "endMs": 996762,
+        "text": "And it's interesting because right here where we are, we can both actually feel a little bit of a breeze."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 996829,
+        "endMs": 1002601,
+        "text": "The air is constantly moving in space station, and so smells dissipate actually as the air moves."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 992324,
+        "endMs": 996762,
+        "text": "面白いことに、私たち二人は今ここで、少し風を感じることができます。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 996829,
+        "endMs": 1002601,
+        "text": "宇宙ステーションでは空気が常に動いているので、空気の動きとともににおいも消えていきます。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:NASA_Astronauts_Discusses_Life_In_Space_With_Ohio_Students_%E2%80%93_August_27%2C_2025_%28iss073m262391414%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827.srt",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/en-ohio-internet.mp4",
+      "sourceOffsetMs": 861260
+    },
+    "id": "en-ohio-internet",
+    "title": "Streaming a movie",
+    "titleJa": "映画をストリーミングで見る",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Movies & technology",
+    "credit": "NASA Johnson / Zena Cardman and Mike Fincke (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original; trimmed and transcoded excerpt",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 861260,
+    "endMs": 869301,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 861260,
+        "endMs": 863462,
+        "text": "We do have satellite-based internet."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 863529,
+        "endMs": 869301,
+        "text": "It's not great enough to stream a movie, but I'd rather be looking out the window."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 861260,
+        "endMs": 863462,
+        "text": "衛星インターネットはあります。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 863529,
+        "endMs": 869301,
+        "text": "映画をストリーミングで見るほど快適ではありません。でも私は窓の外を眺める方が好きです。"
+      }
+    ],
+    "accent": "American English",
+    "poster": "/assets/immersion/en-ohio-internet.jpg"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:What%E2%80%99s_happening_at_K%C4%ABlauea_Volcano-.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:What%E2%80%99s_happening_at_K%C4%ABlauea_Volcano-.webm.en-us.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/What%E2%80%99s_happening_at_K%C4%ABlauea_Volcano-.webm",
+      "external": true
+    },
+    "id": "en-kilauea-virtual-hike",
+    "title": "Planning a virtual hike",
+    "titleJa": "オンラインでハイキングを計画",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Travel & events",
+    "credit": "USGS Hawaiian Volcano Observatory · U.S. public domain; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://www.usgs.gov/media/videos/whats-happening-kilauea-volcano",
+    "startMs": 223289,
+    "endMs": 241557,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 223289,
+        "endMs": 236486,
+        "text": "So we have three virtual talks planned, focusing on Kīlauea and Mauna Loa volcanoes, we have recorded conference presentations from December's American Geophysical Union conference,"
+      },
+      {
+        "id": "cue-1",
+        "startMs": 236486,
+        "endMs": 241557,
+        "text": "and we even have a virtual hike at Kīlauea summit with Don Swanson."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 223289,
+        "endMs": 236486,
+        "text": "キラウエア火山とマウナロア火山に焦点を当てたオンライン講演を3回予定しており、12月の米国地球物理学連合の学会発表の録画もあります。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 236486,
+        "endMs": 241557,
+        "text": "ドン・スワンソンとキラウエア山頂を巡るバーチャルハイキングまであります。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_%E2%80%93_May_5%2C_2025_%28iss073m261251438%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505~medium.mp4",
+      "external": true
+    },
+    "id": "en-texas-problem-solving",
+    "title": "I loved solving problems",
+    "titleJa": "問題解決が好き",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "School & work",
+    "credit": "NASA Johnson / Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 566265,
+    "endMs": 578978,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 566265,
+        "endMs": 571837,
+        "text": "Yeah. No. You know, I think, you know, like I said, I was a math nerd. I loved solving problems."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 571904,
+        "endMs": 578978,
+        "text": "And I think the solving problems and critical thinking that you get from really any sort of STEM class pays big dividends up here."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 566265,
+        "endMs": 571837,
+        "text": "前にも言いましたが、私は数学オタクでした。問題を解くのが大好きでした。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 571904,
+        "endMs": 578978,
+        "text": "どのような理系の授業でも培われる問題解決能力や批判的思考力は、ここでは非常に役立つと思います。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_%E2%80%93_June_23%2C_2025_%28iss073m261741529%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623~medium.mp4",
+      "external": true
+    },
+    "id": "en-newyork-favorite-part",
+    "title": "My favorite part of the job",
+    "titleJa": "仕事で一番好きなこと",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Careers",
+    "credit": "NASA Johnson / Anne McClain and Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 1050649,
+    "endMs": 1062261,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 1050649,
+        "endMs": 1056655,
+        "text": "Oh, man, so many awesome parts about being an astronaut. You know, we get to float all day. We get to fly, um,"
+      },
+      {
+        "id": "cue-1",
+        "startMs": 1056722,
+        "endMs": 1062261,
+        "text": "but I think my favorite part is actually the-- the small part that we play in all of the science that happens up here."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 1050649,
+        "endMs": 1056655,
+        "text": "いやあ、宇宙飛行士にはすばらしいことがたくさんあります。一日中浮かび、飛ぶことができます。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 1056722,
+        "endMs": 1062261,
+        "text": "でも一番好きなのは、ここで行われている科学研究の一端を担えることです。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:NASA_Astronauts_Discusses_Life_In_Space_With_Ohio_Students_%E2%80%93_August_27%2C_2025_%28iss073m262391414%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827/iss073m262391414_NASA_Astronaut_Discusses_Life_In_Space_With_Ohio_Students_250827~medium.mp4",
+      "external": true
+    },
+    "id": "en-ohio-physical-effort",
+    "title": "It takes a lot of effort",
+    "titleJa": "かなりの努力が必要",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Fitness & work",
+    "credit": "NASA Johnson / Zena Cardman and Mike Fincke (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 1113879,
+    "endMs": 1127993,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 1113879,
+        "endMs": 1118116,
+        "text": "But it's really hard to move against the pressure. It takes a lot of physical effort."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 1118183,
+        "endMs": 1127993,
+        "text": "We have to train for it and, uh, train a lot for it underwater, because that's the best way to, uh, that we can know on planet Earth to train for space station-- spacewalks off of planet Earth."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 1113879,
+        "endMs": 1118116,
+        "text": "でも圧力に逆らって動くのは本当に大変です。かなり体力が必要です。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 1118183,
+        "endMs": 1127993,
+        "text": "そのために訓練しなければならず、水中でたくさん練習します。地上で宇宙遊泳の練習をする最良の方法だからです。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_%E2%80%93_May_5%2C_2025_%28iss073m261251438%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505~medium.mp4",
+      "external": true
+    },
+    "id": "en-texas-under-pressure",
+    "title": "Solving problems under pressure",
+    "titleJa": "プレッシャーの中で問題を解く",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Work",
+    "credit": "NASA Johnson / Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 579045,
+    "endMs": 591524,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 579045,
+        "endMs": 583082,
+        "text": "You know, as pilots, we both have learned how to solve problems under pressure."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 583149,
+        "endMs": 591524,
+        "text": "And so I think those critical thinking skills under pressure, those are the most important things that we bring to the International Space Station as the humans that work and live onboard."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 579045,
+        "endMs": 583082,
+        "text": "パイロットとして、私たちは二人ともプレッシャーの中で問題を解決する方法を学んできました。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 583149,
+        "endMs": 591524,
+        "text": "ですから、プレッシャーの中で批判的に考える力こそ、国際宇宙ステーションで生活し働く人間として最も重要な能力だと思います。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_%E2%80%93_June_23%2C_2025_%28iss073m261741529%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623/iss073m261741529_Space_Station_Astronauts_Discuss_Life_In_Space_With_New_York_Students_250623.srt",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/en-newyork-childhood-world.mp4",
+      "sourceOffsetMs": 1106538
+    },
+    "id": "en-newyork-childhood-world",
+    "title": "The world felt so big",
+    "titleJa": "世界はとても大きく感じた",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Childhood & travel",
+    "credit": "NASA Johnson / Anne McClain and Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original; trimmed and transcoded excerpt",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 1106538,
+    "endMs": 1125924,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 1106538,
+        "endMs": 1112344,
+        "text": "So when I was your age, sitting in a classroom, the world felt so big."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 1112411,
+        "endMs": 1116648,
+        "text": "I only really knew about my school and my friends and my house."
+      },
+      {
+        "id": "cue-2",
+        "startMs": 1116715,
+        "endMs": 1125924,
+        "text": "Maybe we'd drive around. I kind of knew about my city, and it just seemed so big when I heard about these other places, and these other cities, and these other countries, and I just couldn't believe it."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 1106538,
+        "endMs": 1112344,
+        "text": "あなたくらいの年齢で教室に座っていたとき、世界はとても大きく感じられました。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 1112411,
+        "endMs": 1116648,
+        "text": "私が本当に知っていたのは、学校と友達と自分の家だけでした。"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 1116715,
+        "endMs": 1125924,
+        "text": "車で出かけることもあり、自分の町のことは多少知っていました。でも他の場所、町、国について聞くと、世界はとても大きく、信じられないほどでした。"
+      }
+    ],
+    "accent": "American English",
+    "poster": "/assets/immersion/en-newyork-childhood-world.jpg"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_%E2%80%93_May_5%2C_2025_%28iss073m261251438%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505~medium.mp4",
+      "external": true
+    },
+    "id": "en-texas-garden",
+    "title": "Growing plants",
+    "titleJa": "植物を育てる",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Nature & hobbies",
+    "credit": "NASA Johnson / Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 662828,
+    "endMs": 672671,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 662828,
+        "endMs": 667600,
+        "text": "Hey, Allison, we actually just harvested some plants this morning as one of the experiments up here."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 667666,
+        "endMs": 672671,
+        "text": "You know, plants, they need their food and their water and their sunlight, just like on Earth."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 662828,
+        "endMs": 667600,
+        "text": "アリソン、実は今朝、ここで行っている実験の一つとして植物を収穫したばかりなんです。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 667666,
+        "endMs": 672671,
+        "text": "植物には地球と同じように栄養分、水、日光が必要です。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_%E2%80%93_May_5%2C_2025_%28iss073m261251438%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505~medium.mp4",
+      "external": true
+    },
+    "id": "en-texas-career-options",
+    "title": "Many kinds of engineers",
+    "titleJa": "いろいろなエンジニア",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Careers",
+    "credit": "NASA Johnson / Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 774807,
+    "endMs": 788187,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 774807,
+        "endMs": 782715,
+        "text": "Um, and so, we have several positions for environmental engineers, but we also want chemical engineers, mechanical engineers, software engineers."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 782781,
+        "endMs": 788187,
+        "text": "We need any type of engineering at NASA. You know, not just engineers. We need scientists, doctors, pilots."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 774807,
+        "endMs": 782715,
+        "text": "環境エンジニアの職種もいくつかありますが、化学、機械、ソフトウェアのエンジニアも必要としています。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 782781,
+        "endMs": 788187,
+        "text": "NASAではあらゆる分野のエンジニアが必要です。エンジニアだけでなく、科学者、医師、パイロットも必要です。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_%E2%80%93_May_5%2C_2025_%28iss073m261251438%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505.srt",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/en-texas-favorite-food.mp4",
+      "sourceOffsetMs": 859058
+    },
+    "id": "en-texas-favorite-food",
+    "title": "Foods I miss",
+    "titleJa": "恋しい食べ物",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Food",
+    "credit": "NASA Johnson / Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original; trimmed and transcoded excerpt",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 859058,
+    "endMs": 870336,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 859058,
+        "endMs": 864230,
+        "text": "But my preferences haven't changed. I still like a good burger, and that's probably what I miss the most."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 864296,
+        "endMs": 870336,
+        "text": "Although Anne mentioned chips and queso the other day, and that had me thinking I kind of miss some chips and queso as well."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 859058,
+        "endMs": 864230,
+        "text": "でも好みは変わっていません。おいしいハンバーガーは今でも好きですし、たぶん一番恋しい食べ物です。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 864296,
+        "endMs": 870336,
+        "text": "先日アンがチップスとチーズディップの話をしていたので、それもちょっと恋しいなと思いました。"
+      }
+    ],
+    "accent": "American English",
+    "poster": "/assets/immersion/en-texas-favorite-food.jpg"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_%E2%80%93_May_5%2C_2025_%28iss073m261251438%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505~medium.mp4",
+      "external": true
+    },
+    "id": "en-texas-stargazing",
+    "title": "Watching the night sky",
+    "titleJa": "夜空を眺める",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Hobbies & childhood",
+    "credit": "NASA Johnson / Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 930396,
+    "endMs": 940706,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 930396,
+        "endMs": 933399,
+        "text": "I always loved the sky. And I always loved space."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 933465,
+        "endMs": 940706,
+        "text": "You know, I would drag my family out to the middle of nowhere in Colorado, so we could get rid of the city lights and watch meteor showers as a kid."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 930396,
+        "endMs": 933399,
+        "text": "昔から空も宇宙も大好きでした。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 933465,
+        "endMs": 940706,
+        "text": "子どもの頃は街の明かりを避けて流星群を見るため、家族をコロラド州の人里離れた場所まで連れていったものです。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_%E2%80%93_May_5%2C_2025_%28iss073m261251438%29.webm",
+    "captionSource": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://images-assets.nasa.gov/video/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505/iss073m261251438_Space_Station_Astronauts_Discuss_Life_In_Space_With_Texas_Students_250505~medium.mp4",
+      "external": true
+    },
+    "id": "en-texas-big-goals",
+    "title": "Setting big goals",
+    "titleJa": "大きな目標を立てる",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Personal growth",
+    "credit": "NASA Johnson / Nichole Ayers (Expedition 73) · U.S. public domain; original NASA captions (verified against Wikimedia Commons); Japanese translation original",
+    "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "startMs": 945044,
+    "endMs": 953786,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 945044,
+        "endMs": 953786,
+        "text": "And then I was a really serious little kid who set really high goals and just kind of worked really hard and tried to be a good team player and got to where I am today."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 945044,
+        "endMs": 953786,
+        "text": "そして私はとても真面目な子どもで、高い目標を立て、一生懸命努力し、チームに貢献する人になろうとして、今の自分にたどり着きました。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+      "external": true
+    },
+    "id": "en-charles-welcome",
+    "title": "Welcome to class",
+    "titleJa": "授業へようこそ",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "School",
+    "credit": "Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "startMs": 700,
+    "endMs": 12040,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 700,
+        "endMs": 8620,
+        "text": "Hello and welcome to Programming for Everybody. My name's Charles Severance I'm a Clinical Associate Professor at the University of Michigan School of Information."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 8620,
+        "endMs": 12040,
+        "text": "And I'm your instructor for this class. I'm glad you're here."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 700,
+        "endMs": 8620,
+        "text": "こんにちは。Programming for Everybodyへようこそ。チャールズ・セバランスです。ミシガン大学情報学部で臨床准教授をしています。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 8620,
+        "endMs": 12040,
+        "text": "この授業の担当です。参加してくれてうれしいです。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+      "external": true
+    },
+    "id": "en-charles-beginners",
+    "title": "A class for beginners",
+    "titleJa": "初心者向けの授業",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "School",
+    "credit": "Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "startMs": 17570,
+    "endMs": 33330,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 17570,
+        "endMs": 27000,
+        "text": "This class is a beginning class. This class is a beginning class for beginners. This class is a beginning class for people who don't know anything about programming."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 27000,
+        "endMs": 33330,
+        "text": "And so, I am committed to teaching you the basics, and not assuming that you know anything."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 17570,
+        "endMs": 27000,
+        "text": "この授業は初心者向けです。プログラミングについて何も知らない人のための入門授業です。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 27000,
+        "endMs": 33330,
+        "text": "なので、皆さんが何かを知っていることを前提にせず、基礎を教えることに力を注ぎます。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+      "external": true
+    },
+    "id": "en-charles-weekly-study",
+    "title": "A little work every week",
+    "titleJa": "毎週少しずつ勉強する",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "School",
+    "credit": "Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "startMs": 33330,
+    "endMs": 42140,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 33330,
+        "endMs": 37350,
+        "text": "There's no math in this. There's a light amount of work every week."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 37350,
+        "endMs": 42140,
+        "text": "I'm focussed more on learning than I am about sort of getting you to be a professional programmer."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 33330,
+        "endMs": 37350,
+        "text": "数学はありません。毎週の課題は少なめです。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 37350,
+        "endMs": 42140,
+        "text": "プロのプログラマーにすることよりも、学ぶことに重点を置いています。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+      "external": true
+    },
+    "id": "en-charles-same-clothes",
+    "title": "The exact same jacket",
+    "titleJa": "まったく同じジャケット",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Daily life",
+    "credit": "Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "startMs": 55880,
+    "endMs": 60960,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 55880,
+        "endMs": 60960,
+        "text": "I think I might have been wearing this exact same jacket and this exact same shirt for the MOOC."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 55880,
+        "endMs": 60960,
+        "text": "そのオンライン講座のときも、このまったく同じジャケットとシャツを着ていたかもしれません。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+      "external": true
+    },
+    "id": "en-charles-sense-of-humor",
+    "title": "A sense of humor",
+    "titleJa": "ユーモアのセンス",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Personalities",
+    "credit": "Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "startMs": 132170,
+    "endMs": 147890,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 132170,
+        "endMs": 137660,
+        "text": "If you want to get a sense of my sense of humor, just google iPad Steering Wheel Mount."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 137660,
+        "endMs": 147890,
+        "text": "Some people think this is serious. I call it satire, but I think good satire is the satire that you can't always tell if it's satire or not."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 132170,
+        "endMs": 137660,
+        "text": "私のユーモアのセンスを知りたければ、「iPad Steering Wheel Mount」と検索してみてください。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 137660,
+        "endMs": 147890,
+        "text": "本気だと思う人もいます。私は風刺だと言っていますが、風刺かどうか分からないものこそ、よい風刺だと思います。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+      "external": true
+    },
+    "id": "en-charles-old-calculator",
+    "title": "My first calculator",
+    "titleJa": "初めての電卓",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Childhood",
+    "credit": "Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "startMs": 159460,
+    "endMs": 170610,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 159460,
+        "endMs": 166660,
+        "text": "So I came out of high school in 1975. And, we didn't have computers, the family didn't have a computer."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 166660,
+        "endMs": 170610,
+        "text": "I did have a hand calculator in my senior year in high school and I thought that was pretty amazing."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 159460,
+        "endMs": 166660,
+        "text": "私は1975年に高校を卒業しました。当時はコンピューターがなく、家族も持っていませんでした。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 166660,
+        "endMs": 170610,
+        "text": "高校最後の年に携帯電卓を持っていて、それは本当にすごいと思いました。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+      "external": true
+    },
+    "id": "en-charles-college-advice",
+    "title": "Advice at college",
+    "titleJa": "大学でのアドバイス",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "School",
+    "credit": "Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "startMs": 170610,
+    "endMs": 184190,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 170610,
+        "endMs": 178720,
+        "text": "And so I went to college in the fall of 1975 and an advisor said you should take one of these programming things."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 178720,
+        "endMs": 184190,
+        "text": "We're putting everybody into the programming class. And I said oh whatever, I don't know, sure."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 170610,
+        "endMs": 178720,
+        "text": "そして1975年の秋に大学に入り、アドバイザーから、このプログラミングという授業を一つ受けてみるといいと言われました。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 178720,
+        "endMs": 184190,
+        "text": "みんなをプログラミングの授業に入れるというので、私は「まあ、よく分からないけど、いいですよ」と答えました。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+      "external": true
+    },
+    "id": "en-charles-sleep-in",
+    "title": "Too tired to get up",
+    "titleJa": "疲れて起きられない",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Daily life",
+    "credit": "Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "startMs": 195460,
+    "endMs": 204940,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 195460,
+        "endMs": 198580,
+        "text": "And this programming class was at 10:30 in the morning."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 198580,
+        "endMs": 204940,
+        "text": "And so I was usually very tired and I didn't really want to get up in time to go to a 10:30 class. So I started skipping the classes."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 195460,
+        "endMs": 198580,
+        "text": "そのプログラミングの授業は朝10時半にありました。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 198580,
+        "endMs": 204940,
+        "text": "普段とても疲れていて、10時半の授業に間に合うように起きたくなかったので、授業をさぼり始めました。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+      "external": true
+    },
+    "id": "en-charles-surprise-exam",
+    "title": "A surprise exam",
+    "titleJa": "突然の試験",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "School",
+    "credit": "Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "startMs": 205950,
+    "endMs": 221850,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 205950,
+        "endMs": 215140,
+        "text": "And one time I had that thing that we're all afraid of when we're attending a class, and that is I showed up at a midterm and I didn't know it was the day of the midterm."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 215140,
+        "endMs": 221850,
+        "text": "And they handed me a piece of paper and I had no idea what any of the words meant because I'd skipped so many classes."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 205950,
+        "endMs": 215140,
+        "text": "あるとき、授業を受けている人なら誰もが恐れることが起きました。中間試験の日だと知らずに来てしまったのです。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 215140,
+        "endMs": 221850,
+        "text": "答案用紙を渡されましたが、授業をさぼりすぎたので、どの単語の意味も分かりませんでした。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+      "external": true
+    },
+    "id": "en-charles-catch-up",
+    "title": "Catching up after falling behind",
+    "titleJa": "遅れを取り戻す",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "School",
+    "credit": "Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "startMs": 221850,
+    "endMs": 229460,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 221850,
+        "endMs": 229460,
+        "text": "But somehow after that I somehow recovered. And, and a few short weeks later I actually figured out what those words meant."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 221850,
+        "endMs": 229460,
+        "text": "でもその後なんとか立ち直りました。そして、ほんの数週間後には、実際にその言葉の意味が分かるようになりました。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+      "external": true
+    },
+    "id": "en-charles-changed-major",
+    "title": "Changing my major",
+    "titleJa": "専攻を変える",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "School & career",
+    "credit": "Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "startMs": 250030,
+    "endMs": 265730,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 250030,
+        "endMs": 254850,
+        "text": "And at the end, I had pulled my grade up from a Fail to a D."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 256680,
+        "endMs": 265730,
+        "text": "But at the same time I was hooked, and I immediately changed my major to computer science, and then I went on to finish my Bachelor's, Master's, and PhD, all inside computer science."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 250030,
+        "endMs": 254850,
+        "text": "最後に、落第からDまで成績を上げました。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 256680,
+        "endMs": 265730,
+        "text": "でも同時にすっかり夢中になり、すぐに専攻をコンピューター科学に変え、学士、修士、博士のすべてをコンピューター科学で修了しました。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+      "external": true
+    },
+    "id": "en-charles-confused",
+    "title": "It is okay to be confused",
+    "titleJa": "戸惑っても大丈夫",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Personal growth",
+    "credit": "Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "startMs": 267080,
+    "endMs": 278150,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 267080,
+        "endMs": 272520,
+        "text": "And so I understand that when you first meet programming, you're likely to be confused."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 272520,
+        "endMs": 278150,
+        "text": "I know I was confused, and I turned out to be pretty good at it. But my first reaction was how confused I was."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 267080,
+        "endMs": 272520,
+        "text": "ですから、初めてプログラミングに触れるときは、戸惑うことが多いと分かっています。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 272520,
+        "endMs": 278150,
+        "text": "私も戸惑いましたが、結局かなり上手になりました。最初の反応は「なんて分からないんだろう」というものでした。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+      "external": true
+    },
+    "id": "en-charles-enjoy-learning",
+    "title": "Relax and enjoy learning",
+    "titleJa": "気楽に学ぼう",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Personal growth",
+    "credit": "Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "startMs": 278150,
+    "endMs": 288420,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 278150,
+        "endMs": 284600,
+        "text": "So accept the fact that you're going to be confused. Relax, enjoy it. You're going to learn a lot."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 284600,
+        "endMs": 288420,
+        "text": "And you might actually really like this even though you think you're not going to."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 278150,
+        "endMs": 284600,
+        "text": "戸惑うという事実を受け入れましょう。リラックスして楽しんでください。たくさん学ぶことになります。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 284600,
+        "endMs": 288420,
+        "text": "好きにはならないだろうと思っていても、実は本当に好きになるかもしれません。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+      "external": true
+    },
+    "id": "en-charles-buy-book",
+    "title": "You can buy it if you like",
+    "titleJa": "買いたければ買ってもいい",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Shopping",
+    "credit": "Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "startMs": 307970,
+    "endMs": 321750,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 307970,
+        "endMs": 312228,
+        "text": "And you can buy a printed copy of the book if you like, but you don't have to."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 313700,
+        "endMs": 318380,
+        "text": "For $8.99, that's all the book costs. It's not a very thick book."
+      },
+      {
+        "id": "cue-2",
+        "startMs": 318380,
+        "endMs": 321750,
+        "text": "It's $8.99, but don't bother buying the book if you don't want to buy the book."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 307970,
+        "endMs": 312228,
+        "text": "よければ紙の本を買うこともできますが、買わなくてもかまいません。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 313700,
+        "endMs": 318380,
+        "text": "本の値段はたった8ドル99セントです。それほど厚い本でもありません。"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 318380,
+        "endMs": 321750,
+        "text": "8ドル99セントですが、買いたくなければわざわざ買わなくてもいいです。"
+      }
+    ],
+    "accent": "American English"
+  },
+  {
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+    "captionSource": "https://commons.wikimedia.org/wiki/TimedText:1_-_2_-_Welcome_to_Class_%2819_54%29.webm.en.srt",
+    "source": {
+      "kind": "video",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/1_-_2_-_Welcome_to_Class_%2819_54%29.webm",
+      "external": true
+    },
+    "id": "en-charles-share-copies",
+    "title": "Sharing copies with other people",
+    "titleJa": "コピーを他の人と共有する",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "School & daily life",
+    "credit": "Charles R. Severance / Programming for Everybody (University of Michigan) · CC BY 3.0; captions via Wikimedia Commons; Japanese translation original",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "startMs": 326410,
+    "endMs": 333470,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 326410,
+        "endMs": 331060,
+        "text": "At the end of the class you can keep these copies and you can give these copies to other people as well."
+      },
+      {
+        "id": "cue-1",
+        "startMs": 331060,
+        "endMs": 333470,
+        "text": "So this is truly open materials for this course."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 326410,
+        "endMs": 331060,
+        "text": "授業が終わったら、このコピーを手元に置くことができますし、他の人に渡すこともできます。"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 331060,
+        "endMs": 333470,
+        "text": "つまり、この授業では本当にオープンな教材を使っています。"
       }
     ],
     "accent": "American English"
