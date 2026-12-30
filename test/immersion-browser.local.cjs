@@ -60,6 +60,44 @@ const assert=require('node:assert/strict');
    assert.equal(externalRequests,0);assert.equal(unexpected,0);assert.deepEqual(errors,[]);
    console.log('PASS',width,target,ui,'new categories, empty discovery, legacy save/replay, and personal media import');await context.close();continue;
   }
+  // Entertainment-only real media set: every clip should be a new, attributed
+  // native excerpt, with active captions and saved-card context. Old hobby-only
+  // preferences must not strand the learner in the retired catalogue.
+  const entertainment=require('../src/content/immersionEntertainment.json').filter(c=>c.language===target&&!c.archived&&!c.unavailable);
+  if(entertainment.length){
+   const settings=page.locator('.immersion-preferences-dialog');await settings.waitFor({state:'visible'});
+   await settings.locator('.immersion-interest-options button').filter({hasText:ui==='ja'?'アニメ':'Anime'}).click();
+   assert.match(await settings.locator('.immersion-selection-count').innerText(),new RegExp(String(entertainment.length)));
+   await settings.locator('.immersion-preferences-actions .btn-primary').click();
+   const actualIds=await page.locator('.immersion-slide').evaluateAll(nodes=>nodes.map(x=>x.dataset.clipId));
+   assert.deepEqual(actualIds.sort(),entertainment.map(c=>c.id).sort());
+   const activeId=()=>page.locator('.immersion-clip').evaluate(el=>el.closest('.immersion-slide').dataset.clipId);
+   const first=await activeId();await page.locator('.immersion-start-gate button').click();
+   await page.waitForFunction(()=>document.querySelector('video')?.readyState>=2&&document.querySelector('video')?.currentTime>.15);
+   await page.locator('.immersion-cue.active').waitFor({timeout:8000});
+   if(target==='en')await page.locator('.immersion-word.speaking').first().waitFor({timeout:8000});
+   const second=await page.locator('.immersion-slide').nth(1).getAttribute('data-clip-id');
+   const feed=page.locator('.immersion-feed');const box=await feed.boundingBox();const cdp=await context.newCDPSession(page);const x=Math.floor(box.x+box.width*.5),sy=Math.floor(box.y+65),ey=Math.floor(box.y+box.height-35);
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:ey}]});
+   for(let i=1;i<=12;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:Math.round(ey+(sy-ey)*i/12)}]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await page.waitForFunction(id=>document.querySelector('.immersion-clip')?.closest('.immersion-slide')?.dataset.clipId===id,second,{timeout:8000});
+   await page.waitForFunction(()=>document.querySelector('video')?.currentTime>.15);assert.equal(await page.locator('video').count(),1);
+   const known=await activeId();assert.notEqual(first,known);
+   // Reapplying a category moves unwatched clips ahead of already seen ones.
+   await page.locator('.immersion-preferences-button').first().click();await settings.waitFor({state:'visible'});await settings.locator('.immersion-preferences-actions .btn-primary').click();
+   await page.waitForFunction(ids=>!ids.includes(document.querySelector('.immersion-clip')?.closest('.immersion-slide')?.dataset.clipId),[first,second]);
+   await page.locator('.immersion-cue.active').waitFor({timeout:8000});await page.locator('.immersion-word').first().click();assert.equal(await page.locator('.immersion-word-sheet').count(),1);
+   await page.locator('.immersion-word-panel textarea').fill(target==='ja'?'A test meaning':'テストの意味');await page.locator('.immersion-save-actions .btn-primary').click();await page.waitForFunction(()=>document.querySelector('.immersion-save-actions .btn-primary')?.disabled&&/Saved to My Cards|マイカードに保存しました/.test(document.querySelector('.immersion-save-actions .btn-primary')?.textContent));
+   assert.equal(writes,1);assert.match(cards[0].notes,/Immersion clip:/);await page.locator('.immersion-word-header button').click();
+   await page.locator('.bottom-tab').getByRole('button',{name:ui==='ja'?'マイカード':'My Cards',exact:true}).click();await page.locator('.immersion-card-replay').first().click();if(await page.locator('.immersion-start-gate button').count())await page.locator('.immersion-start-gate button').click();await page.locator('video').waitFor();await page.waitForFunction(()=>document.querySelector('video')?.readyState>=1);
+   const key='sumitomo.immersion.preferences.v1:'+owner+':'+native+':'+target;
+   await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({seenIntro:true,interests:['Interests & hobbies'],affinity:{}})),key);await page.reload();await page.locator('.daily-goal').waitFor({timeout:20000});
+   await page.locator('.bottom-tab').getByRole('button',{name:ui==='ja'?'学習':'Study',exact:true}).click();await page.locator('.study-choice--immersion').click();await page.locator('.immersion-slide').first().waitFor();assert.equal(await page.locator('.immersion-slide').count(),entertainment.length);
+   assert.equal(externalRequests,0);assert.equal(unexpected,0);assert.deepEqual(errors,[]);
+   await page.screenshot({path:`/tmp/entertainment-media-${width}.png`,animations:'disabled'});
+   console.log('PASS',width,target,ui,entertainment.length,'new entertainment clips, old interest migration, swipe, timings, save/replay');await context.close();continue;
+  }
   // First visit offers interests without loading video. Choose real available
   // local practice categories and verify Explore remains independent.
   const settings=page.locator('.immersion-preferences-dialog');

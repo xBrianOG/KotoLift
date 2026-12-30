@@ -354,3 +354,12 @@ Source: https://openoregon.pressbooks.pub/greentea/chapter/introverts-and-extrov
 Captions: https://drive.google.com/file/d/1F8mxDnaH3RlgXrouz47TU2OYnNzFEf47/view
 License: https://creativecommons.org/licenses/by/4.0/
 Excerpt: 333320ms–346355ms. Trimmed original excerpt from openly licensed Portland Community College Green Tea OER source; rescaled and transcoded to H.264/AAC MP4; original audio preserved; no music added. Original publisher SRT; Japanese translations original. Cropped to stable presenter inset, excluding all slide images and material. Existing AAC audio copied verbatim; 210x116 source pixels upscaled 2× to 420x232.
+
+ENTERTAINMENT CATALOGUE — December 30, 2026
+Pepper & Carrot: Stroke of Genius, episode 4 (2022 Morevna Project motion comic).
+Original artwork and story: David Revoy (https://www.peppercarrot.com/); Hereva universe David Revoy and Craig Maloney. Original art CC BY 4.0: https://www.peppercarrot.com/en/webcomic-sources/ep04_Stroke-of-genius__files.html
+English dialogue: Samantha Faye Ignacio as Pepper, Morevna Project, directed by Anastasia Mayzhegisheva. CC BY-SA 4.0: https://gitlab.com/OpenSourceAnimation/pepper-and-carrot-ep04 (original voice-en/01-mix-voice-en.wav). The six clips are new motion-panel adaptations with original isolated dialogue, no soundtrack, cropped original artwork, modest camera movement, locally speech-timed English captions and original Japanese translation. https://morevnaproject.org/2022/11/27/peppercarrot-episode-4/
+Adaptations and translations distributed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+
+KOSYS! / こうしす！ episode 3 part 2. OPAP-JP contributors: https://opap.jp/contributors ; episode contributors https://opap.jp/contributors/kosys_ep03 ; original project https://gitlab.com/kosys/kosys-ep03-part2 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
+The four new motion-panel clips use the original dialogue-only stem (audio/main_Dialogue MIX.flac) and original scene PSD artwork; production guides hidden, cropped and animated with gentle camera movement. Japanese lines based on the creator storyboard (https://kosys.gitlab.io/kosys-ep03/docs/storyboard/S04/) and Commons TimedText contributors CC BY-SA; original English translation, sentence timings verified by local speech recognition. No soundtrack. Adaptations distributed CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Original artwork/voices credited to OPAP-JP contributors.

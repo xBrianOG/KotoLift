@@ -1,1 +1,1150 @@
-[]
+[
+  {
+    "id": "en-pepper4-potion-ready",
+    "title": "The potion is ready",
+    "titleJa": "魔法の薬が完成",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "category": "Anime",
+    "topic": "Anime · fantasy motion comic",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/en-pepper4-potion-ready.mp4",
+      "sourceOffsetMs": 15480
+    },
+    "poster": "/assets/immersion/en-pepper4-potion-ready.jpg",
+    "sourcePage": "https://morevnaproject.org/2022/11/27/peppercarrot-episode-4/",
+    "captionSource": "https://gitlab.com/OpenSourceAnimation/pepper-and-carrot-ep04/-/blob/main/voice-en/01-mix-voice-en.wav",
+    "credit": "Pepper & Carrot: Stroke of Genius — artwork/story David Revoy (CC BY 4.0, peppercarrot.com); original English performance Samantha Faye Ignacio as Pepper, Morevna Project motion comic (CC BY-SA 4.0); new panel crops and camera motion, dialogue-only excerpt (no music), locally transcribed and timed; original Japanese translation. Adaptation CC BY-SA 4.0.",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "startMs": 15480,
+    "endMs": 27040,
+    "cues": [
+      {
+        "id": "cue-1",
+        "startMs": 15720,
+        "endMs": 20520,
+        "text": "Finally, it's ready. With this potion, even Saffron can't match my skill.",
+        "timedRuns": [
+          {
+            "startMs": 15720,
+            "endMs": 16400,
+            "startChar": 0,
+            "endChar": 7
+          },
+          {
+            "startMs": 16700,
+            "endMs": 17040,
+            "startChar": 9,
+            "endChar": 13
+          },
+          {
+            "startMs": 17040,
+            "endMs": 17400,
+            "startChar": 14,
+            "endChar": 19
+          },
+          {
+            "startMs": 17860,
+            "endMs": 18100,
+            "startChar": 21,
+            "endChar": 25
+          },
+          {
+            "startMs": 18100,
+            "endMs": 18340,
+            "startChar": 26,
+            "endChar": 30
+          },
+          {
+            "startMs": 18340,
+            "endMs": 18620,
+            "startChar": 31,
+            "endChar": 37
+          },
+          {
+            "startMs": 19020,
+            "endMs": 19400,
+            "startChar": 44,
+            "endChar": 51
+          },
+          {
+            "startMs": 19400,
+            "endMs": 19740,
+            "startChar": 52,
+            "endChar": 57
+          },
+          {
+            "startMs": 19740,
+            "endMs": 19960,
+            "startChar": 58,
+            "endChar": 63
+          },
+          {
+            "startMs": 19960,
+            "endMs": 20260,
+            "startChar": 64,
+            "endChar": 66
+          },
+          {
+            "startMs": 20260,
+            "endMs": 20520,
+            "startChar": 67,
+            "endChar": 72
+          }
+        ]
+      },
+      {
+        "id": "cue-2",
+        "startMs": 20900,
+        "endMs": 23460,
+        "text": "I do need to test this on someone right away.",
+        "timedRuns": [
+          {
+            "startMs": 20900,
+            "endMs": 21180,
+            "startChar": 0,
+            "endChar": 1
+          },
+          {
+            "startMs": 21180,
+            "endMs": 21380,
+            "startChar": 2,
+            "endChar": 4
+          },
+          {
+            "startMs": 21380,
+            "endMs": 21620,
+            "startChar": 5,
+            "endChar": 9
+          },
+          {
+            "startMs": 21620,
+            "endMs": 21800,
+            "startChar": 10,
+            "endChar": 12
+          },
+          {
+            "startMs": 21800,
+            "endMs": 21980,
+            "startChar": 13,
+            "endChar": 17
+          },
+          {
+            "startMs": 21980,
+            "endMs": 22140,
+            "startChar": 18,
+            "endChar": 22
+          },
+          {
+            "startMs": 22140,
+            "endMs": 22340,
+            "startChar": 23,
+            "endChar": 25
+          },
+          {
+            "startMs": 22340,
+            "endMs": 22660,
+            "startChar": 26,
+            "endChar": 33
+          },
+          {
+            "startMs": 22660,
+            "endMs": 22960,
+            "startChar": 34,
+            "endChar": 39
+          },
+          {
+            "startMs": 22960,
+            "endMs": 23460,
+            "startChar": 40,
+            "endChar": 44
+          }
+        ]
+      },
+      {
+        "id": "cue-3",
+        "startMs": 24680,
+        "endMs": 26680,
+        "text": "Where is my nice little orange assistant?",
+        "timedRuns": [
+          {
+            "startMs": 24680,
+            "endMs": 24920,
+            "startChar": 0,
+            "endChar": 5
+          },
+          {
+            "startMs": 24920,
+            "endMs": 25040,
+            "startChar": 6,
+            "endChar": 8
+          },
+          {
+            "startMs": 25040,
+            "endMs": 25400,
+            "startChar": 9,
+            "endChar": 11
+          },
+          {
+            "startMs": 25400,
+            "endMs": 25500,
+            "startChar": 12,
+            "endChar": 16
+          },
+          {
+            "startMs": 25500,
+            "endMs": 25800,
+            "startChar": 17,
+            "endChar": 23
+          },
+          {
+            "startMs": 25800,
+            "endMs": 26020,
+            "startChar": 24,
+            "endChar": 30
+          },
+          {
+            "startMs": 26020,
+            "endMs": 26680,
+            "startChar": 31,
+            "endChar": 40
+          }
+        ]
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-1",
+        "startMs": 15720,
+        "endMs": 20520,
+        "text": "ついに完成！ この薬があれば、サフランだって私の腕にはかなわない。"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 20900,
+        "endMs": 23460,
+        "text": "早速、誰かに試してみなきゃ。"
+      },
+      {
+        "id": "tr-3",
+        "startMs": 24680,
+        "endMs": 26680,
+        "text": "私のかわいいオレンジ色の助手はどこ？"
+      }
+    ]
+  },
+  {
+    "id": "en-pepper4-find-carrot",
+    "title": "Where is Carrot?",
+    "titleJa": "キャロットはどこ？",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "category": "Anime",
+    "topic": "Anime · fantasy motion comic",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/en-pepper4-find-carrot.mp4",
+      "sourceOffsetMs": 27800
+    },
+    "poster": "/assets/immersion/en-pepper4-find-carrot.jpg",
+    "sourcePage": "https://morevnaproject.org/2022/11/27/peppercarrot-episode-4/",
+    "captionSource": "https://gitlab.com/OpenSourceAnimation/pepper-and-carrot-ep04/-/blob/main/voice-en/01-mix-voice-en.wav",
+    "credit": "Pepper & Carrot: Stroke of Genius — artwork/story David Revoy (CC BY 4.0, peppercarrot.com); original English performance Samantha Faye Ignacio as Pepper, Morevna Project motion comic (CC BY-SA 4.0); new panel crops and camera motion, dialogue-only excerpt (no music), locally transcribed and timed; original Japanese translation. Adaptation CC BY-SA 4.0.",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "startMs": 27800,
+    "endMs": 47920,
+    "cues": [
+      {
+        "id": "cue-1",
+        "startMs": 28000,
+        "endMs": 33880,
+        "text": "Carrot? Carrot? Where are you? Carrot?",
+        "timedRuns": [
+          {
+            "startMs": 28000,
+            "endMs": 28840,
+            "startChar": 0,
+            "endChar": 6
+          },
+          {
+            "startMs": 29260,
+            "endMs": 29980,
+            "startChar": 8,
+            "endChar": 14
+          },
+          {
+            "startMs": 30620,
+            "endMs": 30860,
+            "startChar": 16,
+            "endChar": 21
+          },
+          {
+            "startMs": 30860,
+            "endMs": 31420,
+            "startChar": 22,
+            "endChar": 25
+          },
+          {
+            "startMs": 31420,
+            "endMs": 32000,
+            "startChar": 26,
+            "endChar": 29
+          },
+          {
+            "startMs": 33040,
+            "endMs": 33880,
+            "startChar": 31,
+            "endChar": 37
+          }
+        ]
+      },
+      {
+        "id": "cue-2",
+        "startMs": 35660,
+        "endMs": 43860,
+        "text": "I didn't think I'd have to use this trick, but kitty, kitty, kitty. Carrot, come here, boy.",
+        "timedRuns": [
+          {
+            "startMs": 35780,
+            "endMs": 36240,
+            "startChar": 2,
+            "endChar": 8
+          },
+          {
+            "startMs": 36240,
+            "endMs": 36500,
+            "startChar": 9,
+            "endChar": 14
+          },
+          {
+            "startMs": 36500,
+            "endMs": 36940,
+            "startChar": 15,
+            "endChar": 18
+          },
+          {
+            "startMs": 36940,
+            "endMs": 37000,
+            "startChar": 19,
+            "endChar": 23
+          },
+          {
+            "startMs": 37000,
+            "endMs": 37080,
+            "startChar": 24,
+            "endChar": 26
+          },
+          {
+            "startMs": 37080,
+            "endMs": 37380,
+            "startChar": 27,
+            "endChar": 30
+          },
+          {
+            "startMs": 37380,
+            "endMs": 37840,
+            "startChar": 31,
+            "endChar": 35
+          },
+          {
+            "startMs": 37840,
+            "endMs": 38280,
+            "startChar": 36,
+            "endChar": 41
+          },
+          {
+            "startMs": 39680,
+            "endMs": 39720,
+            "startChar": 43,
+            "endChar": 46
+          },
+          {
+            "startMs": 39720,
+            "endMs": 40480,
+            "startChar": 47,
+            "endChar": 52
+          },
+          {
+            "startMs": 40480,
+            "endMs": 41040,
+            "startChar": 54,
+            "endChar": 59
+          },
+          {
+            "startMs": 41040,
+            "endMs": 41800,
+            "startChar": 61,
+            "endChar": 66
+          },
+          {
+            "startMs": 42040,
+            "endMs": 42760,
+            "startChar": 68,
+            "endChar": 74
+          },
+          {
+            "startMs": 42880,
+            "endMs": 43060,
+            "startChar": 76,
+            "endChar": 80
+          },
+          {
+            "startMs": 43060,
+            "endMs": 43360,
+            "startChar": 81,
+            "endChar": 85
+          },
+          {
+            "startMs": 43380,
+            "endMs": 43860,
+            "startChar": 87,
+            "endChar": 90
+          }
+        ]
+      },
+      {
+        "id": "cue-3",
+        "startMs": 44240,
+        "endMs": 47580,
+        "text": "Just look what's waiting for ya.",
+        "timedRuns": [
+          {
+            "startMs": 44240,
+            "endMs": 44300,
+            "startChar": 0,
+            "endChar": 4
+          },
+          {
+            "startMs": 44300,
+            "endMs": 44480,
+            "startChar": 5,
+            "endChar": 9
+          },
+          {
+            "startMs": 44480,
+            "endMs": 44720,
+            "startChar": 10,
+            "endChar": 16
+          },
+          {
+            "startMs": 44720,
+            "endMs": 45140,
+            "startChar": 17,
+            "endChar": 24
+          },
+          {
+            "startMs": 45140,
+            "endMs": 45400,
+            "startChar": 25,
+            "endChar": 28
+          },
+          {
+            "startMs": 45400,
+            "endMs": 47580,
+            "startChar": 29,
+            "endChar": 31
+          }
+        ]
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-1",
+        "startMs": 28000,
+        "endMs": 33880,
+        "text": "キャロット？ キャロット？ どこにいるの？ キャロット？"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 35660,
+        "endMs": 43860,
+        "text": "この手を使うことになるとは思わなかったけど。おいで、おいで、キャロット。"
+      },
+      {
+        "id": "tr-3",
+        "startMs": 44240,
+        "endMs": 47580,
+        "text": "ほら、何が待っているか見てごらん。"
+      }
+    ]
+  },
+  {
+    "id": "en-pepper4-favorite-assistant",
+    "title": "My favorite assistant",
+    "titleJa": "大好きな助手",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "category": "Anime",
+    "topic": "Anime · fantasy motion comic",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/en-pepper4-favorite-assistant.mp4",
+      "sourceOffsetMs": 74040
+    },
+    "poster": "/assets/immersion/en-pepper4-favorite-assistant.jpg",
+    "sourcePage": "https://morevnaproject.org/2022/11/27/peppercarrot-episode-4/",
+    "captionSource": "https://gitlab.com/OpenSourceAnimation/pepper-and-carrot-ep04/-/blob/main/voice-en/01-mix-voice-en.wav",
+    "credit": "Pepper & Carrot: Stroke of Genius — artwork/story David Revoy (CC BY 4.0, peppercarrot.com); original English performance Samantha Faye Ignacio as Pepper, Morevna Project motion comic (CC BY-SA 4.0); new panel crops and camera motion, dialogue-only excerpt (no music), locally transcribed and timed; original Japanese translation. Adaptation CC BY-SA 4.0.",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "startMs": 74040,
+    "endMs": 80400,
+    "cues": [
+      {
+        "id": "cue-1",
+        "startMs": 74260,
+        "endMs": 76120,
+        "text": "You sweet kitty cat.",
+        "timedRuns": [
+          {
+            "startMs": 74260,
+            "endMs": 74660,
+            "startChar": 0,
+            "endChar": 3
+          },
+          {
+            "startMs": 74660,
+            "endMs": 75040,
+            "startChar": 4,
+            "endChar": 9
+          },
+          {
+            "startMs": 75040,
+            "endMs": 75480,
+            "startChar": 10,
+            "endChar": 15
+          },
+          {
+            "startMs": 75480,
+            "endMs": 76120,
+            "startChar": 16,
+            "endChar": 19
+          }
+        ]
+      },
+      {
+        "id": "cue-2",
+        "startMs": 76420,
+        "endMs": 80160,
+        "text": "You come right at the very moment I most needed you.",
+        "timedRuns": [
+          {
+            "startMs": 76420,
+            "endMs": 76840,
+            "startChar": 0,
+            "endChar": 3
+          },
+          {
+            "startMs": 76840,
+            "endMs": 77160,
+            "startChar": 4,
+            "endChar": 8
+          },
+          {
+            "startMs": 77160,
+            "endMs": 77400,
+            "startChar": 9,
+            "endChar": 14
+          },
+          {
+            "startMs": 77400,
+            "endMs": 77560,
+            "startChar": 15,
+            "endChar": 17
+          },
+          {
+            "startMs": 77560,
+            "endMs": 77720,
+            "startChar": 18,
+            "endChar": 21
+          },
+          {
+            "startMs": 77720,
+            "endMs": 78040,
+            "startChar": 22,
+            "endChar": 26
+          },
+          {
+            "startMs": 78040,
+            "endMs": 78380,
+            "startChar": 27,
+            "endChar": 33
+          },
+          {
+            "startMs": 78380,
+            "endMs": 78640,
+            "startChar": 34,
+            "endChar": 35
+          },
+          {
+            "startMs": 78640,
+            "endMs": 78920,
+            "startChar": 36,
+            "endChar": 40
+          },
+          {
+            "startMs": 78920,
+            "endMs": 79260,
+            "startChar": 41,
+            "endChar": 47
+          },
+          {
+            "startMs": 79260,
+            "endMs": 80160,
+            "startChar": 48,
+            "endChar": 51
+          }
+        ]
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-1",
+        "startMs": 74260,
+        "endMs": 76120,
+        "text": "かわいい猫ちゃん。"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 76420,
+        "endMs": 80160,
+        "text": "ちょうど一番あなたが必要な時に来てくれたね。"
+      }
+    ]
+  },
+  {
+    "id": "en-pepper4-masterpiece",
+    "title": "My final masterpiece",
+    "titleJa": "最高傑作",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "category": "Anime",
+    "topic": "Anime · fantasy motion comic",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/en-pepper4-masterpiece.mp4",
+      "sourceOffsetMs": 80400
+    },
+    "poster": "/assets/immersion/en-pepper4-masterpiece.jpg",
+    "sourcePage": "https://morevnaproject.org/2022/11/27/peppercarrot-episode-4/",
+    "captionSource": "https://gitlab.com/OpenSourceAnimation/pepper-and-carrot-ep04/-/blob/main/voice-en/01-mix-voice-en.wav",
+    "credit": "Pepper & Carrot: Stroke of Genius — artwork/story David Revoy (CC BY 4.0, peppercarrot.com); original English performance Samantha Faye Ignacio as Pepper, Morevna Project motion comic (CC BY-SA 4.0); new panel crops and camera motion, dialogue-only excerpt (no music), locally transcribed and timed; original Japanese translation. Adaptation CC BY-SA 4.0.",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "startMs": 80400,
+    "endMs": 87200,
+    "cues": [
+      {
+        "id": "cue-1",
+        "startMs": 80620,
+        "endMs": 83860,
+        "text": "Here, I present to you my final masterpiece,",
+        "timedRuns": [
+          {
+            "startMs": 80620,
+            "endMs": 80980,
+            "startChar": 0,
+            "endChar": 4
+          },
+          {
+            "startMs": 81220,
+            "endMs": 81520,
+            "startChar": 6,
+            "endChar": 7
+          },
+          {
+            "startMs": 81520,
+            "endMs": 81800,
+            "startChar": 8,
+            "endChar": 15
+          },
+          {
+            "startMs": 81800,
+            "endMs": 82300,
+            "startChar": 16,
+            "endChar": 18
+          },
+          {
+            "startMs": 82300,
+            "endMs": 82340,
+            "startChar": 19,
+            "endChar": 22
+          },
+          {
+            "startMs": 82340,
+            "endMs": 82680,
+            "startChar": 23,
+            "endChar": 25
+          },
+          {
+            "startMs": 82680,
+            "endMs": 83220,
+            "startChar": 26,
+            "endChar": 31
+          },
+          {
+            "startMs": 83220,
+            "endMs": 83860,
+            "startChar": 32,
+            "endChar": 43
+          }
+        ]
+      },
+      {
+        "id": "cue-2",
+        "startMs": 84900,
+        "endMs": 86920,
+        "text": "The potion of genius."
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-1",
+        "startMs": 80620,
+        "endMs": 83860,
+        "text": "さあ、私の最高傑作をご紹介しましょう。"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 84900,
+        "endMs": 86920,
+        "text": "天才になる魔法の薬よ。"
+      }
+    ]
+  },
+  {
+    "id": "en-pepper4-nonsense",
+    "title": "That makes no sense",
+    "titleJa": "意味がわからない",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "category": "Anime",
+    "topic": "Anime · fantasy motion comic",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/en-pepper4-nonsense.mp4",
+      "sourceOffsetMs": 129360
+    },
+    "poster": "/assets/immersion/en-pepper4-nonsense.jpg",
+    "sourcePage": "https://morevnaproject.org/2022/11/27/peppercarrot-episode-4/",
+    "captionSource": "https://gitlab.com/OpenSourceAnimation/pepper-and-carrot-ep04/-/blob/main/voice-en/01-mix-voice-en.wav",
+    "credit": "Pepper & Carrot: Stroke of Genius — artwork/story David Revoy (CC BY 4.0, peppercarrot.com); original English performance Samantha Faye Ignacio as Pepper, Morevna Project motion comic (CC BY-SA 4.0); new panel crops and camera motion, dialogue-only excerpt (no music), locally transcribed and timed; original Japanese translation. Adaptation CC BY-SA 4.0.",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "startMs": 129360,
+    "endMs": 132800,
+    "cues": [
+      {
+        "id": "cue-1",
+        "startMs": 129560,
+        "endMs": 130480,
+        "text": "What you've written is nonsense.",
+        "timedRuns": [
+          {
+            "startMs": 129560,
+            "endMs": 129780,
+            "startChar": 5,
+            "endChar": 11
+          },
+          {
+            "startMs": 129780,
+            "endMs": 129900,
+            "startChar": 12,
+            "endChar": 19
+          },
+          {
+            "startMs": 129900,
+            "endMs": 130180,
+            "startChar": 20,
+            "endChar": 22
+          },
+          {
+            "startMs": 130180,
+            "endMs": 130480,
+            "startChar": 23,
+            "endChar": 31
+          }
+        ]
+      },
+      {
+        "id": "cue-2",
+        "startMs": 130720,
+        "endMs": 132520,
+        "text": "This really doesn't make any sense.",
+        "timedRuns": [
+          {
+            "startMs": 130720,
+            "endMs": 131000,
+            "startChar": 0,
+            "endChar": 4
+          },
+          {
+            "startMs": 131000,
+            "endMs": 131240,
+            "startChar": 5,
+            "endChar": 11
+          },
+          {
+            "startMs": 131240,
+            "endMs": 131440,
+            "startChar": 12,
+            "endChar": 19
+          },
+          {
+            "startMs": 131440,
+            "endMs": 131660,
+            "startChar": 20,
+            "endChar": 24
+          },
+          {
+            "startMs": 131660,
+            "endMs": 131980,
+            "startChar": 25,
+            "endChar": 28
+          },
+          {
+            "startMs": 131980,
+            "endMs": 132520,
+            "startChar": 29,
+            "endChar": 34
+          }
+        ]
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-1",
+        "startMs": 129560,
+        "endMs": 130480,
+        "text": "あなたが書いたものはでたらめよ。"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 130720,
+        "endMs": 132520,
+        "text": "本当に意味が全然わからない。"
+      }
+    ]
+  },
+  {
+    "id": "en-pepper4-try-again",
+    "title": "I can still try again",
+    "titleJa": "まだやり直せる",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "category": "Anime",
+    "topic": "Anime · fantasy motion comic",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/en-pepper4-try-again.mp4",
+      "sourceOffsetMs": 150760
+    },
+    "poster": "/assets/immersion/en-pepper4-try-again.jpg",
+    "sourcePage": "https://morevnaproject.org/2022/11/27/peppercarrot-episode-4/",
+    "captionSource": "https://gitlab.com/OpenSourceAnimation/pepper-and-carrot-ep04/-/blob/main/voice-en/01-mix-voice-en.wav",
+    "credit": "Pepper & Carrot: Stroke of Genius — artwork/story David Revoy (CC BY 4.0, peppercarrot.com); original English performance Samantha Faye Ignacio as Pepper, Morevna Project motion comic (CC BY-SA 4.0); new panel crops and camera motion, dialogue-only excerpt (no music), locally transcribed and timed; original Japanese translation. Adaptation CC BY-SA 4.0.",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "startMs": 150760,
+    "endMs": 155240,
+    "cues": [
+      {
+        "id": "cue-1",
+        "startMs": 152150,
+        "endMs": 154890,
+        "text": "Alright, I still have time to invent another potion.",
+        "timedRuns": [
+          {
+            "startMs": 152150,
+            "endMs": 152450,
+            "startChar": 0,
+            "endChar": 7
+          },
+          {
+            "startMs": 152750,
+            "endMs": 152850,
+            "startChar": 9,
+            "endChar": 10
+          },
+          {
+            "startMs": 152850,
+            "endMs": 152930,
+            "startChar": 11,
+            "endChar": 16
+          },
+          {
+            "startMs": 152930,
+            "endMs": 153110,
+            "startChar": 17,
+            "endChar": 21
+          },
+          {
+            "startMs": 153110,
+            "endMs": 153330,
+            "startChar": 22,
+            "endChar": 26
+          },
+          {
+            "startMs": 153330,
+            "endMs": 153450,
+            "startChar": 27,
+            "endChar": 29
+          },
+          {
+            "startMs": 153450,
+            "endMs": 153730,
+            "startChar": 30,
+            "endChar": 36
+          },
+          {
+            "startMs": 153730,
+            "endMs": 154310,
+            "startChar": 37,
+            "endChar": 44
+          },
+          {
+            "startMs": 154310,
+            "endMs": 154890,
+            "startChar": 45,
+            "endChar": 51
+          }
+        ]
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-1",
+        "startMs": 152150,
+        "endMs": 154890,
+        "text": "まあ、いいわ。まだ別の薬を作る時間はある。"
+      }
+    ]
+  },
+  {
+    "id": "ja-kosys-motion-not-my-fault",
+    "title": "It's not my fault!",
+    "titleJa": "俺は悪くないよ",
+    "level": "Intermediate",
+    "language": "ja",
+    "translationLanguage": "en",
+    "category": "Anime",
+    "topic": "Anime · workplace comedy motion panels",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/ja-kosys-motion-not-my-fault.mp4",
+      "sourceOffsetMs": 310840
+    },
+    "poster": "/assets/immersion/ja-kosys-motion-not-my-fault.jpg",
+    "sourcePage": "https://kosys.opap.jp/story/",
+    "captionSource": "https://kosys.gitlab.io/kosys-ep03/docs/storyboard/S04/",
+    "credit": "OPAP-JP contributors (https://opap.jp/contributors); episode 3 credits: https://opap.jp/contributors/kosys_ep03. KOSYS! Episode 3 Part 2 original art and voice acting CC BY 4.0; production guide layers removed, panel crop and camera motion, dialogue-only stem (no music). Japanese lines from creator storyboard; local speech timing verified against Commons caption contributions (CC BY-SA), original English translation. Adapted clip CC BY-SA 4.0.",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "startMs": 310840,
+    "endMs": 320400,
+    "cues": [
+      {
+        "id": "cue-1",
+        "startMs": 311040,
+        "endMs": 312200,
+        "text": "そうですか。"
+      },
+      {
+        "id": "cue-2",
+        "startMs": 312940,
+        "endMs": 315100,
+        "text": "俺悪くないよぉ。"
+      },
+      {
+        "id": "cue-3",
+        "startMs": 316080,
+        "endMs": 319900,
+        "text": "仕方ない。掴んでいる情報を整理しましょう。"
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-1",
+        "startMs": 311040,
+        "endMs": 312200,
+        "text": "I see."
+      },
+      {
+        "id": "tr-2",
+        "startMs": 312940,
+        "endMs": 315100,
+        "text": "It's not my fault!"
+      },
+      {
+        "id": "tr-3",
+        "startMs": 316080,
+        "endMs": 319900,
+        "text": "It can't be helped. Let's organize the information we have."
+      }
+    ]
+  },
+  {
+    "id": "ja-kosys-motion-cover-up",
+    "title": "Sounds like a cover-up",
+    "titleJa": "隠蔽の香り",
+    "level": "Intermediate",
+    "language": "ja",
+    "translationLanguage": "en",
+    "category": "Anime",
+    "topic": "Anime · workplace comedy motion panels",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/ja-kosys-motion-cover-up.mp4",
+      "sourceOffsetMs": 341200
+    },
+    "poster": "/assets/immersion/ja-kosys-motion-cover-up.jpg",
+    "sourcePage": "https://kosys.opap.jp/story/",
+    "captionSource": "https://kosys.gitlab.io/kosys-ep03/docs/storyboard/S04/",
+    "credit": "OPAP-JP contributors (https://opap.jp/contributors); episode 3 credits: https://opap.jp/contributors/kosys_ep03. KOSYS! Episode 3 Part 2 original art and voice acting CC BY 4.0; production guide layers removed, panel crop and camera motion, dialogue-only stem (no music). Japanese lines from creator storyboard; local speech timing verified against Commons caption contributions (CC BY-SA), original English translation. Adapted clip CC BY-SA 4.0.",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "startMs": 341200,
+    "endMs": 352000,
+    "cues": [
+      {
+        "id": "cue-1",
+        "startMs": 341360,
+        "endMs": 347000,
+        "text": "何もないよ、ほんとほんと、普通、普通。アハハハハ。"
+      },
+      {
+        "id": "cue-2",
+        "startMs": 347000,
+        "endMs": 348960,
+        "text": "とのこと。"
+      },
+      {
+        "id": "cue-3",
+        "startMs": 348960,
+        "endMs": 352000,
+        "text": "隠蔽の香りッ。"
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-1",
+        "startMs": 341360,
+        "endMs": 347000,
+        "text": "There's nothing wrong, really, really! Totally normal! Hahaha!"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 347000,
+        "endMs": 348960,
+        "text": "That's what they said."
+      },
+      {
+        "id": "tr-3",
+        "startMs": 348960,
+        "endMs": 352000,
+        "text": "Sounds like a cover-up."
+      }
+    ]
+  },
+  {
+    "id": "ja-kosys-motion-other-systems",
+    "title": "What about the others?",
+    "titleJa": "ほかのシステムはどう？",
+    "level": "Intermediate",
+    "language": "ja",
+    "translationLanguage": "en",
+    "category": "Anime",
+    "topic": "Anime · workplace comedy motion panels",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/ja-kosys-motion-other-systems.mp4",
+      "sourceOffsetMs": 352000
+    },
+    "poster": "/assets/immersion/ja-kosys-motion-other-systems.jpg",
+    "sourcePage": "https://kosys.opap.jp/story/",
+    "captionSource": "https://kosys.gitlab.io/kosys-ep03/docs/storyboard/S04/",
+    "credit": "OPAP-JP contributors (https://opap.jp/contributors); episode 3 credits: https://opap.jp/contributors/kosys_ep03. KOSYS! Episode 3 Part 2 original art and voice acting CC BY 4.0; production guide layers removed, panel crop and camera motion, dialogue-only stem (no music). Japanese lines from creator storyboard; local speech timing verified against Commons caption contributions (CC BY-SA), original English translation. Adapted clip CC BY-SA 4.0.",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "startMs": 352000,
+    "endMs": 358880,
+    "cues": [
+      {
+        "id": "cue-1",
+        "startMs": 352040,
+        "endMs": 353540,
+        "text": "ほかのシステムはどう？"
+      },
+      {
+        "id": "cue-2",
+        "startMs": 353540,
+        "endMs": 358880,
+        "text": "全体的に重めです。サーバーによってばらつきがありますが。"
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-1",
+        "startMs": 352040,
+        "endMs": 353540,
+        "text": "What about the other systems?"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 353540,
+        "endMs": 358880,
+        "text": "They're generally running slowly, though it varies by server."
+      }
+    ]
+  },
+  {
+    "id": "ja-kosys-motion-nobody-called",
+    "title": "Nobody called",
+    "titleJa": "むしろないわね",
+    "level": "Intermediate",
+    "language": "ja",
+    "translationLanguage": "en",
+    "category": "Anime",
+    "topic": "Anime · workplace comedy motion panels",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/ja-kosys-motion-nobody-called.mp4",
+      "sourceOffsetMs": 294200
+    },
+    "poster": "/assets/immersion/ja-kosys-motion-nobody-called.jpg",
+    "sourcePage": "https://kosys.opap.jp/story/",
+    "captionSource": "https://kosys.gitlab.io/kosys-ep03/docs/storyboard/S04/",
+    "credit": "OPAP-JP contributors (https://opap.jp/contributors); episode 3 credits: https://opap.jp/contributors/kosys_ep03. KOSYS! Episode 3 Part 2 original art and voice acting CC BY 4.0; production guide layers removed, panel crop and camera motion, dialogue-only stem (no music). Japanese lines from creator storyboard; local speech timing verified against Commons caption contributions (CC BY-SA), original English translation. Adapted clip CC BY-SA 4.0.",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "startMs": 294200,
+    "endMs": 298960,
+    "cues": [
+      {
+        "id": "cue-1",
+        "startMs": 294320,
+        "endMs": 295840,
+        "text": "むしろないわね。"
+      },
+      {
+        "id": "cue-2",
+        "startMs": 295840,
+        "endMs": 298960,
+        "text": "葛城君が脅して回ってるからな。"
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-1",
+        "startMs": 294320,
+        "endMs": 295840,
+        "text": "Quite the opposite — no one's calling."
+      },
+      {
+        "id": "tr-2",
+        "startMs": 295840,
+        "endMs": 298960,
+        "text": "That's because Katsuragi's been going around intimidating people."
+      }
+    ]
+  }
+]

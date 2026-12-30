@@ -1,4 +1,4 @@
-import {immersionCategories,immersionCategory,orderImmersionCatalogue,type ImmersionCategory,type ImmersionClip} from '../content/immersionClips';
+import {immersionCategories,immersionCategory,immersionClips,orderImmersionCatalogue,type ImmersionCategory,type ImmersionClip} from '../content/immersionClips';
 import type {DailyPair,DailyLanguage} from '../content/dailyPhrases';
 
 export type ImmersionSignal='finish'|'replay'|'save'|'skip';
@@ -12,7 +12,10 @@ export function readImmersionPreferences(owner:string,pair:DailyPair):ImmersionP
  if(!key)return initialImmersionPreferences();
  try{
   const raw=JSON.parse(localStorage.getItem(key)??'null');if(!raw||typeof raw!=='object')return initialImmersionPreferences();
-  const interests=Array.isArray(raw.interests)?immersionCategories.filter(category=>raw.interests.includes(category)):[];
+  // Old classroom-only topics were retired. A prior hobby-only choice must not
+  // strand learners at an empty feed when the replacement catalogue arrives.
+  const active=new Set(immersionClips.filter(c=>c.language===pair.target&&!c.archived&&!c.unavailable).map(immersionCategory));
+  const interests=Array.isArray(raw.interests)?immersionCategories.filter((category,index)=>raw.interests.includes(category)&&(index<6||active.has(category))):[];
   const affinity:ImmersionPreferences['affinity']={};
   for(const category of immersionCategories){const value=raw.affinity?.[category];if(typeof value==='number'&&Number.isFinite(value))affinity[category]=clamp(value);}
   return {seenIntro:raw.seenIntro===true,interests,affinity};
