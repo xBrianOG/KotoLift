@@ -77,7 +77,7 @@ export function HomeScreen({onNavigate,pair,userName}:HomeScreenProps) {
       <button type="button" onClick={()=>onNavigate('add')}><Plus size={19}/>{t('Add New Card')}<ArrowRight size={16}/></button>
       <button type="button" onClick={()=>onNavigate('explain')}><Lightbulb size={19}/>{t('Explain a Sentence')}<ArrowRight size={16}/></button>
       <button type="button" onClick={()=>onNavigate('study')}><BookOpen size={19}/>{t('Study')}<ArrowRight size={16}/></button>
-      <button type="button" disabled aria-disabled="true" aria-describedby="video-learning-unavailable"><Video size={19}/>{t('Video learning — Coming soon')}<span id="video-learning-unavailable" className="sr-only">{t('Video learning is temporarily unavailable.')}</span></button>
+      <button type="button" onClick={()=>onNavigate('immersion')}><Video size={19}/>{t('Immersion')}<ArrowRight size={16}/></button>
     </section>
   </div>;
 }

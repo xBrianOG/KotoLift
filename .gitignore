@@ -20,3 +20,6 @@ public/assets/course-pronunciation-v1/*.mp3
 /public/assets/course-pronunciation-v2.partial-*/
 /public/assets/course-pronunciation-v3-extra/
 /public/assets/course-pronunciation-v3-extra.partial-*/
+
+# Generated from committed immersion dictionary archives
+/public/assets/immersion/dictionary/*.json

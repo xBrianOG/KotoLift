@@ -1,0 +1,41 @@
+import {describe,it,expect} from 'vitest';
+import {readFileSync,existsSync} from 'node:fs';
+import {alignedTranslation,cardMeaningCandidates,dictionaryShard,findCueAt,formatTime,normalizeWord,parseSubtitles,splitSubtitle,youtubeId,youtubeTimestampLink} from '../src/services/immersion';
+import {immersionClips} from '../src/content/immersionClips';
+import {readImmersionReplay,readImmersionYouTube} from '../src/services/immersionReplay';
+
+describe('timed caption import and synchronized study',()=>{
+ it('parses BOM, CRLF, identifiers, SRT/VTT timing and formatting',()=>{
+  const cues=parseSubtitles('\uFEFFWEBVTT\r\n\r\nNOTE test\r\nignore\r\n\r\nsecond\r\n00:03.000 --> 00:04.500 align:start\r\n<v Speaker>猫 &amp; 犬</v>\r\n\r\n1\r\n00:00:01,000 --> 00:00:03,100\r\n<b>Nice\r\nto meet you.</b>');
+  expect(cues.map(c=>[c.startMs,c.endMs,c.text])).toEqual([[1000,3100,'Nice to meet you.'],[3000,4500,'猫 & 犬']]);
+  expect(findCueAt(cues,0)).toBeUndefined();expect(findCueAt(cues,3000)?.text).toBe('猫 & 犬');expect(findCueAt(cues,4500)).toBeUndefined();
+ });
+ it('handles overlap, empty gaps and unsupported captions without fabricating a transcript',()=>{
+  const cues=parseSubtitles('1\n00:00:00,000 --> 00:00:04,000\nlong\n\n2\n00:00:01,000 --> 00:00:02,000\nshort');
+  expect(findCueAt(cues,1500)?.text).toBe('short');expect(findCueAt(cues,2600)?.text).toBe('long');expect(findCueAt(cues,4200)).toBeUndefined();
+  expect(()=>parseSubtitles('not subtitles')).toThrow();expect(()=>parseSubtitles('1\n00:00:08,000 --> 00:00:02,000\nwrong')).toThrow();expect(()=>parseSubtitles('a'.repeat(2_000_001))).toThrow();
+ });
+ it('aligns translation by time rather than identical row number',()=>{
+  expect(alignedTranslation({id:'c',startMs:1500,endMs:3500,text:'日'},[{id:'1',startMs:0,endMs:2000,text:'one'},{id:'2',startMs:2000,endMs:3400,text:'two'},{id:'3',startMs:3500,endMs:3600,text:'three'}])).toBe('one two');
+ });
+ it('segments Japanese rather than whitespace-only and preserves the exact sentence',()=>{
+  const text='私は日本語を勉強しています。';const tokens=splitSubtitle(text,'ja');expect(tokens.map(x=>x.text).join('')).toBe(text);expect(tokens.filter(x=>x.word).length).toBeGreaterThan(2);expect(splitSubtitle("I'm learning English!",'en').filter(x=>x.word).map(x=>x.text)).toContain('English');
+ });
+ it('allows only canonical YouTube IDs and creates safe timestamp links',()=>{
+  const id='192WARvBmLg';for(const link of [`https://www.youtube.com/watch?v=${id}`,`https://youtu.be/${id}`,`https://www.youtube.com/shorts/${id}`])expect(youtubeId(link)).toBe(id);
+  for(const link of ['https://youtube.com.evil.example/watch?v='+id,'https://evil.example/?v='+id,'http://youtube.com/watch?v='+id,'https://youtube.com@evil.example/watch?v='+id,'https://user:pass@youtube.com/watch?v='+id])expect(youtubeId(link)).toBeNull();
+  expect(youtubeTimestampLink(id,1299)).toBe(`https://www.youtube.com/watch?v=${id}&t=1s`);expect(formatTime(3720000)).toBe('1:02:00');
+ });
+ it('dictionary shard hashes match the shipped licensed data and preserve readings',()=>{
+  for(const [lang,word] of [['en','apple'],['ja','日本語'],['ja','もったいない']]){const k=normalizeWord(word);const shard=JSON.parse(readFileSync(`public/assets/immersion/dictionary/${lang}-${dictionaryShard(k)}.json`,'utf8'));expect(shard[k]?.length).toBeGreaterThan(0);if(lang==='ja')expect(shard[k][0][1]).toBeTruthy();}
+  expect(cardMeaningCandidates('《名》【ǽpl】りんご / リンゴの木','en')).toEqual(['りんご','リンゴの木']);
+ });
+ it('ships bilingual, bounded, attributed clip ranges, including local playable practice',()=>{
+  expect(immersionClips.filter(c=>c.language==='ja').length).toBeGreaterThanOrEqual(4);expect(immersionClips.filter(c=>c.language==='en').length).toBeGreaterThanOrEqual(4);
+  for(const c of immersionClips){expect(c.cues.length).toBeGreaterThan(0);for(const row of c.cues){expect(row.startMs).toBeGreaterThanOrEqual(c.startMs);expect(row.endMs).toBeLessThanOrEqual(c.endMs!);expect(alignedTranslation(row,c.translations)).not.toBe('');}if(c.source.kind==='video'&&!c.source.external)expect(existsSync('public'+c.source.url)).toBe(true);else expect(c.sourcePage&&c.license&&c.captionSource).toBeTruthy();}
+ });
+ it('replays only known clip IDs and bounded timestamps parsed from structured notes',()=>{
+  expect(readImmersionReplay('Immersion clip: en-sandra-intro @ 7500\nContext: hello')).toEqual({clipId:'en-sandra-intro',startMs:7500});expect(readImmersionReplay('Immersion clip: en-sandra-intro @ 999999')).toBeNull();expect(readImmersionReplay('Immersion clip: attacker @ 0')).toBeNull();
+  expect(readImmersionYouTube('Video source: https://www.youtube.com/watch?v=192WARvBmLg&t=7s')).toContain('t=7s');expect(readImmersionYouTube('Video source: javascript:alert(1)')).toBeNull();
+ });
+});

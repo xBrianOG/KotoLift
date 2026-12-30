@@ -16,12 +16,13 @@ const LANGS: Record<Language, {label:string;placeholder:string}> = {
   es: {label:'Spanish',placeholder:'Oración en español'},
 };
 
-export function AddCardScreen({ onSave, onImportDraft, importedDraft, expectedOwner, onDismissDraft }: {
+export function AddCardScreen({ onSave, onImportDraft, importedDraft, expectedOwner, onDismissDraft, onOpenImmersion }: {
   onSave: () => void;
   onImportDraft?: (draft: ChatCardDraft) => void;
   importedDraft?: ChatCardDraft;
   expectedOwner?: string;
   onDismissDraft?: () => void;
+  onOpenImmersion?: () => void;
 }) {
   const { t } = useInterfaceLanguage();
   const [values,setValues] = useState<Record<Language,string>>(() => importedDraft ? {ja:importedDraft.ja,en:importedDraft.en,es:importedDraft.es} : { ja:'',en:'',es:'' });
@@ -119,8 +120,7 @@ export function AddCardScreen({ onSave, onImportDraft, importedDraft, expectedOw
         <button type="submit" className="btn btn-primary btn-full" disabled={saving} aria-busy={saving}>{t(saving?'Saving...':importedDraft?'Confirm and save card':'Save Card')}</button>
         <p className="text-secondary text-sm" style={{textAlign:'center'}}>{t('English and Japanese pronunciation is prepared after saving. You can study while it is being generated.')}</p>
         {importedDraft ? <button type="button" className="btn btn-secondary btn-full" disabled={saving} onClick={onDismissDraft}>{t('Discard draft')}</button> : <>
-          <button type="button" className="btn btn-secondary btn-full" disabled aria-disabled="true" aria-describedby="video-import-unavailable" style={{opacity:0.65,cursor:'not-allowed'}}>{t('Import from video — Coming soon')}</button>
-          <p id="video-import-unavailable" className="text-secondary text-sm" style={{textAlign:'center'}}>{t('Video import is temporarily unavailable. Manual flashcards still work.')}</p>
+          {onOpenImmersion&&<button type="button" className="btn btn-secondary btn-full" onClick={onOpenImmersion}>{t('Study with videos')}</button>}
         </>}
       </form>
     </div>

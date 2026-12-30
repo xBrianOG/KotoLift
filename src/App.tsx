@@ -1,8 +1,9 @@
+import type {ImmersionReplay} from './services/immersionReplay';
 import {EverydayVocabularyScreen} from './components/EverydayVocabularyScreen';
 import {supportsEnglishCourses} from './content/courseCatalog';
 import {EnglishListeningScreen} from './components/EnglishListeningScreen';
 import {JapaneseCourseScreen} from './components/JapaneseCourseScreen';
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { CoursePracticeScreen } from "./components/CoursePracticeScreen";
 import { StudyScreen } from "./components/StudyScreen";
 import { ReviewScreen } from "./components/ReviewScreen";
@@ -35,7 +36,9 @@ import { InterfaceLanguageProvider, useInterfaceLanguage } from "./services/inte
 import type { Card, Deck } from "./types";
 import "./types";
 
-type Screen = "home" | "study" | "english" | "workVocabulary" | "everydayVocabulary" | "reading" | "englishListening" | "japaneseFoundations" | "review" | "cards" | "add" | "explain" | "drill" | "settings" | "profile" | "videoImport" | "transcript" | "videoPlayer" | "lessons" | "vocabulary" | "assessment" | "deckList" | "deckCards" | "import" | "videoLearning";
+const ImmersionScreen=lazy(()=>import('./components/ImmersionScreen').then(module=>({default:module.ImmersionScreen})));
+
+type Screen = "immersion" | "home" | "study" | "english" | "workVocabulary" | "everydayVocabulary" | "reading" | "englishListening" | "japaneseFoundations" | "review" | "cards" | "add" | "explain" | "drill" | "settings" | "profile" | "videoImport" | "transcript" | "videoPlayer" | "lessons" | "vocabulary" | "assessment" | "deckList" | "deckCards" | "import" | "videoLearning";
 const DISABLED_VIDEO_SCREENS = new Set<string>(["videoImport", "videoPlayer", "videoLearning", "transcript"]);
 
 function isDisabledVideoScreen(screen: string): boolean {
@@ -48,7 +51,7 @@ function InitialLoadingScreen() {
 }
 
 function App() {
-  const [history, setHistory] = useState<{ screen: Screen; practiceCards?: Card[]; deck?: Deck }[]>([{ screen: "home" }]);
+  const [history, setHistory] = useState<{ screen: Screen; practiceCards?: Card[]; deck?: Deck; immersionReplay?: ImmersionReplay }[]>([{ screen: "home" }]);
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [pendingExplainCard, setPendingExplainCard] = useState<Card | null>(null);
   const [settings, setSettings] = useState<LearningSettings | null>(null);
@@ -98,13 +101,13 @@ function App() {
     }
   }, [rawScreen]);
 
-  const navigate = (to: string, options: { practiceCards?: Card[]; deck?: Deck } = {}) => {
+  const navigate = (to: string, options: { practiceCards?: Card[]; deck?: Deck; immersionReplay?: ImmersionReplay } = {}) => {
     if (isDisabledVideoScreen(to)) return;
-    const valid = ["home", "study", "english", "workVocabulary", "everydayVocabulary", "reading", "englishListening", "japaneseFoundations", "review", "drill", "cards", "add", "explain", "settings", "profile", "videoImport", "transcript", "videoPlayer", "lessons", "vocabulary", "assessment", "deckList", "deckCards", "import", "videoLearning"] as const;
+    const valid = ["immersion", "home", "study", "english", "workVocabulary", "everydayVocabulary", "reading", "englishListening", "japaneseFoundations", "review", "drill", "cards", "add", "explain", "settings", "profile", "videoImport", "transcript", "videoPlayer", "lessons", "vocabulary", "assessment", "deckList", "deckCards", "import", "videoLearning"] as const;
     if ((valid as readonly string[]).includes(to)) {
       setHistory(h => {
         const last = h[h.length - 1];
-        if (last.screen === to && last.practiceCards === options.practiceCards && last.deck === options.deck) return h;
+        if (last.screen === to && last.practiceCards === options.practiceCards && last.deck === options.deck && last.immersionReplay === options.immersionReplay) return h;
         return [...h, { screen: to as Screen, ...options }];
       });
     }
@@ -164,6 +167,7 @@ function App() {
       >
       {screen === "home" && <HomeScreen key={getStoredUser()?.id??"guest"} onNavigate={navigate} pair={settings ? getDailyPair(settings) : undefined} userName={getStoredUser()?.name} />}
       {screen === "english" && settings && <EnglishPracticeScreen key={`${settings.nativeLang}-${settings.secondaryLang}`} onBack={goBack} pair={getDailyPair(settings)} />}
+      {screen === "immersion" && settings && <Suspense fallback={<InitialLoadingScreen/>}><ImmersionScreen key={`${getStoredUser()?.id}:${settings.nativeLang}:${settings.secondaryLang}`} pair={getDailyPair(settings)} onBack={goBack} replay={currentRoute.immersionReplay}/></Suspense> }
       {screen === "study" && <StudyScreen onReview={() => navigate('review')} onPractice={() => navigate('drill')} pair={settings?getDailyPair(settings):undefined} onNavigate={navigate}/>}
       {screen === "workVocabulary" && settings && <CoursePracticeScreen kind="work-vocabulary" pair={getDailyPair(settings)} onBack={goBack}/>}
       {screen === "everydayVocabulary" && settings && <EverydayVocabularyScreen pair={getDailyPair(settings)} onBack={goBack}/>}
@@ -179,16 +183,16 @@ function App() {
       )}
       {screen === "drill" && <DrillScreen cards={currentRoute.practiceCards} onAddCard={() => navigate('add')} onBack={history.length > 1 ? goBack : undefined} backLabel={currentRoute.practiceCards !== undefined ? 'Back to library' : previousScreen === "study" ? 'Back to Study' : 'Back to Home'} />}
       {screen === "cards" && (
-        <CardListScreen key={`card-library-${getStoredUser()?.id ?? "guest"}`} onExplain={handleExplainCard} onPractice={cards => navigate('drill', { practiceCards: cards })} onBrowseVocabularyDecks={settings&&supportsEnglishCourses(getDailyPair(settings))?()=>navigate('everydayVocabulary'):undefined}/>
+        <CardListScreen key={`card-library-${getStoredUser()?.id ?? "guest"}`} onExplain={handleExplainCard} onReplayImmersion={immersionReplay=>navigate('immersion',{immersionReplay})} onPractice={cards => navigate('drill', { practiceCards: cards })} onBrowseVocabularyDecks={settings&&supportsEnglishCourses(getDailyPair(settings))?()=>navigate('everydayVocabulary'):undefined}/>
       )}
-      {screen === "add" && <AddCardScreen onSave={() => navigate('cards')} onImportDraft={chatImport.acceptDraft}/>}
+      {screen === "add" && <AddCardScreen onSave={() => navigate('cards')} onImportDraft={chatImport.acceptDraft} onOpenImmersion={()=>navigate('immersion')}/>}
       {screen === "explain" && <ExplainScreen />}
       {screen === "settings" && <SettingsScreen settings={settings} onBack={goBack} onSignOut={handleLogout} userName={getStoredUser()?.name} />}
       {screen === "profile" && <ProfileScreen onBack={goBack} />}
       {screen === "lessons" && <LessonsScreen onBack={goBack} onNavigate={navigate} />}
       {screen === "vocabulary" && <VocabularyScreen onBack={goBack} />}
       {screen === "assessment" && <AssessmentScreen onBack={goBack} />}
-      {screen === "deckList" && <CardListScreen key={`deck-library-${getStoredUser()?.id ?? "guest"}`} initialView="decks" onExplain={handleExplainCard} onPractice={cards => navigate('drill', { practiceCards: cards })} onBrowseVocabularyDecks={settings&&supportsEnglishCourses(getDailyPair(settings))?()=>navigate('everydayVocabulary'):undefined}/>}
+      {screen === "deckList" && <CardListScreen key={`deck-library-${getStoredUser()?.id ?? "guest"}`} initialView="decks" onExplain={handleExplainCard} onReplayImmersion={immersionReplay=>navigate('immersion',{immersionReplay})} onPractice={cards => navigate('drill', { practiceCards: cards })} onBrowseVocabularyDecks={settings&&supportsEnglishCourses(getDailyPair(settings))?()=>navigate('everydayVocabulary'):undefined}/>}
       {screen === "import" && (
         <ImportScreen 
           onBack={goBack}

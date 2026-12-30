@@ -91,36 +91,24 @@ describe('disabled video entry points', () => {
     vi.unstubAllGlobals();
   });
 
-  it('keeps a disabled accessible Home entry for video learning', async () => {
+  it('opens the new immersion entry without making any video request from Home', async () => {
     const navigate = vi.fn();
     root = await render(<HomeScreen onNavigate={navigate} />);
-
-    await waitFor(() => expect(document.body.textContent).toContain('Video learning — Coming soon'));
-    const videoButton = Array.from(document.querySelectorAll('button'))
-      .find(button => button.textContent?.includes('Video learning')) as HTMLButtonElement;
-
-    expect(videoButton).toBeTruthy();
-    expect(videoButton.disabled).toBe(true);
-    expect(videoButton.getAttribute('aria-disabled')).toBe('true');
-
-    await act(async () => {
-      videoButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    });
-
+    await waitFor(() => expect(document.body.textContent).toContain('Immersion'));
+    const button = Array.from(document.querySelectorAll('button')).find(b => b.textContent?.includes('Immersion')) as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    await act(async () => button.click());
+    expect(navigate).toHaveBeenCalledWith('immersion');
     expect(navigate).not.toHaveBeenCalledWith('videoLearning');
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('disables video import on the Add Card screen without affecting manual card fields', async () => {
-    root = await render(<AddCardScreen onSave={vi.fn()} />);
-
-    const importButton = Array.from(document.querySelectorAll('button'))
-      .find(button => button.textContent?.includes('Import from video')) as HTMLButtonElement;
-
-    expect(importButton).toBeTruthy();
-    expect(importButton.disabled).toBe(true);
-    expect(importButton.getAttribute('aria-disabled')).toBe('true');
-    expect(document.body.textContent).toContain('Manual flashcards still work.');
+  it('opens new video learning from Add Card without affecting manual fields', async () => {
+    const open=vi.fn();
+    root = await render(<AddCardScreen onSave={vi.fn()} onOpenImmersion={open}/>);
+    const button = Array.from(document.querySelectorAll('button')).find(b => b.textContent?.includes('Study with videos')) as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    await act(async()=>button.click());expect(open).toHaveBeenCalledOnce();
     expect(document.querySelector('textarea[placeholder="日本語の文"]')).toBeTruthy();
   });
 });

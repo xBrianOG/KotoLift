@@ -1,0 +1,230 @@
+[
+  {
+    "id": "ja-introductions",
+    "title": "Introductions",
+    "titleJa": "自己紹介",
+    "level": "Beginner",
+    "language": "ja",
+    "translationLanguage": "en",
+    "topic": "Conversation",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/ja-introductions.mp4"
+    },
+    "poster": "/assets/immersion/ja-introductions.jpg",
+    "credit": "Sumitomo practice · synthetic reference speech",
+    "startMs": 0,
+    "endMs": 6001,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 0,
+        "endMs": 1152,
+        "text": "はじめまして"
+      },
+      {
+        "id": "cue-1",
+        "startMs": 1625,
+        "endMs": 3545,
+        "text": "どちらの出身ですか"
+      },
+      {
+        "id": "cue-2",
+        "startMs": 4000,
+        "endMs": 5488,
+        "text": "日本出身です"
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 0,
+        "endMs": 1152,
+        "text": "Nice to meet you."
+      },
+      {
+        "id": "tr-1",
+        "startMs": 1625,
+        "endMs": 3545,
+        "text": "Where are you from?"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 4000,
+        "endMs": 5488,
+        "text": "I am from Japan."
+      }
+    ]
+  },
+  {
+    "id": "ja-shopping",
+    "title": "At a shop",
+    "titleJa": "お店で",
+    "level": "Beginner",
+    "language": "ja",
+    "translationLanguage": "en",
+    "topic": "Shopping",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/ja-shopping.mp4"
+    },
+    "poster": "/assets/immersion/ja-shopping.jpg",
+    "credit": "Sumitomo practice · synthetic reference speech",
+    "startMs": 0,
+    "endMs": 6709,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 0,
+        "endMs": 1632,
+        "text": "これはいくらですか"
+      },
+      {
+        "id": "cue-1",
+        "startMs": 2083,
+        "endMs": 3835,
+        "text": "カードで払えますか"
+      },
+      {
+        "id": "cue-2",
+        "startMs": 4292,
+        "endMs": 6188,
+        "text": "手伝っていただけますか"
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 0,
+        "endMs": 1632,
+        "text": "How much is this?"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 2083,
+        "endMs": 3835,
+        "text": "Can I pay by card?"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 4292,
+        "endMs": 6188,
+        "text": "Could you help me, please?"
+      }
+    ]
+  },
+  {
+    "id": "ja-plans",
+    "title": "Making plans",
+    "titleJa": "予定を立てる",
+    "level": "Intermediate",
+    "language": "ja",
+    "translationLanguage": "en",
+    "topic": "Everyday life",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/ja-plans.mp4"
+    },
+    "poster": "/assets/immersion/ja-plans.jpg",
+    "credit": "Sumitomo practice · synthetic reference speech",
+    "startMs": 0,
+    "endMs": 7709,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 0,
+        "endMs": 2232,
+        "text": "金曜日は都合がいいですか"
+      },
+      {
+        "id": "cue-1",
+        "startMs": 2708,
+        "endMs": 5228,
+        "text": "もう少し遅い時間に会えますか"
+      },
+      {
+        "id": "cue-2",
+        "startMs": 5708,
+        "endMs": 7196,
+        "text": "明日は空いている"
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 0,
+        "endMs": 2232,
+        "text": "Would Friday work for you?"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 2708,
+        "endMs": 5228,
+        "text": "Could we meet a little later?"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 5708,
+        "endMs": 7196,
+        "text": "Are you free tomorrow?"
+      }
+    ]
+  },
+  {
+    "id": "en-travel",
+    "title": "Getting around",
+    "titleJa": "道を聞く",
+    "level": "Beginner",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Travel",
+    "source": {
+      "kind": "video",
+      "url": "/assets/immersion/en-travel.mp4"
+    },
+    "poster": "/assets/immersion/en-travel.jpg",
+    "credit": "Sumitomo practice · synthetic reference speech",
+    "startMs": 0,
+    "endMs": 8085,
+    "cues": [
+      {
+        "id": "cue-0",
+        "startMs": 0,
+        "endMs": 2184,
+        "text": "Where is the station?"
+      },
+      {
+        "id": "cue-1",
+        "startMs": 2667,
+        "endMs": 4947,
+        "text": "Can I pay by card?"
+      },
+      {
+        "id": "cue-2",
+        "startMs": 5417,
+        "endMs": 7577,
+        "text": "Could you help me, please?"
+      }
+    ],
+    "translations": [
+      {
+        "id": "tr-0",
+        "startMs": 0,
+        "endMs": 2184,
+        "text": "駅はどこですか？"
+      },
+      {
+        "id": "tr-1",
+        "startMs": 2667,
+        "endMs": 4947,
+        "text": "カードで払えますか？"
+      },
+      {
+        "id": "tr-2",
+        "startMs": 5417,
+        "endMs": 7577,
+        "text": "手伝っていただけますか？"
+      }
+    ]
+  }
+]

@@ -1,9 +1,11 @@
+import {immersionMessages} from './immersionMessages';
 import {guidedExpansionMessages} from '../content/englishGuidedExpansion';
 import { learningMessages } from './learningMessages';
 import { japaneseCourseMessages } from './japaneseCourseMessages';
 // UI text only: never translate the learner's saved cards, tags, or selected study-language values.
 export const japaneseMessages: Readonly<Record<string, string>> = {
   ...learningMessages,
+  ...immersionMessages,
   ...japaneseCourseMessages,
   ...guidedExpansionMessages,
   'B1 · Intermediate':'B1・中級',

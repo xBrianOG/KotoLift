@@ -1,4 +1,4 @@
-import { ArrowRight, ClipboardCheck, Zap } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, Zap, Film } from 'lucide-react';
 import { useInterfaceLanguage } from '../services/interfaceLanguage';
 import './study-hub.css';
 import './learning-design.css';
@@ -32,6 +32,7 @@ export function StudyScreen({ onReview, onPractice, pair, onNavigate }: { onRevi
         </span>
         <ArrowRight className="study-choice-arrow" size={20}/>
       </button>
+      {onNavigate&&<button type="button" className="study-choice study-choice--immersion" onClick={()=>onNavigate('immersion')}><span className="study-choice-icon" style={{background:'#dcf1db',color:'#39764b'}}><Film size={24} strokeWidth={1.8}/></span><span className="study-choice-content"><span className="study-choice-title">{t('Immersion')}</span><span className="study-choice-description">{t('Watch short clips, tap subtitles and save new words.')}</span></span><ArrowRight className="study-choice-arrow" size={20}/></button>}
     </div>
     {hasCourses&&<CourseLibrary key={`${owner}:${pair!.native}:${pair!.target}`} owner={owner!} pair={pair!} onNavigate={onNavigate!}/>}
     <p className="study-hub-note">{t('To practise a specific deck or selection, go to My Cards.')}</p>

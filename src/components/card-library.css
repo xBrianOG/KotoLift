@@ -62,3 +62,5 @@
 @media(min-width:769px){.library-card-controls{grid-template-columns:repeat(4,44px)}.library-card-controls .btn{min-width:44px;min-height:44px}}
 @media(max-width:768px){.library-screen{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:360px){.library-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.library-card-row{padding:10px;gap:5px}.library-row-select{min-width:26px}.library-card-controls{grid-template-columns:repeat(2,44px)}}
+
+.immersion-card-replay{font-size:.75rem;display:inline-flex;align-items:center;gap:4px;color:#287847;margin-top:5px;background:none;border:0;padding:3px 0;cursor:pointer;text-decoration:underline;max-width:100%;white-space:normal}

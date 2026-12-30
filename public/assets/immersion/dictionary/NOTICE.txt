@@ -1,0 +1,11 @@
+English to Japanese: EJDict-hand by Kujirahand and contributors, CC0 1.0.
+Source: https://github.com/kujirahand/EJDict/tree/e650249343839e681c3de671651feb563976f65d
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Changes: normalized lookup keys, indexed spelling variants, split into JSON shards.
+
+Japanese to English: JMdict, Electronic Dictionary Research and Development Group (EDRDG), CC BY-SA 4.0.
+Source and attribution: https://www.edrdg.org/jmdict/j_jmdict.html
+License: https://creativecommons.org/licenses/by-sa/4.0/
+https://www.edrdg.org/edrdg/licence.html
+Data conversion: jmdict-simplified common English release 3.6.2+20261228215504, https://github.com/scriptin/jmdict-simplified/releases/tag/3.6.2%2B20261228215504
+Changes: extracted common Japanese written and kana forms, English glosses and usage labels; normalized and split into JSON shards. The Japanese dictionary shards are distributed under CC BY-SA 4.0. Not a complete contextual translation service; select the appropriate meaning.

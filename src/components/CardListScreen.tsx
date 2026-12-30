@@ -1,3 +1,4 @@
+import {readImmersionReplay,readImmersionYouTube,type ImmersionReplay} from '../services/immersionReplay';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Search, Edit2, Trash2, Info, X, Star, Layers, CheckSquare, ArrowLeft, ArrowRight } from 'lucide-react';
@@ -26,8 +27,8 @@ function toAction(action: BulkAction, name: string): LibraryTagAction | null {
   return null;
 }
 
-export function CardListScreen({ onExplain, onPractice, onBrowseVocabularyDecks, initialView = 'all' }: {
-  onExplain?: (card: Card) => void; onPractice?: (cards: Card[]) => void; onBrowseVocabularyDecks?:()=>void; initialView?: 'all' | 'decks';
+export function CardListScreen({ onExplain, onPractice, onBrowseVocabularyDecks, onReplayImmersion, initialView = 'all' }: {
+  onExplain?: (card: Card) => void; onPractice?: (cards: Card[]) => void; onBrowseVocabularyDecks?:()=>void; onReplayImmersion?:(replay:ImmersionReplay)=>void; initialView?: 'all' | 'decks';
 } = {}) {
   const { t } = useInterfaceLanguage();
   const owner = getStoredUser()?.id;
@@ -274,11 +275,13 @@ export function CardListScreen({ onExplain, onPractice, onBrowseVocabularyDecks,
             const favorite = cardIsFavorite(card);
             const normalTags = ordinaryTags(card.tags);
             const deckNames = cardDeckNames(card);
+            const replay=readImmersionReplay(card.notes), youtube=readImmersionYouTube(card.notes);
             return <article key={card.id} className={`library-card-row ${selectedIds.has(card.id) ? 'library-card-selected' : ''}`}>
               {selecting && <label className="library-row-select"><input type="checkbox" checked={selectedIds.has(card.id)} onChange={() => toggleSelected(card.id)} disabled={updating || (!selectedIds.has(card.id) && selectedIds.size >= MAX_LIBRARY_SELECTION)} aria-label={t('Select card {card}', { card: source })}/></label>}
               <div className="library-card-content">
                 <div className="library-card-source"><span className="lang-badge">{(card.sourceLang || 'ja').toUpperCase()}</span><strong lang={card.sourceLang}>{source}</strong></div>
                 {translation && card.sourceLang !== secondaryLang && <p lang={secondaryLang} className="library-translation">{translation}</p>}
+                {!selecting&&replay&&onReplayImmersion?<button type="button" className="immersion-card-replay" onClick={()=>onReplayImmersion(replay)}>{t('Replay original clip')}</button>:!selecting&&youtube?<a className="immersion-card-replay" href={youtube} target="_blank" rel="noreferrer">{t('Replay original clip')}</a>:null}
                 {!!(normalTags.length || deckNames.length || difficult?.has(card.id)) && <div className="library-card-tags">
                   {difficult?.has(card.id) && <span className="library-difficult-badge">{t('Difficult')}</span>}
                   {deckNames.map(name => <span className="tag library-deck-chip" key={name}><Layers size={12}/>{name}</span>)}
