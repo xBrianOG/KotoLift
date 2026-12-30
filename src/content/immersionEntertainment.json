@@ -233,7 +233,8 @@
         "endMs": 26680,
         "text": "私のかわいいオレンジ色の助手はどこ？"
       }
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "en-pepper4-find-carrot",
@@ -469,7 +470,8 @@
         "endMs": 47580,
         "text": "ほら、何が待っているか見てごらん。"
       }
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "en-pepper4-favorite-assistant",
@@ -613,7 +615,8 @@
         "endMs": 80160,
         "text": "ちょうど一番あなたが必要な時に来てくれたね。"
       }
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "en-pepper4-masterpiece",
@@ -713,7 +716,8 @@
         "endMs": 86920,
         "text": "天才になる魔法の薬よ。"
       }
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "en-pepper4-nonsense",
@@ -827,7 +831,8 @@
         "endMs": 132520,
         "text": "本当に意味が全然わからない。"
       }
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "en-pepper4-try-again",
@@ -921,7 +926,8 @@
         "endMs": 154890,
         "text": "まあ、いいわ。まだ別の薬を作る時間はある。"
       }
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "ja-kosys-motion-not-my-fault",
@@ -983,7 +989,8 @@
         "endMs": 319900,
         "text": "It can't be helped. Let's organize the information we have."
       }
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "ja-kosys-motion-cover-up",
@@ -1045,7 +1052,8 @@
         "endMs": 352000,
         "text": "Sounds like a cover-up."
       }
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "ja-kosys-motion-other-systems",
@@ -1095,7 +1103,8 @@
         "endMs": 358880,
         "text": "They're generally running slowly, though it varies by server."
       }
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "ja-kosys-motion-nobody-called",
@@ -1145,6 +1154,207 @@
         "endMs": 298960,
         "text": "That's because Katsuragi's been going around intimidating people."
       }
-    ]
+    ],
+    "archived": true
+  },
+  {
+    "id": "en-squ-space-cat",
+    "title": "Gentle Space Cat",
+    "titleJa": "やさしい宇宙猫",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "VTuber character ASMR",
+    "category": "VTubers",
+    "source": {
+      "kind": "youtube",
+      "id": "eRbLp5fk2gE"
+    },
+    "sourcePage": "https://www.youtube.com/watch?v=eRbLp5fk2gE",
+    "credit": "SquChan ASMR · creator-declared no BGM · official YouTube player",
+    "startMs": 0,
+    "cues": [],
+    "translations": [],
+    "reviewOnly": true
+  },
+  {
+    "id": "en-oceans-bookstore",
+    "title": "Letters & Lattes: Bookstore café",
+    "titleJa": "本屋カフェでひと休み",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Bookstore café roleplay",
+    "category": "Lifestyle",
+    "source": {
+      "kind": "youtube",
+      "id": "9odQ3UsyGn4"
+    },
+    "sourcePage": "https://www.youtube.com/watch?v=9odQ3UsyGn4",
+    "credit": "Oceans ASMR · creator-declared no BGM · official YouTube player",
+    "startMs": 0,
+    "cues": [],
+    "translations": [],
+    "reviewOnly": true
+  },
+  {
+    "id": "en-calliope-fantasy-bar",
+    "title": "The In-Between: Fantasy bar",
+    "titleJa": "不思議なバー、The In-Between",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Fantasy character roleplay",
+    "category": "Comedy & TV",
+    "source": {
+      "kind": "youtube",
+      "id": "YnrKaYft1is"
+    },
+    "sourcePage": "https://www.youtube.com/watch?v=YnrKaYft1is",
+    "credit": "calliope whispers ASMR · creator-declared no BGM · official YouTube player",
+    "startMs": 0,
+    "cues": [],
+    "translations": [],
+    "reviewOnly": true
+  },
+  {
+    "id": "en-redwood-healer",
+    "title": "The Healer’s Cottage",
+    "titleJa": "ヒーラーの小屋",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Fantasy character roleplay",
+    "category": "Comedy & TV",
+    "source": {
+      "kind": "youtube",
+      "id": "iCEGqDfAla8"
+    },
+    "sourcePage": "https://www.youtube.com/watch?v=iCEGqDfAla8",
+    "credit": "Redwood ASMR · creator-declared no BGM · official YouTube player",
+    "startMs": 0,
+    "cues": [],
+    "translations": [],
+    "reviewOnly": true
+  },
+  {
+    "id": "en-gibi-spa",
+    "title": "Spa facial roleplay",
+    "titleJa": "スパでフェイシャル体験",
+    "level": "Intermediate",
+    "language": "en",
+    "translationLanguage": "ja",
+    "topic": "Spa roleplay",
+    "category": "Lifestyle",
+    "source": {
+      "kind": "youtube",
+      "id": "bDdHngUo8ns"
+    },
+    "sourcePage": "https://www.youtube.com/watch?v=bDdHngUo8ns",
+    "credit": "Gibi ASMR · creator-declared no BGM · official YouTube player",
+    "startMs": 0,
+    "cues": [],
+    "translations": [],
+    "reviewOnly": true
+  },
+  {
+    "id": "ja-momo-fuka",
+    "title": "Classroom of the Elite: Fuka",
+    "titleJa": "よう実：鬼龍院楓花のセリフ集",
+    "level": "Intermediate",
+    "language": "ja",
+    "translationLanguage": "en",
+    "topic": "Anime dialogue compilation",
+    "category": "Anime",
+    "source": {
+      "kind": "youtube",
+      "id": "RCZ1rFEMEhc"
+    },
+    "sourcePage": "https://www.youtube.com/watch?v=RCZ1rFEMEhc",
+    "credit": "Momo Momonogi / KADOKAWA Creator Support Program · creator-declared no BGM · official YouTube player",
+    "startMs": 0,
+    "cues": [],
+    "translations": [],
+    "reviewOnly": true
+  },
+  {
+    "id": "ja-momo-ichika1",
+    "title": "Classroom of the Elite: Ichika (1)",
+    "titleJa": "よう実：天沢一夏のセリフ集①",
+    "level": "Intermediate",
+    "language": "ja",
+    "translationLanguage": "en",
+    "topic": "Anime dialogue compilation",
+    "category": "Anime",
+    "source": {
+      "kind": "youtube",
+      "id": "X2nUZzdHCBU"
+    },
+    "sourcePage": "https://www.youtube.com/watch?v=X2nUZzdHCBU",
+    "credit": "Momo Momonogi / KADOKAWA Creator Support Program · creator-declared no BGM · official YouTube player",
+    "startMs": 0,
+    "cues": [],
+    "translations": [],
+    "reviewOnly": true
+  },
+  {
+    "id": "ja-momo-ichika2",
+    "title": "Classroom of the Elite: Ichika (2)",
+    "titleJa": "よう実：天沢一夏のセリフ集②",
+    "level": "Intermediate",
+    "language": "ja",
+    "translationLanguage": "en",
+    "topic": "Anime dialogue compilation",
+    "category": "Anime",
+    "source": {
+      "kind": "youtube",
+      "id": "fPostP-yGQ8"
+    },
+    "sourcePage": "https://www.youtube.com/watch?v=fPostP-yGQ8",
+    "credit": "Momo Momonogi / KADOKAWA Creator Support Program · creator-declared no BGM · official YouTube player",
+    "startMs": 0,
+    "cues": [],
+    "translations": [],
+    "reviewOnly": true
+  },
+  {
+    "id": "ja-claire-chat",
+    "title": "Sister Claire: Work and chat",
+    "titleJa": "シスター・クレア：作業とおしゃべり",
+    "level": "Intermediate",
+    "language": "ja",
+    "translationLanguage": "en",
+    "topic": "VTuber chat and typing",
+    "category": "VTubers",
+    "source": {
+      "kind": "youtube",
+      "id": "_W5ZejKc2jU"
+    },
+    "sourcePage": "https://www.youtube.com/watch?v=_W5ZejKc2jU",
+    "credit": "Sister Claire / NIJISANJI · creator-declared no BGM · official YouTube player",
+    "startMs": 0,
+    "cues": [],
+    "translations": [],
+    "reviewOnly": true
+  },
+  {
+    "id": "ja-yuri-voice",
+    "title": "Yuri Mashiro: A conversation after a night out",
+    "titleJa": "真城由理：飲み会帰りの会話",
+    "level": "Intermediate",
+    "language": "ja",
+    "translationLanguage": "en",
+    "topic": "Original voice roleplay",
+    "category": "VTubers",
+    "source": {
+      "kind": "youtube",
+      "id": "Px-XTpCyyuo"
+    },
+    "sourcePage": "https://www.youtube.com/watch?v=Px-XTpCyyuo",
+    "credit": "Yuri Mashiro · creator-declared no BGM · official YouTube player",
+    "startMs": 0,
+    "cues": [],
+    "translations": [],
+    "reviewOnly": true
   }
 ]

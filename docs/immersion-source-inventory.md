@@ -48,3 +48,22 @@ Brian asked to remove all 79 existing discovery clips after finding the Hobby fe
 - Six original English-voice fantasy motion-panel adaptations from *Pepper & Carrot: Stroke of Genius*, episode 4. Creator sources: https://gitlab.com/OpenSourceAnimation/pepper-and-carrot-ep04 (CC BY-SA 4.0), specifically isolated `voice-en/01-mix-voice-en.wav` SHA256 `2d46ec191ff5067a112ef8c2573a2be1aebc2166674dcf2386852976fb922a77`; David Revoy's published text-free art CC BY 4.0 from https://www.peppercarrot.com/en/files/all-comic-panels.html . New camera movement, real voice actor, no music, no fully rendered original episode. Six rendered excerpts re-transcribed locally at 0.95–1.00 normalized word agreement; only measured high-confidence word timings are highlighted.
 - Four Japanese workplace-comedy motion-panel adaptations from *KOSYS!* episode 3 part 2. Creator source https://gitlab.com/kosys/kosys-ep03-part2 , isolated `audio/main_Dialogue MIX.flac` SHA256 `8a2e2c2a98eac993003b74d5ba3fffafe2ac89e7d60af8bfeef2cbf8d69d90db` and original S04 scene PSDs (no music retrieved). Artwork and voices licensed CC BY 4.0; production guide layers removed and camera movement added. Creator S04 storyboard and published Commons caption times compared with local Japanese speech recognition; sentence timing is used because word timing could not be established reliably. Original English translations. Source assets and adaptations credited in `content-credits.txt`; derived files CC BY-SA 4.0. No old discovery clips restored.
 - All ten local MP4s verified H.264/AAC, relative durations and bounded cues; actual English/Japanese voice actors, original illustrated motion panels rather than full animation footage, no generated character art. NIJISANJI and other VTuber candidates remain separate; not added before their media/caption requirements can be verified.
+
+### 2026-12-30 creator review batch
+
+Ten original-provider YouTube videos (five English-target, five Japanese-target), explicitly labeled as review-only with no app-owned transcripts. Each oEmbed endpoint returned HTTP 200 on Dec 30; in-app playback and captions remain subject to the source/provider and device. Source descriptions/titles explicitly identify no-music/no-BGM versions. No media or subtitle tracks were downloaded; native YouTube CC is requested where available. Publisher rights and timed-text reuse are **not** inferred from oEmbed. This is a private dev review catalogue, not a fully interactive production release. The prior ten motion-comic clips are archived, preserving old card references.
+
+| Video ID | Source | Evidence |
+|---|---|---|
+| eRbLp5fk2gE | SquChan ASMR | Creator's title “Gentle Space Cat ASMR //no bgm//” |
+| 9odQ3UsyGn4 | Oceans ASMR | Creator's alternate edition, “NO music, only rain + background chatter” |
+| YnrKaYft1is | calliope whispers ASMR | Creator alternate version title and explicit description “doesn't have any background music” |
+| iCEGqDfAla8 | Redwood ASMR | Creator alternate “No Music” version of The Healer’s Cottage |
+| bDdHngUo8ns | Gibi ASMR | Creator alternate “No Music” version of Spa Facial Roleplay |
+| RCZ1rFEMEhc | Momo Momonogi | Creator title BGMなし and description identifies partial audio omitted; KADOKAWA Creator Support Program A000000000002901, JA/EN native CC advertised |
+| X2nUZzdHCBU | Momo Momonogi | Same source programme, BGMなし edition and creator JA/EN CC advertised |
+| fPostP-yGQ8 | Momo Momonogi | Same source programme, BGMなし edition and creator JA/EN CC advertised |
+| _W5ZejKc2jU | Sister Claire / NIJISANJI | Creator description states BGMなし typing/ambient stream and chat |
+| Px-XTpCyyuo | Yuri Mashiro | Creator description explicitly BGMなし for an original voice roleplay |
+
+No affiliation claimed; credit and original watch URL shown in each review card. Full source playback is used for previewing content, not fabricated short dialogue ranges. All items are review-only until speech, clip ranges and subtitles are independently cleared and checked. No song or soundtrack was fetched or copied.

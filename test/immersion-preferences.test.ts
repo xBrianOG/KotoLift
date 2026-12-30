@@ -83,6 +83,9 @@ describe('interest-based immersion feed',()=>{
   localStorage.setItem(key,'broken');
   expect(readImmersionPreferences('learner-a',pair)).toEqual(initialImmersionPreferences());
  });
+ it('migrates formerly available but now empty filters once',()=>{
+  const key='sumitomo.immersion.preferences.v1:review-owner:ja:en';localStorage.setItem(key,JSON.stringify({seenIntro:true,interests:['Anime'],affinity:{}}));expect(readImmersionPreferences('review-owner',pair).interests).toEqual([]);writeImmersionPreferences('review-owner',pair,{seenIntro:true,interests:['Anime'],affinity:{}});expect(readImmersionPreferences('review-owner',pair).interests).toEqual(['Anime']);
+ });
  it('clears retired classroom-only interests on entry but preserves planned entertainment',()=>{
   const owner='legacy-hobby-preference';
   writeImmersionPreferences(owner,pair,{seenIntro:true,interests:['Interests & hobbies'],affinity:{}});

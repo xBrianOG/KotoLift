@@ -4,7 +4,7 @@ import entertainmentClips from './immersionEntertainment.json';
 import type {Cue} from '../services/immersion';
 import type {DailyLanguage} from './dailyPhrases';
 import type {MediaSource} from '../components/ImmersionPlayer';
-export type ImmersionClip={id:string;title:string;titleJa:string;level:'Beginner'|'Intermediate'|'Advanced';language:DailyLanguage;translationLanguage:DailyLanguage;topic:string;source:MediaSource;sourcePage?:string;poster?:string;credit:string;license?:string;captionSource?:string;startMs:number;endMs?:number;cues:Cue[];translations:Cue[];imported?:boolean;archived?:boolean;unavailable?:boolean;accent?:'American English';category?:ImmersionCategory;};
+export type ImmersionClip={id:string;title:string;titleJa:string;level:'Beginner'|'Intermediate'|'Advanced';language:DailyLanguage;translationLanguage:DailyLanguage;topic:string;source:MediaSource;sourcePage?:string;poster?:string;credit:string;license?:string;captionSource?:string;startMs:number;endMs?:number;cues:Cue[];translations:Cue[];imported?:boolean;reviewOnly?:boolean;archived?:boolean;unavailable?:boolean;accent?:'American English';category?:ImmersionCategory;};
 type Line=[number,number,string,string];
 function rows(lines:Line[]){return {cues:lines.map(([startMs,endMs,text],i)=>({id:`cue-${i}`,startMs,endMs,text})),translations:lines.flatMap(([startMs,endMs,,text],i)=>text?[{id:`tr-${i}`,startMs,endMs,text}]:[])};}
 const cakePage='https://commons.wikimedia.org/wiki/File:Day_5_Cheese_cake.webm';

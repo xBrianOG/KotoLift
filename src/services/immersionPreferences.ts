@@ -15,7 +15,9 @@ export function readImmersionPreferences(owner:string,pair:DailyPair):ImmersionP
   // Old classroom-only topics were retired. A prior hobby-only choice must not
   // strand learners at an empty feed when the replacement catalogue arrives.
   const active=new Set(immersionClips.filter(c=>c.language===pair.target&&!c.archived&&!c.unavailable).map(immersionCategory));
-  const interests=Array.isArray(raw.interests)?immersionCategories.filter((category,index)=>raw.interests.includes(category)&&(index<6||active.has(category))):[];
+  let interests=Array.isArray(raw.interests)?immersionCategories.filter((category,index)=>raw.interests.includes(category)&&(index<6||active.has(category))):[];
+  // Review catalogue replaced the motion comics; reset a stale, empty selection once.
+  if(raw.catalogueVersion!==2&&raw.seenIntro===true&&interests.length&&!interests.some(category=>active.has(category)))interests=[];
   const affinity:ImmersionPreferences['affinity']={};
   for(const category of immersionCategories){const value=raw.affinity?.[category];if(typeof value==='number'&&Number.isFinite(value))affinity[category]=clamp(value);}
   return {seenIntro:raw.seenIntro===true,interests,affinity};
@@ -23,7 +25,7 @@ export function readImmersionPreferences(owner:string,pair:DailyPair):ImmersionP
 }
 export function writeImmersionPreferences(owner:string,pair:DailyPair,preferences:ImmersionPreferences){
  const key=storageKey(owner,pair);if(!key)return;
- try{localStorage.setItem(key,JSON.stringify(preferences));}catch{/* private mode or unavailable storage; this session still works */}
+ try{localStorage.setItem(key,JSON.stringify({...preferences,catalogueVersion:2}));}catch{/* private mode or unavailable storage; this session still works */}
 }
 export function applyImmersionSignal(preferences:ImmersionPreferences,clip:ImmersionClip,signal:ImmersionSignal):ImmersionPreferences {
  // Do not infer interests from imported, replayed archived, or unavailable clips.

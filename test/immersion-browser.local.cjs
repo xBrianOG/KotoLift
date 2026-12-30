@@ -22,6 +22,12 @@ const assert=require('node:assert/strict');
    return r.fulfill({status:404,headers,json:{error:'fixture only'}});
   });
   await page.addInitScript(({owner,ui})=>{localStorage.setItem('auth.token','fixture-only-never-sent');localStorage.setItem('auth.user',JSON.stringify({id:owner,name:'Learner'}));localStorage.setItem('sumitomo.interface-language.v1:'+owner,ui);},{owner,ui});
+  // The external review catalogue is tested through a synthetic official-player
+  // adapter. Never fetch the candidate media during automated tests.
+  await page.addInitScript(()=>{window.__reviewPlayers=[];window.YT={PlayerState:{PLAYING:1,PAUSED:2},Player:class{
+   constructor(el,options){this.options=options;this.t=0;this.muted=false;this.frame=document.createElement('iframe');this.frame.title='Synthetic YouTube player';this.frame.dataset.videoId=options.videoId;el.replaceWith(this.frame);window.__reviewPlayers.push({id:options.videoId,vars:options.playerVars,destroyed:false});this.rec=window.__reviewPlayers.at(-1);setTimeout(()=>options.events.onReady({target:this}),10);}
+   playVideo(){this.options.events.onStateChange({target:this,data:1});}pauseVideo(){this.options.events.onStateChange({target:this,data:2});}getCurrentTime(){return this.t;}seekTo(t){this.t=t;}getDuration(){return 120;}setPlaybackRate(){}isMuted(){return this.muted;}mute(){this.muted=true;}unMute(){this.muted=false;}destroy(){this.rec.destroyed=true;this.frame.remove();}
+  }};});
   await page.goto('http://127.0.0.1:4191/');await page.locator('.daily-goal').waitFor({timeout:20000});
   await page.locator('.bottom-tab').getByRole('button',{name:ui==='ja'?'学習':'Study',exact:true}).click();
   await page.locator('.study-choice--immersion').click();await page.locator('.immersion-screen').waitFor();
@@ -64,6 +70,30 @@ const assert=require('node:assert/strict');
   // native excerpt, with active captions and saved-card context. Old hobby-only
   // preferences must not strand the learner in the retired catalogue.
   const entertainment=require('../src/content/immersionEntertainment.json').filter(c=>c.language===target&&!c.archived&&!c.unavailable);
+  if(entertainment.some(c=>c.reviewOnly)){
+   const settings=page.locator('.immersion-preferences-dialog');await settings.waitFor({state:'visible'});
+   assert.match(await settings.locator('.immersion-selection-count').innerText(),/5/);
+   await settings.locator('.immersion-preferences-actions .btn-primary').click();
+   assert.equal(await page.locator('.immersion-slide').count(),5);
+   const activeId=()=>page.locator('.immersion-clip').evaluate(el=>el.closest('.immersion-slide').dataset.clipId);
+   const first=await activeId();await page.locator('.immersion-start-gate button').click();await page.locator('.immersion-youtube iframe').waitFor();
+   assert.equal(await page.locator('.immersion-review-info').count(),1);assert.equal(await page.locator('.immersion-word,.immersion-caption-controls,.immersion-toggles').count(),0);
+   assert.equal(await page.locator('.immersion-youtube iframe').evaluate(el=>el.getBoundingClientRect().height>=200),true);
+   const expectedSecond=await page.locator('.immersion-slide').nth(1).getAttribute('data-clip-id');
+   const feed=page.locator('.immersion-feed');const box=await feed.boundingBox();const cdp=await context.newCDPSession(page);const x=Math.floor(box.x+box.width*.5),sy=Math.floor(box.y+65),ey=Math.floor(box.y+box.height-35);
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:ey}]});
+   for(let i=1;i<=12;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:Math.round(ey+(sy-ey)*i/12)}]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await page.waitForFunction(id=>document.querySelector('.immersion-clip')?.closest('.immersion-slide')?.dataset.clipId===id,expectedSecond,{timeout:8000});
+   await page.locator('.immersion-youtube iframe').waitFor();assert.notEqual(first,await activeId());assert.equal(await page.locator('.immersion-youtube iframe').count(),1);
+   const players=await page.evaluate(()=>window.__reviewPlayers);assert.equal(players[0].destroyed,true);assert.equal(players.at(-1).vars.cc_lang_pref,target);assert.equal(players.at(-1).vars.cc_load_policy,1);
+   await page.locator('.immersion-preferences-button').first().click();await settings.waitFor({state:'visible'});
+   const topic=target==='ja'?'Anime':'VTubers';const name=ui==='ja'?(topic==='VTubers'?'VTuber':'アニメ'):topic;
+   await settings.locator('.immersion-interest-options button').filter({hasText:name}).click();await settings.locator('.immersion-preferences-actions .btn-primary').click();
+   assert.equal(await page.locator('.immersion-slide').count(),entertainment.filter(c=>c.category===topic).length);
+   assert.equal(externalRequests,0);assert.equal(unexpected,0);assert.equal(writes,0);assert.deepEqual(errors,[]);
+   console.log('PASS',width,target,ui,'five review videos, native caption configuration, swipe lifecycle and category filter');await context.close();continue;
+  }
   if(entertainment.length){
    const settings=page.locator('.immersion-preferences-dialog');await settings.waitFor({state:'visible'});
    await settings.locator('.immersion-interest-options button').filter({hasText:ui==='ja'?'アニメ':'Anime'}).click();
