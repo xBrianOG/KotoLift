@@ -1,0 +1,68 @@
+// @vitest-environment jsdom
+import {describe,it,expect,beforeEach} from 'vitest';
+import {immersionCategory,immersionClips,type ImmersionClip} from '../src/content/immersionClips';
+import {applyImmersionSignal,immersionWatchDelta,initialImmersionPreferences,readImmersionPreferences,recommendImmersion,writeImmersionPreferences} from '../src/services/immersionPreferences';
+const pair={native:'ja',target:'en'} as const;
+const base=immersionClips.find(c=>c.id==='en-john-intro')!;
+const clip=(id:string,topic:string,category?:ImmersionClip['category'],sourcePage=id):ImmersionClip=>({...base,id,topic,category,sourcePage});
+const examples=[clip('lecture','Daily life'),clip('gaming-a','Gameplay','Gaming','creator-a'),clip('gaming-b','Gameplay','Gaming','creator-a'),clip('anime-a','Anime','Anime','creator-b'),clip('horror','Horror games','Horror games','creator-c'),clip('gaming-c','Gameplay','Gaming','creator-d'),clip('teacher','Work & daily life'),{...clip('hidden','Anime'),archived:true},{...clip('not-available','Anime'),unavailable:true},{...clip('japanese','Anime'),language:'ja' as const}];
+beforeEach(()=>localStorage.clear());
+describe('interest-based immersion feed',()=>{
+ it('uses explicit entertainment category and conservative topic inference',()=>{
+  expect(immersionCategory(clip('a','Horror gaming'))).toBe('Horror games');
+  expect(immersionCategory(clip('a','NIJISANJI'))).toBe('VTubers');
+  expect(immersionCategory(clip('a','Short sitcom'))).toBe('Comedy & TV');
+  expect(immersionCategory(clip('a','Daily life'))).toBe('Daily life');
+  expect(immersionCategory(clip('a','Movies & technology'))).toBe('Interests & hobbies');
+ });
+ it('keeps entertainment ahead of lessons, rotates categories and all valid clips',()=>{
+  const result=recommendImmersion(examples,'en',initialImmersionPreferences(),'feed');
+  expect(result.map(c=>c.id).slice(0,3)).toEqual(['gaming-a','anime-a','horror']);
+  expect(result.map(c=>c.id).slice(0,5).sort()).toEqual(['anime-a','gaming-a','gaming-b','gaming-c','horror']);
+  expect(result.map(c=>c.id).sort()).toEqual(['anime-a','gaming-a','gaming-b','gaming-c','horror','lecture','teacher']);
+  expect(result[3].sourcePage).not.toBe(result[4].sourcePage);
+ });
+ it('filters For You by chosen interests without narrowing general Explore',()=>{
+  const preferences={...initialImmersionPreferences(),interests:['Gaming' as const],affinity:{Gaming:5}};
+  expect(recommendImmersion(examples,'en',preferences,'feed').map(c=>c.id)).toEqual(['gaming-a','gaming-c','gaming-b']);
+  expect(recommendImmersion(examples,'en',preferences,'explore')).toEqual(recommendImmersion(examples,'en',initialImmersionPreferences(),'explore'));
+ });
+ it('learns from bounded category-only signals and ignores imported, unavailable and archived clips',()=>{
+  let preferences=initialImmersionPreferences();
+  const horror=examples.find(c=>c.id==='horror')!,gaming=examples[1];
+  preferences=applyImmersionSignal(preferences,horror,'finish');
+  preferences=applyImmersionSignal(preferences,horror,'save');
+  preferences=applyImmersionSignal(preferences,gaming,'skip');
+  expect(recommendImmersion(examples,'en',preferences,'feed')[0].id).toBe('horror');
+  expect(recommendImmersion(examples,'en',preferences,'explore')[0].id).toBe('gaming-a');
+  for(let i=0;i<20;i++)preferences=applyImmersionSignal(preferences,horror,'replay');
+  expect(preferences.affinity['Horror games']).toBe(5);
+  expect(applyImmersionSignal(preferences,{...gaming,imported:true},'save')).toBe(preferences);
+  expect(applyImmersionSignal(preferences,{...gaming,archived:true},'save')).toBe(preferences);
+  expect(applyImmersionSignal(preferences,{...gaming,unavailable:true},'save')).toBe(preferences);
+  expect(Object.keys(preferences.affinity).sort()).toEqual(['Gaming','Horror games']);
+ });
+ it('shows no matches when none of the chosen interests are available',()=>{
+  expect(recommendImmersion(examples,'en',{...initialImmersionPreferences(),interests:['VTubers']},'feed')).toHaveLength(0);
+ });
+ it('persists preferences individually per learner and language direction, and sanitizes invalid storage',()=>{
+  const preferences={seenIntro:true,interests:['Anime' as const],affinity:{Anime:4}};
+  writeImmersionPreferences('learner-a',pair,preferences);
+  expect(readImmersionPreferences('learner-a',pair)).toEqual(preferences);
+  expect(readImmersionPreferences('learner-b',pair)).toEqual(initialImmersionPreferences());
+  expect(readImmersionPreferences('learner-a',{native:'en',target:'ja'})).toEqual(initialImmersionPreferences());
+  writeImmersionPreferences('',pair,preferences);
+  expect(readImmersionPreferences('',pair)).toEqual(initialImmersionPreferences());
+  const key='sumitomo.immersion.preferences.v1:learner-a:ja:en';
+  localStorage.setItem(key,JSON.stringify({seenIntro:'yes',interests:['Anime','bogus'],affinity:{Anime:100,Daily:1,Gaming:'no'}}));
+  expect(readImmersionPreferences('learner-a',pair)).toEqual({seenIntro:false,interests:['Anime'],affinity:{Anime:5}});
+  localStorage.setItem(key,'broken');
+  expect(readImmersionPreferences('learner-a',pair)).toEqual(initialImmersionPreferences());
+ });
+ it('only accumulates small forward playback increments, never pause or seek jumps',()=>{
+  expect(immersionWatchDelta(100,300,true)).toBe(200);
+  expect(immersionWatchDelta(300,100,true)).toBe(0);
+  expect(immersionWatchDelta(300,5000,true)).toBe(0);
+  expect(immersionWatchDelta(300,500,false)).toBe(0);
+ });
+});

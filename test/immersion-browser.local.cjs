@@ -4,12 +4,13 @@ const assert=require('node:assert/strict');
 (async()=>{
  const browser=await chromium.launch({executablePath:'/tmp/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']});
  for(const [width,native,target,ui] of [[393,'en','ja','en'],[320,'ja','en','ja']]){
-  const owner='immersion-fixture-'+width,cards=[];let writes=0,unexpected=0;
+  const owner='immersion-fixture-'+width,cards=[];let writes=0,unexpected=0,externalRequests=0;
   const context=await browser.newContext({viewport:{width,height:width===320?568:844},deviceScaleFactor:1,hasTouch:true,isMobile:true,serviceWorkers:'block'});const page=await context.newPage();
   const localRequests=new Set();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',async r=>{
    const u=new URL(r.request().url()),method=r.request().method();
    if(u.origin==='http://127.0.0.1:4191'){localRequests.add(u.pathname);return r.continue();}
+   if(['www.youtube.com','www.youtube-nocookie.com','upload.wikimedia.org'].includes(u.hostname)){externalRequests++;return r.abort();}
    if(u.hostname!=='kotolift.onrender.com'){unexpected++;return r.abort();}
    const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
    if(method==='OPTIONS')return r.fulfill({status:204,headers});
@@ -24,9 +25,27 @@ const assert=require('node:assert/strict');
   await page.goto('http://127.0.0.1:4191/');await page.locator('.daily-goal').waitFor({timeout:20000});
   await page.locator('.bottom-tab').getByRole('button',{name:ui==='ja'?'学習':'Study',exact:true}).click();
   await page.locator('.study-choice--immersion').click();await page.locator('.immersion-screen').waitFor();
-  if(target==='en'){
-   await page.locator('.immersion-nav button').nth(1).click();await page.locator('.immersion-search input').fill('Getting around');await page.locator('.immersion-clip-row').click();await page.waitForFunction(()=>document.querySelector('.immersion-clip')?.getAttribute('aria-label')==='道を聞く');await page.waitForTimeout(250);
+  // First visit offers interests without loading video. Choose real available
+  // local practice categories and verify Explore remains independent.
+  const settings=page.locator('.immersion-preferences-dialog');
+  await settings.waitFor({state:'visible'});
+  await settings.locator('.immersion-interest-options button').filter({hasText:target==='ja'?'Daily life':'旅行'}).click();
+  await settings.locator('.immersion-preferences-actions .btn-primary').click();
+  assert.equal(await page.locator('.immersion-catalogue,.immersion-clip-row').count(),0);
+  const preferenceKey='sumitomo.immersion.preferences.v1:'+owner+':'+native+':'+target;
+  const preference=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),preferenceKey);
+  assert.deepEqual(preference.interests,[target==='ja'?'Daily life':'Travel']);
+  assert.equal(externalRequests,0);
+  async function filterExplore(query='',category=''){
+   if(await page.locator('.immersion-nav button').nth(1).getAttribute('aria-pressed')!=='true')await page.locator('.immersion-nav button').nth(1).click();
+   await page.locator('.immersion-preferences-button').first().click();await settings.waitFor({state:'visible'});
+   await settings.locator('.immersion-topic-filter select,select').first().selectOption(category);
+   await settings.locator('.immersion-search input').fill(query);await settings.locator('.immersion-preferences-actions .btn-primary').click();
   }
+  if(target==='en'){
+   await filterExplore('Getting around');await page.waitForFunction(()=>document.querySelector('.immersion-clip')?.getAttribute('aria-label')==='道を聞く');
+  }
+  assert.equal(externalRequests,0);
   assert.equal(await page.locator('video.immersion-video,.immersion-youtube iframe').count(),0);assert.equal(await page.locator('.immersion-clip-heading,.immersion-clip-pager').count(),0);
   await page.locator('.immersion-start-gate button').click();
   await page.locator('video.immersion-video').waitFor();
@@ -43,6 +62,8 @@ const assert=require('node:assert/strict');
    await viewport.focus();await page.keyboard.press('PageUp');await page.waitForFunction(title=>document.querySelector('.immersion-clip')?.getAttribute('aria-label')===title,first);
    assert.equal(await page.locator('video.immersion-video').count(),1);assert.equal(await page.locator('.immersion-start-gate').count(),0);
    await page.waitForFunction(()=>document.querySelector('video.immersion-video').currentTime>.15);
+   await filterExplore('自己紹介');await page.waitForFunction(()=>document.querySelector('.immersion-clip')?.getAttribute('aria-label')==='Introductions');
+   await page.locator('video.immersion-video').waitFor();
    await page.locator('.immersion-caption-controls button').nth(1).click();await page.locator('.immersion-word ruby rt').first().waitFor({timeout:10000});
    assert.match(await page.locator('.immersion-word ruby rt').first().innerText(),/^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u);
    await page.locator('.immersion-caption-controls button').nth(1).click();console.log('PASS real vertical touch swipe, one mounted player, contextual kana furigana');
@@ -66,12 +87,14 @@ const assert=require('node:assert/strict');
   await page.locator('.immersion-card-replay').first().click();if(await page.locator('.immersion-start-gate button').count())await page.locator('.immersion-start-gate button').click();await page.locator('video.immersion-video').waitFor();
   await page.waitForFunction(()=>document.querySelector('video').readyState>=1);
   // Explore search and absence of horizontal overflow on the smallest viewport.
-  await page.locator('.immersion-nav button').nth(1).click();await page.locator('.immersion-search input').fill(target==='ja'?'日本':'station');assert(await page.locator('.immersion-clip-row').count()>0);
+  await filterExplore(target==='ja'?'日本':'station');assert(await page.locator('.immersion-slide').count()>0);
+  assert.equal(await page.locator('.immersion-catalogue,.immersion-clip-row').count(),0);
   await page.screenshot({path:`/tmp/immersion-explore-${width}.png`,animations:'disabled'});
-  await page.locator('.immersion-search input').fill('');await page.locator('.immersion-topic-filter select').selectOption(target==='ja'?'Anime':'Travel');assert(await page.locator('.immersion-clip-row').count()>0);await page.locator('.immersion-topic-filter select').selectOption('');
+  await filterExplore('',target==='ja'?'Anime':'Travel');assert(await page.locator('.immersion-slide').count()>0);
+  assert.equal(await page.locator('.immersion-nav button').nth(1).getAttribute('aria-pressed'),'true');
   const layout=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth,screen:document.querySelector('.immersion-screen').scrollWidth,client:document.querySelector('.immersion-screen').clientWidth}));assert(layout.body<=layout.viewport+1,JSON.stringify(layout));assert(layout.screen<=layout.client+1,JSON.stringify(layout));
   if(target==='en'){
-   await page.locator('.immersion-search input').fill('Three languages at home');await page.locator('.immersion-clip-row').click();
+   await filterExplore('','People & conversation');
    await page.waitForFunction(()=>document.querySelector('.immersion-clip')?.getAttribute('aria-label')==='家族で話す3つの言語');await page.waitForTimeout(250);
    if(await page.locator('.immersion-start-gate button').count())await page.locator('.immersion-start-gate button').click();
    await page.waitForFunction(()=>document.querySelector('video')?.readyState>=2&&document.querySelector('video')?.currentTime>.15);
@@ -80,12 +103,13 @@ const assert=require('node:assert/strict');
    await page.locator('video').evaluate(v=>v.pause());await page.screenshot({path:'/tmp/immersion-authentic-320.png',animations:'disabled'});
    assert.match(await page.locator('.immersion-relative-time').innerText(),/00:10/);
    console.log('PASS actual authored excerpt, physical duration and relative timeline');
-   const feed=page.locator('.immersion-feed');await page.waitForTimeout(500);assert(localRequests.has('/assets/immersion/en-newyork-phone-call-verified-v2.mp4'),'the next native excerpt was not prefetched: '+[...localRequests].filter(v=>v.includes('immersion/en-')).join(','));
-   await feed.focus();await page.keyboard.press('PageDown');await page.waitForFunction(()=>document.querySelector('.immersion-clip')?.getAttribute('aria-label')==='家族や友達に電話する');
+   const feed=page.locator('.immersion-feed');const nextId=await feed.locator('.immersion-slide').nth(1).getAttribute('data-clip-id');
+   const next=require('../src/content/immersionMore.json').find(item=>item.id===nextId);assert(next&&next.source.kind==='video'&&!next.source.external,'expected a local next clip, got '+nextId);await page.waitForTimeout(500);assert(localRequests.has(next.source.url),'the next native excerpt was not prefetched: '+next.source.url);
+   await feed.focus();await page.keyboard.press('PageDown');await page.waitForFunction(id=>document.querySelector('.immersion-clip')?.closest('.immersion-slide')?.dataset.clipId===id,nextId,{timeout:8000});
    await page.waitForFunction(()=>document.querySelector('video')?.readyState>=2&&document.querySelector('video')?.currentTime>.15);
    assert.match(await page.locator('video').getAttribute('src'),/^blob:/);assert.equal(await page.locator('video').count(),1);
    console.log('PASS preloaded next short clip plays from memory, previous player removed');
-   await page.locator('.immersion-nav button').nth(1).click();await page.locator('.immersion-search input').fill('Different personalities');await page.locator('.immersion-clip-row').click();
+   await filterExplore('Different personalities');
    await page.waitForFunction(()=>document.querySelector('.immersion-clip')?.getAttribute('aria-label')==='人それぞれの性格');await page.waitForFunction(()=>document.querySelector('video')?.readyState>=2&&document.querySelector('video')?.currentTime>.15);
    await page.locator('.immersion-word.speaking').first().waitFor({timeout:4000});
    await page.locator('video').evaluate(v=>v.pause());await page.screenshot({path:'/tmp/immersion-speaking-320.png',animations:'disabled'});
@@ -101,6 +125,9 @@ const assert=require('node:assert/strict');
    console.log('PASS local authorized SRT and VTT import, no external request');
   }
   assert.equal(unexpected,0);assert.deepEqual(errors,[]);
+  const updated=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),preferenceKey);
+  assert.deepEqual(updated.interests,preference.interests);assert(Object.values(updated.affinity).some(score=>score>0),'a successful save should inform local recommendations');
+
   console.log('PASS',width,target,ui,'real local video, timed cues, dictionary save, context replay, explore, layout');await context.close();
  }
  await browser.close();

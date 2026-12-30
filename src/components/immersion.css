@@ -107,3 +107,32 @@
 
 .immersion-topic-filter{display:flex;align-items:center;gap:12px;padding:2px 6px 6px;color:#496452;font-size:.81rem;font-weight:650}
 .immersion-topic-filter select{flex:1;min-width:0;font:inherit;min-height:36px;border-radius:10px;border:1px solid #d9e3d8;background:#fff;color:#294a36;padding:5px 9px}
+
+/* Both discovery tabs share the same uninterrupted video surface. Preferences
+   live in a modal, keeping the player and subtitle controls uncluttered. */
+.immersion-preferences-button{flex:none;background:transparent!important;color:#d9e8dc!important;border:0!important;min-height:40px!important;min-width:40px!important;padding:7px!important}
+.immersion-preferences-button:focus-visible{outline:2px solid #a6d68d;outline-offset:-2px}
+.immersion-preferences-dialog{border:0;border-radius:20px;max-width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 32px);width:100%;margin:auto;padding:0;background:#f8faf5;color:#23372c;box-shadow:0 12px 40px #0006;overflow:auto}
+.immersion-preferences-dialog::backdrop{background:#101815aa}
+.immersion-preferences-panel{padding:18px;display:grid;gap:14px}
+.immersion-preferences-panel h2{margin:0;font-size:1.23rem;letter-spacing:-.02em}
+.immersion-preferences-panel h3{margin:0;font-size:.95rem;color:#355940}
+.immersion-preferences-panel p{margin:0;color:#526455;font-size:.82rem;line-height:1.45}
+.immersion-preferences-panel label{display:grid;gap:5px;font-weight:650;font-size:.8rem}
+.immersion-preferences-panel select{width:100%;font-size:16px;min-height:40px;border-radius:9px;padding:5px 9px}
+.immersion-interest-options{display:flex;flex-wrap:wrap;gap:7px}
+.immersion-interest-options button{background:#fff;border:1px solid #cbd9c8;border-radius:20px;color:#355940;min-height:40px;padding:5px 12px;font-weight:650;font-size:.84rem;cursor:pointer}
+.immersion-interest-options button[aria-pressed=true]{background:#d6edca;color:#245536;border-color:#76a86d}
+.immersion-interest-options button:focus-visible{outline:2px solid #2e8158}
+.immersion-preferences-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.immersion-preferences-actions .btn-primary{flex:1;background:#377d53;color:#fff;min-height:44px}
+.immersion-preferences-actions .btn-subtle{min-height:44px}
+.immersion-screen--feed .immersion-empty{margin:12px;color:#dce9df;border-color:#526c59}
+.immersion-timing-mode{font-size:.64rem;color:#5a7260;margin-right:auto;white-space:nowrap;line-height:1.15}
+.immersion-timecode + .immersion-timing-mode{margin-right:0}
+@media(max-height:650px){.immersion-preferences-button{min-height:36px!important;min-width:33px!important}.immersion-transcript--current .immersion-timing-mode{font-size:.58rem}}
+
+.immersion-future-topics{font-size:.8rem;color:#526455}
+.immersion-future-topics summary{cursor:pointer;font-weight:650;padding:4px 0}
+.immersion-future-topics .immersion-interest-options{margin-top:7px}
+.immersion-future-topics button:disabled{opacity:.6;cursor:default;border-style:dashed}

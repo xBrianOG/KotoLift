@@ -21,3 +21,22 @@ The feed should feel like a short-video learning surface, not a collection of lo
 - Japanese Foundation/NHK educational skits, Tsukuba and NINJAL datasets, Australian school videos: source restrictions or consent prevent republishing without additional permission. A link/official embed alone does not grant subtitle republication rights.
 
 Catalogue scope is not yet hundreds of release-ready excerpts. Expand quality-first, with varied topics, learner levels and distinct speakers; avoid padding the feed with uncertain media.
+
+## Entertainment-first intake (December 30, 2026)
+
+The learning feed is entertainment first. Prioritize fresh, clear, short conversations that are fun without an explicit teaching objective. English learner interests include NIJISANJI EN (especially Luca Kaneshiro, Alban Knox and Yu Q. Wilson), horror games and funny gameplay, comedy/TV, and lifestyle; Japanese learner interests include Hoshirube Sho (星導ショウ), authentic anime and gaming dialogue. Do not mix the languages of the two feeds or claim an Australian speaker has an American accent. Prefer a complete, visually appealing moment over a high number of excerpts from one old recording.
+
+### Priority candidates (not approved for the active catalogue)
+
+| Target | Creator / source | Candidate | Gate |
+| --- | --- | --- | --- |
+| English | Luca Kaneshiro and Alban Knox | [Official collaborative Roblox horror stream](https://www.youtube.com/watch?v=IpuNyTVlk0A) | In-game/background music and continuous caption rights/timecodes not cleared |
+| English | Yu Q. Wilson | Official NIJISANJI channel | No verified music-free bounded caption clip found |
+| English | Shu Yamino | [No-BGM chatting stream](https://www.youtube.com/watch?v=h6pQGItFmVE) | Explicitly labeled no BGM; no verified short timecodes or authorized standalone interactive captions yet |
+| Japanese | Hoshirube Sho | [Official one-minute introduction](https://www.youtube.com/watch?v=Odb-qIIA4G0), [official funny remarks compilation](https://www.youtube.com/watch?v=6_tcmAAfe58) | Official highlights exist; soundtrack and usable caption permissions unverified |
+| Japanese | OWARAI | [Official comedy channel](https://www.youtube.com/channel/UCg8TPE5nLLOqlNnBivmQwww) | Music-free spoken range and caption reuse unverified |
+| English | Indie game streamer | [CC BY horror farming game, PeerTube](https://spectra.video/videos/watch/4ac0a035-f61b-4df9-b476-5c175e983554) | Platform timed captions exist; game rights/background music uncertainty |
+
+The [ANYCOLOR secondary creation guidelines](https://www.anycolor.co.jp/guidelines/en/) distinguish clipping from simple redistribution and exclude third-party rights; do not infer a licence to extract captions, rehost video or use a soundtrack. A source URL or officially embeddable player is not by itself permission to import a transcript. For scalable authorized creator content, the next practical route is requesting approved music-free spoken excerpts and timed subtitle files through [ANYCOLOR's official contact form](https://www.anycolor.co.jp/en/contact); no message has been sent.
+
+Open Blender animation remix sources were also screened: Sprite Fright's separated audio asset requires login, Cosmos Laundromat's stems are inside a bundled soundtrack archive, and Elephants Dream's dialogue is not separately cleared. They are not active clips. The cloud YouTube transcript page returned an unusual-traffic screen; no bypass or downloads were attempted. No newly researched entertainment source passed all release gates in this pass.

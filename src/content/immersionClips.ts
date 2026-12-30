@@ -3,7 +3,7 @@ import moreClips from './immersionMore.json';
 import type {Cue} from '../services/immersion';
 import type {DailyLanguage} from './dailyPhrases';
 import type {MediaSource} from '../components/ImmersionPlayer';
-export type ImmersionClip={id:string;title:string;titleJa:string;level:'Beginner'|'Intermediate'|'Advanced';language:DailyLanguage;translationLanguage:DailyLanguage;topic:string;source:MediaSource;sourcePage?:string;poster?:string;credit:string;license?:string;captionSource?:string;startMs:number;endMs?:number;cues:Cue[];translations:Cue[];imported?:boolean;archived?:boolean;unavailable?:boolean;accent?:'American English';};
+export type ImmersionClip={id:string;title:string;titleJa:string;level:'Beginner'|'Intermediate'|'Advanced';language:DailyLanguage;translationLanguage:DailyLanguage;topic:string;source:MediaSource;sourcePage?:string;poster?:string;credit:string;license?:string;captionSource?:string;startMs:number;endMs?:number;cues:Cue[];translations:Cue[];imported?:boolean;archived?:boolean;unavailable?:boolean;accent?:'American English';category?:ImmersionCategory;};
 type Line=[number,number,string,string];
 function rows(lines:Line[]){return {cues:lines.map(([startMs,endMs,text],i)=>({id:`cue-${i}`,startMs,endMs,text})),translations:lines.flatMap(([startMs,endMs,,text],i)=>text?[{id:`tr-${i}`,startMs,endMs,text}]:[])};}
 const cakePage='https://commons.wikimedia.org/wiki/File:Day_5_Cheese_cake.webm';
@@ -50,7 +50,18 @@ export function orderImmersionCatalogue(clips:ImmersionClip[],target:DailyLangua
 }
 
 
-export function immersionTopicGroup(topic:string):string{
+export const immersionCategories=['Horror games','Gaming','VTubers','Anime','Comedy & TV','Lifestyle','Food & cooking','Travel','Interests & hobbies','People & conversation','Work & school','Daily life'] as const;
+export type ImmersionCategory=typeof immersionCategories[number];
+export function immersionCategory(clip:ImmersionClip):ImmersionCategory{
+ if(clip.category&&immersionCategories.includes(clip.category))return clip.category;
+ return immersionTopicGroup(clip.topic);
+}
+export function immersionTopicGroup(topic:string):ImmersionCategory{
+ if(/horror.*gam|gam.*horror/i.test(topic))return 'Horror games';
+ if(/vtuber|nijisanji|hololive/i.test(topic))return 'VTubers';
+ if(/gam(?:ing|eplay|es?)\b/i.test(topic))return 'Gaming';
+ if(/comedy|sitcom|\btv\b|television|funny/i.test(topic))return 'Comedy & TV';
+ if(/lifestyle|vlog/i.test(topic))return 'Lifestyle';
  if(/anime/i.test(topic))return 'Anime';
  if(/food|cook/i.test(topic))return 'Food & cooking';
  if(/travel/i.test(topic))return 'Travel';
