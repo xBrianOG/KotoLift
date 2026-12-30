@@ -49,7 +49,7 @@ const navItems = [
   { key: 'add', label: 'Add Content', icon: Plus },
 ]
 
-const isNavActive = (key: string, current: string) => key === 'study' ? ['study', 'review', 'drill', 'english', 'workVocabulary', 'reading'].includes(current) : current === key;
+const isNavActive = (key: string, current: string) => key === 'study' ? ['study', 'review', 'drill', 'english', 'workVocabulary', 'reading', 'japaneseFoundations'].includes(current) : current === key;
 
 const libraryItems = [
   { key: 'deckList', label: 'Decks', icon: Layers },

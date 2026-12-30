@@ -13,3 +13,8 @@ dist/
 
 # Generated from committed pronunciation archives at build time
 /public/assets/pronunciation-v3/
+
+# Generated course audio. Existing tracked clips are preserved.
+public/assets/course-pronunciation-v1/*.mp3
+/public/assets/course-pronunciation-v2/
+/public/assets/course-pronunciation-v2.partial-*/

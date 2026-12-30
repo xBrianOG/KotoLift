@@ -1,0 +1,17 @@
+export const japaneseCourseMessages:Readonly<Record<string,string>>={
+  'Japanese foundations':'日本語の基礎',
+  'Original grammar, kana, kanji, listening, recall and reading.':'文法・かな・漢字・リスニング・思い出し練習・読解のオリジナル教材。',
+  'Original beginner lessons aligned with the broad progression of GENKI. Independent supplement, not a textbook replacement or JLPT certification.':'『げんき』の大まかな学習順序を参考にしたオリジナル初級教材です。独立した補助教材であり、教科書の代替やJLPTの合格認定ではありません。',
+  'Read instead':'文字で読む', 'Lesson audio unavailable.':'レッスンの音声を再生できません。',
+  'Back to lesson':'レッスンに戻る', 'Practice complete':'練習完了', 'Correct this round':'今回の正解数',
+  'Return to lesson':'レッスンへ戻る', 'Listen and choose the meaning.':'音声を聞いて意味を選んでください。',
+  'Type the taught Japanese phrase (kana accepted)':'学習した日本語を入力してください（かなでも可）',
+  'Check answer':'答えを確認', 'Reading fallback: no listening completion recorded.':'文字での練習です。リスニングの完了記録には含まれません。',
+  'Could not save device progress.':'端末に学習記録を保存できませんでした。',
+  'Hide readings':'読み方を非表示', 'Show readings':'読み方を表示', 'Vocabulary & kanji':'単語と漢字',
+  'Start practice':'練習を始める', 'Learn the basic syllables. Say each one aloud, then practise a row.':'基本のかなを覚えましょう。声に出して読んでから、一行ずつ練習しましょう。',
+  'Practise row':'この行を練習', '{completed}/46 basic sounds':'基本かな {completed}/46字',
+  'Study kana':'かなを学ぶ','Hear {symbol}':'{symbol}の音声を聞く','Pause {symbol}':'{symbol}の音声を一時停止', 'Progress is stored for your account on this device.':'学習記録はこの端末のアカウントごとに保存されます。',
+  'Hiragana':'ひらがな','Katakana':'カタカナ','Grammar':'文法',
+  'Introduce yourself':'自己紹介','At a shop':'お店で','Making time':'予定を立てる','A day out':'お出かけ','Describe a place':'場所を説明する','Ask for help':'お願いする','What people are doing':'何をしているか','Casual conversation':'カジュアルな会話','Share news':'出来事を伝える','Compare and plan':'比較と計画','Talk about experiences':'経験を話す','Feeling unwell':'体調が悪いとき','Skills and work':'能力と仕事','Gifts and choices':'贈り物と選択','Plans and preparation':'計画と準備','Ask a favor':'頼み事','Report what you heard':'聞いたことを伝える','Unexpected problems':'困ったこと','Respectful workplace speech':'職場の尊敬語','Humble workplace speech':'職場の謙譲語','When something happens to you':'受け身の表現','Permission and responsibility':'許可と責任','Looking back':'振り返り',
+};

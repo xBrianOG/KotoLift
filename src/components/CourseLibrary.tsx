@@ -8,7 +8,7 @@ import {CourseCover} from './CourseCover';
 
 export function CourseProgressLabel({course,snapshot}:{course:CourseCard;snapshot:CourseSnapshot}){
   const {t}=useInterfaceLanguage();
-  const label=course.unit==='words'?'{completed}/{total} words correct on latest attempt':course.unit==='passages'?'{completed}/{total} passages correct on latest attempts':'{completed}/{total} lessons completed';
+  const label=course.id==='reading'?'{completed}/{total} lessons correct on latest attempts':course.unit==='words'?'{completed}/{total} words correct on latest attempt':course.unit==='passages'?'{completed}/{total} passages correct on latest attempts':'{completed}/{total} lessons completed';
   return <>{t(label,{completed:snapshot.completed,total:snapshot.total})}</>;
 }
 export function CourseTotal({course}:{course:CourseCard}){
@@ -19,7 +19,7 @@ export function CourseLibrary({owner,pair,onNavigate}:{owner:string;pair:DailyPa
   const {t}=useInterfaceLanguage();
   const [filter,setFilter]=useState<'all'|CourseId>('all');
   const courses=coursesFor(pair).map(course=>({course,snapshot:courseSnapshot(owner,pair,course.id)}));
-  const available=[{key:'all',label:'All courses'},{key:'daily',label:'Conversation'},...(courses.length>1?[{key:'work-vocabulary',label:'Vocabulary practice'},{key:'reading',label:'Reading practice'}]:[])] as const;
+  const available=[{key:'all',label:'All courses'},{key:'daily',label:'Conversation'},...courses.map(c=>c.course).filter(c=>c.id!=='daily').map(c=>({key:c.id,label:c.id==='work-vocabulary'?'Vocabulary practice':c.id==='reading'?'Reading & grammar':c.title}))] as const;
   const selected=available.some(a=>a.key===filter)?filter:'all';
   const visible=courses.filter(({course})=>selected==='all'||course.id===selected);
   const started=visible.filter(({snapshot})=>snapshot.attempted>0);

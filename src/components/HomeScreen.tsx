@@ -33,9 +33,9 @@ export function HomeScreen({onNavigate,pair,userName}:HomeScreenProps) {
   const hour=new Date().getHours();
   const greeting=hour<12?'Good morning, {name}':hour<17?'Good afternoon, {name}':'Good evening, {name}';
   const courses=pair?coursesFor(pair):[];
-  const daily=courses[0];
-  const vocabularyDue=pair&&owner&&courses.length>1?courseSnapshot(owner,pair,'work-vocabulary').due:0;
-  const snapshot=daily&&pair&&owner?courseSnapshot(owner,pair,'daily'):null;
+  const daily=courses.find(c=>c.id==='japanese-foundations')||courses[0];
+  const vocabularyDue=pair&&owner&&courses.some(c=>c.id==='work-vocabulary')?courseSnapshot(owner,pair,'work-vocabulary').due:0;
+  const snapshot=daily&&pair&&owner?courseSnapshot(owner,pair,daily.id):null;
   const answered=pair&&owner?dailyQuestionCount(owner,pair):0;
   const goalReached=answered>=DAILY_QUESTION_GOAL;
   const percent=Math.min(100,answered/DAILY_QUESTION_GOAL*100);
@@ -58,7 +58,7 @@ export function HomeScreen({onNavigate,pair,userName}:HomeScreenProps) {
       <div className="next-lesson-main"><CourseCover course={daily}/><div><span className="learn-kicker">{t(snapshot?.recommendedReview?'Recommended review':'Next lesson')}</span><h2>{t(daily.id==='daily'&&daily.title===DAILY_TITLE[pair.target]?'Phrase practice':daily.title)}</h2><span className="learn-muted">{daily.level}</span></div></div>
       {snapshot?.nextTitle&&<p className="next-lesson-name">{language==='ja'&&snapshot.nextTitleJa?snapshot.nextTitleJa:t(snapshot.nextTitle)}</p>}
       {snapshot&&<><progress className="learn-progress" aria-label={t(daily.title)} max={Math.max(1,snapshot.total)} value={snapshot.completed}/><p className="learn-muted"><CourseProgressLabel course={daily} snapshot={snapshot}/></p></>}
-      <button className="learn-primary" type="button" onClick={()=>onNavigate('english')}><span>{t(snapshot?.attempted?'Continue course':'Start course')}</span><span className="primary-route-label">{t(DAILY_TITLE[pair.target])}</span><ArrowRight size={18}/></button>
+      <button className="learn-primary" type="button" onClick={()=>onNavigate(daily.route)}><span>{t(snapshot?.attempted?'Continue course':'Start course')}</span><span className="primary-route-label">{t(daily.id==='japanese-foundations'?'Japanese foundations':DAILY_TITLE[pair.target])}</span><ArrowRight size={18}/></button>
     </section>}
     <button className="home-review-card" type="button" onClick={()=>onNavigate(totalCards===0?'add':'review')}>
       <span className="home-card-icon"><Layers size={23}/></span><span className="home-review-copy"><strong>{t(totalCards===0?'Add your first card':'Start Review')}</strong>
@@ -67,7 +67,7 @@ export function HomeScreen({onNavigate,pair,userName}:HomeScreenProps) {
     {!!vocabularyDue&&<button className="home-review-card" type="button" onClick={()=>onNavigate('workVocabulary')}><span className="home-card-icon"><BookOpen size={22}/></span><span className="home-review-copy"><strong>{t('Course vocabulary review')}</strong><span className="learn-muted">{t('{count} course words due',{count:vocabularyDue})}</span></span><ChevronRight size={20}/></button>}
     {courses.length>1&&pair&&owner&&<section className="home-course-section">
       <div className="learn-section-heading"><h2>{t('Explore courses')}</h2><button className="learn-link" type="button" onClick={()=>onNavigate('study')}>{t('See all')} <ChevronRight size={15}/></button></div>
-      <div className="home-course-grid">{courses.slice(1).map(course=><button key={course.id} className="home-course-tile" type="button" onClick={()=>onNavigate(course.route)}><CourseCover course={course} variant="landscape"/><strong>{t(course.title)}</strong><span className="learn-muted"><CourseTotal course={course}/></span></button>)}</div>
+      <div className="home-course-grid">{courses.filter(c=>c.id!==daily?.id).map(course=><button key={course.id} className="home-course-tile" type="button" onClick={()=>onNavigate(course.route)}><CourseCover course={course} variant="landscape"/><strong>{t(course.title)}</strong><span className="learn-muted"><CourseTotal course={course}/></span></button>)}</div>
     </section>}
     <section className="home-stat-section"><div className="home-stat"><span className="learn-muted">{t('Total Cards')}</span><strong>{loading?'—':totalCards??t('Unavailable')}</strong></div><div className="home-stat"><span className="learn-muted">{t('Day Streak')}</span><strong>{loading?'—':stats?.streak??t('Unavailable')}</strong></div></section>
     <section className="home-quick-actions">

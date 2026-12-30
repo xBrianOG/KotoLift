@@ -11,8 +11,8 @@ import {CourseProgressLabel,CourseTotal} from './CourseLibrary';
 import './learning-design.css';
 
 type Question={id:string;prompt:string;options:readonly string[];answer:string;explanation:string;explanationJa:string;vocab?:VocabularyItem};
-type Lesson={id:string;title:string;titleJa:string;passage?:string;items:Question[]};
-const lessonsFor=(course:ExtraCourseId):Lesson[]=>course==='work-vocabulary'?workVocabulary.map(l=>({id:l.id,title:l.title,titleJa:l.titleJa,items:l.items.map(w=>({id:w.id,prompt:w.word,options:w.options,answer:w.meaning,explanation:w.example,explanationJa:w.exampleJa,vocab:w}))})):readingLessons.map(l=>({id:l.id,title:l.title,titleJa:l.titleJa,passage:l.passage,items:l.questions.map(q=>({id:q.id,prompt:q.question,options:q.options,answer:q.answer,explanation:q.explanation,explanationJa:q.explanationJa}))}));
+type Lesson={id:string;title:string;titleJa:string;passage?:string;skill?:'reading'|'grammar';items:Question[]};
+const lessonsFor=(course:ExtraCourseId):Lesson[]=>course==='work-vocabulary'?workVocabulary.map(l=>({id:l.id,title:l.title,titleJa:l.titleJa,items:l.items.map(w=>({id:w.id,prompt:w.word,options:w.options,answer:w.meaning,explanation:w.example,explanationJa:w.exampleJa,vocab:w}))})):readingLessons.map(l=>({id:l.id,title:l.title,titleJa:l.titleJa,passage:l.passage,skill:l.skill??'reading',items:l.questions.map(q=>({id:q.id,prompt:q.question,options:q.options,answer:q.answer,explanation:q.explanation,explanationJa:q.explanationJa}))}));
 
 /** First-party, pre-generated Kokoro Bella learning audio. Never invokes a device/paid fallback. */
 function CourseWordAudio({word}: {word:VocabularyItem}) {
@@ -43,6 +43,7 @@ function ScopedCoursePractice({kind,pair,owner,onBack}:{kind:ExtraCourseId;pair:
   const [answer,setAnswer]=useState<string|null>(null);
   const [options,setOptions]=useState<string[]>([]);
   const [notice,setNotice]=useState('');
+  const [skillFilter,setSkillFilter]=useState<'all'|'reading'|'grammar'>('all');
   const [saved,setSaved]=useState<Record<string,'saving'|'saved'|'existing'|'error'>>({});
   const answerLock=useRef(false),nextLock=useRef(false);
   const screenRef=useRef<HTMLElement>(null);
@@ -93,11 +94,12 @@ function ScopedCoursePractice({kind,pair,owner,onBack}:{kind:ExtraCourseId;pair:
     <button type="button" className="course-back" onClick={leave}><ArrowLeft size={18}/>{t(session?'Back to lessons':'Back to courses')}</button>
     {!session?<><header className="course-intro"><CourseCover course={course}/><div className="course-intro-copy"><span className="learn-kicker">{t(course.eyebrow)}</span><h1>{t(course.title)}</h1><p className="learn-muted"><CourseTotal course={course}/></p></div></header>
       <p className="learn-muted">{t(course.description)}</p>
-      {kind==='work-vocabulary'&&<p className="learn-muted independent-note">{t('Original independent practice · not official test material.')}</p>}
+      {<p className="learn-muted independent-note">{t('Original independent practice · not official test material.')}</p>}
       <div className="course-lesson-card"><strong><CourseProgressLabel course={course} snapshot={cardProgress}/></strong><progress className="learn-progress" max={Math.max(1,cardProgress.total)} value={cardProgress.completed} aria-label={t(course.title)}/></div>
       <h2>{t('Choose a practice lesson')}</h2>
-      {lessons.map(lesson=>{const got=lesson.items.filter(item=>progress[item.id]?.correct).length;const weak=lesson.items.filter(item=>progress[item.id]?.correct===false).length;const due=kind==='work-vocabulary'?lesson.items.filter(item=>vocabularyReviewDue(progress,item.id)).length:0;
-        return <article className="course-lesson-card" key={lesson.id}><h2>{localizedTitle(lesson)}</h2><p className="learn-muted">{t(kind==='work-vocabulary'?'{count} words':'{count} questions',{count:lesson.items.length})} · {got}/{lesson.items.length}</p><progress className="learn-progress" aria-label={localizedTitle(lesson)} value={got} max={lesson.items.length}/><button type="button" className="learn-primary" onClick={()=>start(lesson)}>{t('Start lesson')}<ArrowRight size={17}/></button>{kind==='work-vocabulary'&&due>0&&<button className="course-secondary" type="button" onClick={()=>start(lesson,'due')}>{t('Review due vocabulary ({count})',{count:due})}</button>}{kind==='reading'&&weak>0&&<button type="button" className="course-secondary" onClick={()=>start(lesson,'weak')}>{t('Review mistakes')} ({weak})</button>}</article>;
+      {kind==='reading'&&<div className="course-filters" role="group" aria-label={t('Choose a practice lesson')}>{(['all','reading','grammar'] as const).map(skill=><button type="button" key={skill} aria-pressed={skillFilter===skill} onClick={()=>setSkillFilter(skill)}>{t(skill==='all'?'All lessons':skill==='reading'?'Reading practice':'Grammar practice')}</button>)}</div>}
+      {lessons.filter(lesson=>kind!=='reading'||skillFilter==='all'||lesson.skill===skillFilter).map(lesson=>{const got=lesson.items.filter(item=>progress[item.id]?.correct).length;const weak=lesson.items.filter(item=>progress[item.id]?.correct===false).length;const due=kind==='work-vocabulary'?lesson.items.filter(item=>vocabularyReviewDue(progress,item.id)).length:0;
+        return <article className="course-lesson-card" key={lesson.id}><h2>{localizedTitle(lesson)}</h2>{cardProgress.nextTitle===lesson.title&&<span className="learn-kicker">{t(cardProgress.recommendedReview?'Recommended review':'Recommended lesson')}</span>}<p className="learn-muted">{t(kind==='work-vocabulary'?'{count} words':'{count} questions',{count:lesson.items.length})} · {got}/{lesson.items.length}</p><progress className="learn-progress" aria-label={localizedTitle(lesson)} value={got} max={lesson.items.length}/><button type="button" className="learn-primary" onClick={()=>start(lesson)}>{t('Start lesson')}<ArrowRight size={17}/></button>{kind==='work-vocabulary'&&due>0&&<button className="course-secondary" type="button" onClick={()=>start(lesson,'due')}>{t('Review due vocabulary ({count})',{count:due})}</button>}{kind==='reading'&&weak>0&&<button type="button" className="course-secondary" onClick={()=>start(lesson,'weak')}>{t('Review mistakes')} ({weak})</button>}</article>;
       })}
       {kind==='work-vocabulary'&&<p className="learn-muted">{t('Practised words enter course review automatically. Save a card to add it to My Cards too.')}</p>}<p className="learn-muted">{t('Course progress is saved for your account on this device.')}</p>
     </>:session.done?<section className="course-summary" aria-label={t('Session complete')}>
@@ -110,7 +112,7 @@ function ScopedCoursePractice({kind,pair,owner,onBack}:{kind:ExtraCourseId;pair:
       <div className="course-question-progress"><progress aria-label={t('Session progress')} className="learn-progress" max={session.queue.length} value={session.index+(answer!==null?1:0)}/><span>{session.index+1}/{session.queue.length}</span></div>
       <span className="learn-muted">{localizedTitle(session.lesson)}</span>
       <section className={`course-question-panel ${kind==='reading'?'course-reading':''}`}>
-        <span className="learn-kicker">{t(kind==='work-vocabulary'?'Choose the Japanese meaning.':'Read the text and choose the best answer.')}</span>
+        <span className="learn-kicker">{t(kind==='work-vocabulary'?'Choose the Japanese meaning.':session.lesson.skill==='grammar'?'Study the rule and complete the sentence.':'Read the text and choose the best answer.')}</span>
         {session.lesson.passage&&<p className="course-reading-passage" lang="en">{session.lesson.passage}</p>}
         <div className="course-word-row"><h2 lang="en">{q.prompt}</h2>{q.vocab&&<CourseWordAudio key={q.id} word={q.vocab}/>}</div>
         {q.vocab&&<p lang="en" className="learn-muted">{q.vocab.pronunciation}</p>}

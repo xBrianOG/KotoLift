@@ -9,10 +9,12 @@ options.intra_op_num_threads=2
 options.inter_op_num_threads=1
 model=Kokoro.from_session(rt.InferenceSession(sys.argv[1],sess_options=options,providers=["CPUExecutionProvider"]),sys.argv[2])
 items=re.findall(r"word\('([a-z-]+)', '([^']+)',", (root/'src/content/courseCatalog.ts').read_text())
-assert len(items)==20 and len(set(k for k,t in items))==20
+items += re.findall(r"^\s*\['([a-z-]+)','([^']+)','/[^']+/',", (root/'src/content/englishCurriculumExpansion.ts').read_text(), re.M)
+assert len(items)==80 and len(set(k for k,t in items))==80
 out=root/'public/assets/course-pronunciation-v1'
 out.mkdir(parents=True,exist_ok=True)
 for key,text in items:
+    if (out/f"work-{key}.mp3").is_file(): continue
     phonemes=model.tokenizer.phonemize(text,"en-us")
     unsupported=set(phonemes)-set(model.tokenizer.vocab)
     assert not unsupported,(text,unsupported)

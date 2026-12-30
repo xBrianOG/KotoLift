@@ -189,3 +189,6 @@
 .course-cover--portrait .course-cover-lettering strong{font-size:9.5px;line-height:1.12;overflow-wrap:normal;word-break:normal}
 @media(max-width:768px){.course-list-main .course-cover--portrait{width:60px;height:78px}.course-list-card{padding:9px 11px;gap:5px}}
 @media(max-width:360px){.course-cover--portrait .course-cover-lettering strong{font-size:8px}.course-list-main .course-cover--portrait{width:57px;height:75px}}
+.course-reading-passage {white-space:pre-line;}
+
+.kana-sound-row{display:flex;gap:6px;justify-content:space-between;margin-bottom:12px}.kana-sound{flex:1;min-width:0}.kana-sound-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:70px;padding:8px 2px;color:var(--text-primary,#172438);background:var(--surface,#fff);border:1px solid #e2e7ed;border-radius:12px;cursor:pointer}.kana-sound-button ruby{font-size:1.55rem;font-weight:600;line-height:1.1}.kana-sound-button rt{font-size:.76rem;font-weight:500;color:#64748b}.kana-sound-button svg{color:#48616b}.kana-sound-button .kana-playing{color:#be4515}.kana-sound-button:focus-visible{outline:2px solid #c44714;outline-offset:2px}.kana-sound-button:disabled{opacity:.55;cursor:default}

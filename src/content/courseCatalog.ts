@@ -1,14 +1,16 @@
 import { dailyPacks, DAILY_TITLE, LANGUAGE_NAME, type DailyPair } from './dailyPhrases';
+import { japaneseLessons } from './japaneseCurriculum';
 import { englishLearningPath } from './englishLearningPath';
+import { additionalWorkVocabulary, additionalReadingLessons, grammarLessons } from './englishCurriculumExpansion';
 
-export type CourseId = 'daily' | 'work-vocabulary' | 'reading';
+export type CourseId = 'daily' | 'work-vocabulary' | 'reading' | 'japanese-foundations';
 export type ExtraCourseId = Exclude<CourseId, 'daily'>;
 export type VocabularyItem = {
   id: string; word: string; pronunciation: string; meaning: string; options: [string, string, string, string];
   example: string; exampleJa: string;
 };
 type ReadingItem = { id: string; question: string; options: [string,string,string,string]; answer: string; explanation: string; explanationJa: string };
-export type ReadingLesson = { id: string; title: string; titleJa: string; passage: string; questions: ReadingItem[] };
+export type ReadingLesson = { id: string; title: string; titleJa: string; passage: string; questions: ReadingItem[]; skill?: 'reading'|'grammar' };
 
 function word(id: string, word: string, pronunciation: string, meaning: string, distractors: [string,string,string], example: string, exampleJa: string): VocabularyItem {
   return { id: 'work-'+id, word, pronunciation, meaning, options: [meaning,...distractors], example, exampleJa };
@@ -39,6 +41,7 @@ export const workVocabulary = [
     word('requirement', 'requirement', '/rɪˈkwaɪərmənt/', '要件・必要条件', ['見通し','注文','収益'], 'Language ability is one of the job requirements.', '語学力はその仕事の応募条件の一つです。'),
     word('maintenance', 'maintenance', '/ˈmeɪntənəns/', '保守・整備', ['昇進','展示','入金'], 'The elevator is closed for maintenance.', 'エレベーターは整備のため使用できません。'),
   ]},
+  ...additionalWorkVocabulary,
 ] as const;
 
 export const readingLessons: ReadingLesson[] = [
@@ -78,18 +81,21 @@ export const readingLessons: ReadingLesson[] = [
       {id:'read-delivery-3',question:'How much does choosing another delivery date cost?',options:['Nothing extra','A delivery fee','The price of the chair','The notice does not say'],answer:'Nothing extra',explanation:'“At no additional cost” means there is no extra charge.',explanationJa:'「at no additional cost」は追加料金がかからないという意味です。'}
     ]
   },
+  ...additionalReadingLessons,
+  ...grammarLessons,
 ];
 
 export const supportsEnglishCourses = (pair?: DailyPair) => pair?.native === 'ja' && pair.target === 'en';
-export const COURSE_COVERS = {daily:'coral','work-vocabulary':'blue',reading:'yellow'} as const;
+export const COURSE_COVERS = {daily:'coral','work-vocabulary':'blue',reading:'yellow','japanese-foundations':'blue'} as const;
 export type CourseCard = { id: CourseId; title: string; level: string; total: number; unit: 'lessons'|'words'|'questions'|'passages'; description: string; eyebrow: string; coverTitle: string; coverSubtitle: string; route:string };
 export function coursesFor(pair: DailyPair): CourseCard[] {
   const guided = supportsEnglishCourses(pair);
   const daily: CourseCard = {id:'daily',title:guided?'Everyday English':DAILY_TITLE[pair.target],level:guided?'A1–A2':'A1–B1',total:guided?englishLearningPath.length:dailyPacks.length,unit:'lessons',description:guided?'Real conversations, listening and recall.':'Practical phrases for everyday conversations.',eyebrow:guided?'Guided lessons':'Phrase practice',coverTitle:guided?'EVERYDAY ENGLISH':`EVERYDAY ${LANGUAGE_NAME[pair.target].toUpperCase()}`,coverSubtitle:guided?'A1–A2':'PHRASES',route:'english'};
+  if(pair.native==='en' && pair.target==='ja') return [daily,{id:'japanese-foundations',title:'Japanese foundations',level:'N5–N4',total:japaneseLessons.length+2,unit:'lessons',description:'Original grammar, kana, kanji, listening, recall and reading.',eyebrow:'Guided lessons',coverTitle:'JAPANESE',coverSubtitle:'N5–N4',route:'japaneseFoundations'}];
   if(!guided) return [daily];
   return [
     daily,
     {id:'work-vocabulary',title:'TOEIC-style vocabulary',level:'A2–B1',total:workVocabulary.reduce((n,l)=>n+l.items.length,0),unit:'words',description:'Original work and travel vocabulary, with meanings in context.',eyebrow:'Vocabulary quiz',coverTitle:'WORK ENGLISH',coverSubtitle:'TOEIC-STYLE VOCAB',route:'workVocabulary'},
-    {id:'reading',title:'English reading',level:'A2–B1',total:readingLessons.length,unit:'passages',description:'Read short practical texts and check your understanding.',eyebrow:'Comprehension',coverTitle:'READING',coverSubtitle:'STORIES & PRACTICE',route:'reading'},
+    {id:'reading',title:'English reading & grammar',level:'A2–B1',total:readingLessons.length,unit:'lessons',description:'Read practical texts and practise grammar in context.',eyebrow:'Reading & sentence completion',coverTitle:'READING',coverSubtitle:'READING & GRAMMAR',route:'reading'},
   ];
 }
